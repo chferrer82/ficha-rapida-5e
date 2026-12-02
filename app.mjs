@@ -1,16 +1,15 @@
 import {names,standard,races,classes,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
 const get=id=>document.getElementById(id);
-const form=get('builder'), raceSelect=get('race'), classSelect=get('class');
+const form=get('builder');
+let selectedRace=null,selectedClass=null;
 const setOptions=(select,entries,picked)=>{select.replaceChildren();for(const [value,title] of entries)select.add(new Option(title,value,false,String(value)===String(picked)));};
 const pairs=list=>list.map(v=>[v,v]);
-setOptions(raceSelect,Object.entries(races).map(([id,r])=>[id,r.name+(r.branch?' · '+r.branch:'')]),'human');
-setOptions(classSelect,Object.entries(classes).map(([id,c])=>[id,c.name]),'fighter');
 function choice(where,title,items,picked){const l=document.createElement('label');l.append(title);const s=document.createElement('select');setOptions(s,items,picked);l.append(s);where.append(l);return s;}
 const attributes=names.map((n,i)=>choice(get('attributes'),n,pairs(standard),suggested('fighter')[i]));
 let previousAttributes=attributes.map(x=>x.value);
 let extras={},classSkills=[],racialSkills=[],expertise=[],extraLanguages=[],sheet;
 function options(reset=true){
- const race=raceSelect.value, cls=classSelect.value, c=classes[cls];
+ const race=selectedRace, cls=selectedClass, c=classes[cls];
  const box=get('choices');
  const old=extras;const oldClass=classSkills.map(x=>x.value),oldRace=racialSkills.map(x=>x.value),oldExpertise=expertise.map(x=>x.value),oldLang=extraLanguages.map(x=>x.value);
  box.replaceChildren();extras={};classSkills=[];racialSkills=[];expertise=[];extraLanguages=[];
@@ -20,8 +19,8 @@ function options(reset=true){
  const fixed=['Intuição','Religião',...classSkills.map(x=>x.value),...(race==='elf'?['Percepção']:race==='halfOrc'?['Intimidação']:[])];
  if(race==='halfElf'){
   const choices=names.slice(0,5).map((n,i)=>[i,n]);
-  extras.b1=choice(box,'Meio-elfo: +1 em',choices,reset?0:old.b1?.value);
-  extras.b2=choice(box,'Meio-elfo: outro +1 em',choices,reset?1:old.b2?.value);
+  extras.b1=choice(box,'Meio-elfo: +1 em',choices,reset?halfDefaults(cls)[0]:old.b1?.value);
+  extras.b2=choice(box,'Meio-elfo: outro +1 em',choices,reset?halfDefaults(cls)[1]:old.b2?.value);
   const options=skills.filter(s=>!fixed.includes(s));
   for(let i=0;i<2;i++)racialSkills.push(choice(box,'Perícia racial '+(i+1),pairs(options),keep(options,oldRace[i],i)));
  }
@@ -41,7 +40,7 @@ function put(where,label,value){const p=document.createElement('p');const b=docu
 function show(){
  const pane=get('sheet');pane.replaceChildren();get('error').textContent='';
  try{
-  sheet=buildSheet({name:get('name').value,raceId:raceSelect.value,classId:classSelect.value,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
+  sheet=buildSheet({name:get('name').value,raceId:selectedRace,classId:selectedClass,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
   halfBonus:[Number(extras.b1?.value),Number(extras.b2?.value)],dragon:extras.dragon?.value,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
   const s=sheet;
   put(pane,s.name||'Personagem',[s.race,s.subrace,s.class,s.subclass,s.background,'Nível 1'].filter(Boolean).join(' · '));
@@ -68,12 +67,10 @@ function show(){
  }catch(e){sheet=null;get('error').textContent=e.message;}
  for(const id of ['export','print'])get(id).disabled=!sheet;
 }
-function recommend(){suggested(classSelect.value).forEach((n,i)=>attributes[i].value=n);previousAttributes=attributes.map(x=>x.value);}
+function recommend(){suggested(selectedClass).forEach((n,i)=>attributes[i].value=n);previousAttributes=attributes.map(x=>x.value);}
 form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('input',e=>{if(e.target===get('name'))show()});
 form.addEventListener('change',e=>{
- if(e.target===classSelect){recommend();options();}
- if(e.target===raceSelect)options();
  const idx=attributes.indexOf(e.target);
  if(idx>=0){const swapped=previousAttributes.indexOf(e.target.value);if(swapped>=0&&swapped!==idx)attributes[swapped].value=previousAttributes[idx];previousAttributes=attributes.map(x=>x.value);}
  if(classSkills.includes(e.target)||racialSkills.includes(e.target)){
@@ -90,4 +87,41 @@ get('export').addEventListener('click',()=>{
  setTimeout(()=>URL.revokeObjectURL(u),1000);
 });
 get('print').addEventListener('click',()=>{if(sheet)window.print()});
-options();show();
+function go(step,moveFocus=true){
+ for(let i=1;i<=3;i++)get('step-'+i).hidden=i!==step;
+ for(const tab of document.querySelectorAll('[data-step]')){
+  const i=Number(tab.dataset.step);
+  tab.disabled=i===2?!selectedRace:i===3?!selectedClass:false;
+  if(i===step)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');
+ }
+ const race=selectedRace?races[selectedRace]:null;
+ get('selection').textContent=[race?[race.name,race.branch].filter(Boolean).join(' · '):null,selectedClass?classes[selectedClass].name:null].filter(Boolean).join(' / ');
+ for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===selectedRace));
+ for(const b of document.querySelectorAll('[data-class]'))b.setAttribute('aria-pressed',String(b.dataset.class===selectedClass));
+ if(moveFocus)get('step-'+step).querySelector('h2').focus();
+}
+function tile(grid,group,id,title,subtitle,select){
+ const b=document.createElement('button'), text=document.createElement('span'), hint=document.createElement('small');
+ b.type='button';b.className='tile';b.dataset[group]=id;text.textContent=title;hint.textContent=subtitle;
+ b.append(text,hint);b.addEventListener('click',()=>select(id));get(grid).append(b);
+}
+function halfDefaults(cls){
+ const base=suggested(cls), top=classes[cls].priority;
+ return top.filter(i=>i!==5&&base[i]%2===1).concat(top.filter(i=>i!==5&&base[i]%2===0)).slice(0,2);
+}
+for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
+ const hint=r.bonus.flatMap((n,i)=>n?['+'+n+' '+names[i]]:[]).join(' · ');
+ tile('race-buttons','race',id,[r.name,r.branch].filter(Boolean).join(' · '),id==='halfElf'?' +2 Carisma e +1 em dois atributos':hint,id=>{
+  if(selectedRace!==id){selectedRace=id;if(selectedClass){options(true);show();}}
+  go(2);
+ });
+}
+for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
+ tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
+  if(!selectedRace)return;
+  if(selectedClass!==id){selectedClass=id;recommend();options(true);show();}
+  go(3);
+ });
+}
+for(const tab of document.querySelectorAll('[data-step]'))tab.addEventListener('click',()=>go(Number(tab.dataset.step)));
+go(1,false);

@@ -60,3 +60,9 @@ test('distribuição padrão e CA sem armadura',()=>{
  assert.equal(s.armorClass,10+s.modifiers[1]+s.modifiers[4]);
  assert.equal(s.attackBonus,2+Math.max(s.modifiers[0],s.modifiers[1]));
 });
+
+// Ordens de referência do otimizador, adaptadas ao SRD aberto de nível 1.
+test('prioridades de classe e atributos sugeridos',()=>{
+ const p={barbarian:[0,2,1,4,5,3],bard:[5,1,2,4,3,0],cleric:[4,2,0,1,5,3],druid:[4,2,1,3,5,0],fighter:[0,2,1,4,3,5],monk:[1,4,2,0,3,5],paladin:[0,5,2,4,1,3],ranger:[1,4,2,0,3,5],rogue:[1,2,4,3,5,0],sorcerer:[5,2,1,4,3,0],warlock:[5,2,1,4,3,0],wizard:[3,2,1,4,5,0]};
+ for(const [id,order] of Object.entries(p))assert.deepEqual(order.map(i=>suggested(id)[i]),[15,14,13,12,10,8],id);
+});
