@@ -9,6 +9,25 @@ label{display:grid;gap:.25rem}select,input,button{font:inherit;border-radius:.4r
 select,input{background:#102022;color:var(--text);border:1px solid var(--border)}button{background:var(--accent);color:#141e18;border:1px solid transparent;font-weight:700;cursor:pointer}button.secondary{background:transparent;color:var(--text);border-color:var(--border)}button:disabled{opacity:.5;cursor:not-allowed}a{color:var(--accent)}details{margin:1rem 0 0}summary{cursor:pointer}summary+.grid{margin-top:.7rem}.actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}.note,footer{color:var(--muted)}#sheet p{margin:.48rem 0}#error{color:#ffbba9}footer{padding-top:1rem}
 [hidden]{display:none!important}.steps{display:flex;gap:.45rem;flex-wrap:wrap}.steps button{background:var(--panel);color:var(--text);border:1px solid var(--border)}.steps [aria-current=step]{background:var(--accent);color:#142020;border-color:var(--accent)}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.7rem}.tile{display:grid;gap:.3rem;text-align:left;align-content:start;padding:.9rem;background:#102022;color:var(--text);border:1px solid var(--border);min-height:5rem}.tile:hover,.tile:focus-visible,.tile[aria-pressed=true]{border-color:var(--accent)}.tile small,.score-detail{font-weight:400;color:var(--muted)}@media print{.steps,#selection,.step{display:none!important}}
 @media(max-width:48rem){.cols{grid-template-columns:1fr}}@media print{body,.card{color:#000;background:#fff}.cols{display:block}header,.editor,.actions,footer,.note,#error{display:none}.card{border:0;padding:0}}
+
+/* Warm grey panel for the portraits; the rest of the builder stays dark. */
+body[data-screen="race"]{color-scheme:light;background:radial-gradient(ellipse at top,#ddd6cc,#c0b7ac 85%);color:#221e1b}
+body[data-screen="race"] .tag{color:#584c3c}
+body[data-screen="race"] header p,body[data-screen="race"] footer,body[data-screen="race"] #selection{color:#3f3932}
+body[data-screen="race"] footer a{color:#493525}
+body[data-screen="race"] .steps button{color:#2c241c;background:#d9d0c4;border-color:#88796b}
+body[data-screen="race"] .steps [aria-current=step]{color:#fff;background:#594534;border-color:#594534}
+#step-1{background:transparent;border-color:#9e9285}
+#race-buttons{grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem}
+#race-buttons .tile{display:flex;flex-direction:column;align-items:stretch;gap:0;background:#b6aca6;color:#211c18;border-color:#8a7e71;overflow:hidden;text-align:center;padding:0;min-height:0}
+#race-buttons .tile:hover,#race-buttons .tile[aria-pressed=true]{border-color:#543b2a;background:#c4b8ab}
+#race-buttons .tile:focus-visible{outline:3px solid #63462d;outline-offset:2px}
+#race-buttons .tile>span:last-child{display:block;padding:.45rem .3rem .55rem}
+.race-art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:hidden;line-height:0;padding:.15rem .15rem 0}
+.race-art img{display:block;width:100%;height:auto;mask-image:linear-gradient(to right,transparent,black 8%,black 92%,transparent),linear-gradient(to bottom,transparent,black 3%,black 97%,transparent);mask-composite:intersect}
+@media(max-width:46rem){#race-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}}
+@media(max-width:23rem){#race-buttons{grid-template-columns:1fr}}
+
 </style></head><body><main>
 <header><div class="tag">SRD 5.1 · D&D 5e 2014 · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">

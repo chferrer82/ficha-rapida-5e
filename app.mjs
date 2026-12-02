@@ -129,6 +129,7 @@ get('export').addEventListener('click',()=>{
 });
 get('print').addEventListener('click',()=>{if(ready(sheet))window.print()});
 function go(step,moveFocus=true){
+ document.body.dataset.screen=step===1?'race':'builder';
  for(let i=1;i<=5;i++)get('step-'+i).hidden=i!==step;
  for(const tab of document.querySelectorAll('[data-step]')){
   const i=Number(tab.dataset.step);
@@ -146,7 +147,7 @@ function go(step,moveFocus=true){
 function tile(grid,group,id,title,subtitle,select){
  const b=document.createElement('button'), text=document.createElement('span'), hint=document.createElement('small');
  b.type='button';b.className='tile';b.dataset[group]=id;text.textContent=title;hint.textContent=subtitle;
- b.append(text);if(subtitle)b.append(hint);b.addEventListener('click',()=>select(id));get(grid).append(b);
+ b.append(text);if(subtitle)b.append(hint);b.addEventListener('click',()=>select(id));get(grid).append(b);return b;
 }
 
 function finalizeRace(id){
@@ -168,9 +169,18 @@ function showSubraceScreen(id){
  tile('subrace-buttons','subrace',r.branch?id:'none',r.branch||'Continuar sem sub-raça',r.branch?hint:'Avançar para Classe',()=>finalizeRace(id));
  go(2);
 }
+const racePortraits={human:'humano',dwarf:'anao',elf:'elfo',halfling:'halfling',gnome:'gnomo',dragonborn:'draconato',halfElf:'meio-elfo',halfOrc:'meio-orc',tiefling:'tiefling'};
+function addRacePortraits(button,id){
+ const art=document.createElement('span');art.className='race-art';art.setAttribute('aria-hidden','true');
+ for(const suffix of ['masculino','feminino']){
+  const img=document.createElement('img');img.width=512;img.height=512;img.alt='';img.decoding='async';
+  img.src='./assets/portraits/races/'+racePortraits[id]+'-'+suffix+'.png';art.append(img);
+ }
+ button.prepend(art);
+}
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
 
- tile('race-buttons','race',id,r.name,'',()=>showSubraceScreen(id));
+ addRacePortraits(tile('race-buttons','race',id,r.name,'',()=>showSubraceScreen(id)),id);
 }
 for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
