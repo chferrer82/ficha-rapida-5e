@@ -37,3 +37,9 @@ A etapa de classe combina 24 origens (incluindo as dez ancestralidades dracônic
 O detalhe separa voz, personalidade e estilos de jogo. Uma figura recebe composição quadrada; estilos diferentes aparecem juntos em uma cena horizontal, com personagens distintos. Os estilos são propostas: o construtor continua fornecendo o kit padrão da classe. Estilos e recursos posteriores do D&D 5e 2014 não entram automaticamente na ficha de nível 1.
 
 As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. As cenas sem ilustração mostram apenas seu roteiro, identificado como tal. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para ver a fila completa de 576 ilustrações (duas por combinação), rode `node tools/class-art-queue.mjs`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. As artes continuam referenciadas na pasta do projeto.
+
+### Rotina de ilustração no Codex
+
+1. `node tools/class-art-prompts.mjs` lista os prompts pendentes, um registro JSON por linha. Adicione `--next` para ler só o primeiro. Saída vazia significa que a fila terminou.
+2. Envie esse prompt ao gerador de imagens. Confira as figuras e o cenário antes de salvar com `node tools/class-art-save-next.mjs <file-da-linha> <imagem-original>`. O script usa FFmpeg e FFprobe, recusa pular linhas ou sobrescrever arquivos e atualiza o índice depois da gravação.
+3. Repita sem esperar entre imagens. Se interromper, volte ao passo 1: o índice distingue as concluídas das pendentes. Rode `node --test` e publique os resultados verificados. Os scripts não chamam um serviço pago: a execução da geração usa o gerador disponível ao assistente.

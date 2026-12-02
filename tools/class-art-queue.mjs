@@ -2,6 +2,7 @@
 import {races,classes,dragons,genderLabels} from '../rules.mjs';
 import {getClassStory,classStoryOriginId} from '../class-stories.mjs';
 import {classArtKeys} from '../class-art.mjs';
+import {pathToFileURL} from 'node:url';
 
 const originArt={
  human:'humano-padrao',humanVariant:'humano-variante',elf:'alto-elfo',woodElf:'elfo-da-floresta',drow:'drow',
@@ -15,7 +16,7 @@ const options=[
  ...['humanVariant','woodElf','drow','mountainDwarf','stoutHalfling','forestGnome'].map(s=>[s,null]),
  ...Object.keys(dragons).map(d=>['dragonborn',d])
 ];
-const rows=[];
+export const rows=[];
 for(const [race,dragon] of options){
  const origin=classStoryOriginId(race,dragon);
  const reference='assets/portraits/subraces/'+(dragon?'draconato-'+(dragonArt[dragon]??normalized(dragon)):originArt[race])+'.webp';
@@ -33,4 +34,6 @@ for(const [race,dragon] of options){
   }
  }
 }
-process.stdout.write(JSON.stringify(rows,null,2)+'\n');
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+ process.stdout.write(JSON.stringify(rows,null,2)+'\n');
+}
