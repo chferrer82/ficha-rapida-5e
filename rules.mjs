@@ -18,6 +18,29 @@ export const races={
 // Variante opcional das Regras Básicas de 2014, separada das 9 raças do SRD.
 const variantHumanProfile=race('Humano variante','',[1,1,0,0,0,0],30,'Médio','Variante humana: perícia e talento, com permissão do mestre','Comum');
 export function raceProfile(id){return id==='humanVariant'?variantHumanProfile:Object.hasOwn(races,id)?races[id]:null;}
+export const genderLabels=Object.freeze({masculino:'Masculino',feminino:'Feminino'});
+// Vocabulário autoral: casas, clãs e epítetos em vez de nomes de personagens publicados.
+const namePools={
+ human:['Ademar Alaric Breno Dário Estevan Leandro Martim Tomás','Amália Celina Elara Estela Helena Isadora Leonor Olívia','Alvarenga Campoverde do|Vale Ferrabrava Monteclaro Pedralta Ribeiral Valevento'],
+ dwarf:['Baldrek Barund Brottin Durnak Grunnar Keldrim Torbek Vondur','Baldria Brunhild Dagmara Dorna Grunda Helgri Keldra Thordis','Barbaforte Bigornaferro Braçopedra Braseiro Escudorrocha Martelobre Pedraâmbar Punhodebronze'],
+ elf:['Aeloran Aevran Caelir Eloth Faelren Ithiren Naevor Thalvar','Aelith Aeryna Caelys Elariel Faelwen Ithilva Naevira Thalíria','Alvorecer Brumalunar Canto|das|Folhas Estrela-d’Água Folha|de|Prata Lumeverde Silvamansa Ventolume'],
+ halfling:['Balin Berto Dito Fino Jori Milo Nilo Timo','Amora Beli Cora Dália Lila Mira Rosa Tessa','Amendoim BolodeMel Campodetrigo da|Colina Flor-de-Nabo PédeAmora Pãoquente Vinharosa'],
+ gnome:['Bimbit Crelpin Fizzel Gnimor Nackrin Pimbor Tinket Zobbin','Bimbea Crella Fizzia Gnimette Nackreli Pippa Tinka Zobina','Botão-de-Lata Chavepipa Engrenel Faíscafina Molatorta Pênduluz Rebiteiro Tique-Roda'],
+ dragonborn:['Arzhan Balazyr Darrhun Gheskar Krivar Rhogash Saryx Varkesh','Akrysa Daaria Heshira Kavra Nysara Rhasha Savyra Thavira','Ashvar Braseon Drakhazar Ignivar Kharax Saryndar Vareshyr Zarkath'],
+ halfElf:['Aevan Caelan Corin Darian Edrin Faelen Lorian Tavren','Aelina Caella Coriel Daria Elaris Liora Miriel Tavina','Bosqueclaro Brancavale das|Faias Estelamar Halvern Montalva Orvalheira Silva-luar'],
+ halfOrc:['Aruk Brann Durg Ghar Karg Murog Rovan Thok','Arka Brakka Dura Ghara Korga Mura Rova Thoka','Braçoforte da|Franja Dentepedra Ferropardo Garra-de-Ferro Punhoforte Rochedo Valeescuro'],
+ tiefling:['Azael Azren Caldris Damar Kael Malver Nerez Veyran','Azara Caldria Damira Kaelis Malvira Nerissa Nyxara Veyra','Brasa Vespera Chamaescura do|Crepúsculo Noitefria Rubrassombra Sombrafina Veludo']
+};
+export function generateCharacterName(raceId,gender,previous='',random=Math.random){
+ const family=raceId==='humanVariant'?'human':raceId;
+ if(!Object.hasOwn(namePools,family)||!Object.hasOwn(genderLabels,gender))throw Error('Escolha raça e gênero para gerar o nome.');
+ const pool=namePools[family];
+ const first=pool[gender==='masculino'?0:1].split(' '), last=pool[2].split(' ');
+ const pick=Math.floor(random()*first.length*last.length);
+ const full=i=>first[Math.floor(i/last.length)]+' '+last[i%last.length].replaceAll('|',' ');
+ const name=full(pick);
+ return name===previous.trim()?full((pick+1)%(first.length*last.length)):name;
+}
 const skillMap={
  'Acrobacia':1,'Adestrar Animais':4,'Arcanismo':3,'Atletismo':0,'Atuação':5,'Enganação':5,'Furtividade':1,'História':3,'Intimidação':5,'Intuição':4,'Investigação':3,'Medicina':4,'Natureza':3,'Percepção':4,'Persuasão':5,'Prestidigitação':1,'Religião':3,'Sobrevivência':4
 };

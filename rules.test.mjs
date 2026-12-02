@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {generateCharacterName,genderLabels} from './rules.mjs';
 import {races,classes,buildSheet as buildNew,subclasses,racialIncreases,suggestRacialAssignments,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
 test('9 raças por 12 classes: 108 fichas válidas e exportáveis',()=>{
  assert.equal(Object.keys(races).length,9); assert.equal(Object.keys(classes).length,12);
@@ -9,6 +10,21 @@ test('9 raças por 12 classes: 108 fichas válidas e exportáveis',()=>{
   assert.equal(new Set(s.proficient).size,s.proficient.length);assert.equal(new Set(s.languages).size,s.languages.length);
   assert.equal(JSON.parse(JSON.stringify(s)).class,classes[classId].name);
  }
+});
+test('nomes completos têm 64 combinações por gênero para cada raça',()=>{
+ for(const raceId of Object.keys(races)){
+  const genders=Object.keys(genderLabels).map(gender=>Array.from({length:64},(_,i)=>generateCharacterName(raceId,gender,'',()=>(i+.5)/64)));
+  for(const names of genders){
+   assert.equal(new Set(names).size,64);
+   assert.ok(names.every(name=>/^\S+ .+$/.test(name)&&name.length<=80&&!name.includes('|')));
+  }
+  assert.equal(new Set(genders.flat()).size,128);
+ }
+ const first=generateCharacterName('human','feminino','',()=>0);
+ assert.equal(generateCharacterName('humanVariant','feminino','',()=>0),first);
+ assert.notEqual(generateCharacterName('human','feminino',first,()=>0),first);
+ assert.throws(()=>generateCharacterName('elf','inválido'));
+ assert.throws(()=>generateCharacterName('inválida','feminino'));
 });
 test('guerreiro humano inicial mantém números do protótipo',()=>{
  const s=buildSheet({base:initial});

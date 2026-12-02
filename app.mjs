@@ -1,7 +1,8 @@
-import {names,standard,races,raceProfile,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
+import {names,standard,races,raceProfile,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
-let pendingRace=null,selectedRace=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
+let pendingRace=null,selectedRace=null,selectedGender=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
+let lastGeneratedName=null;
 const setOptions=(select,entries,picked)=>{select.replaceChildren();for(const [value,title] of entries)select.add(new Option(title,value,false,String(value)===String(picked)));};
 const pairs=list=>list.map(v=>[v,v]);
 function choice(where,title,items,picked){const l=document.createElement('label');l.append(title);const s=document.createElement('select');setOptions(s,items,picked);l.append(s);where.append(l);return s;}
@@ -48,8 +49,11 @@ function show(){
   sheet=buildSheet({name:get('name').value,raceId:selectedRace,classId:selectedClass,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
   subclassId:selectedSubclass,racialAssignments,variantFeat:get('feat-choice').value,variantFeatName:get('feat-name').value,dragon:extras.dragon?.value,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
   const s=sheet;
+  if(selectedGender)s.gender=selectedGender;
+  get('generate-name').disabled=!selectedRace||!selectedGender;
   attributeTotals.forEach((o,i)=>o.textContent='Base '+s.base[i]+' + '+s.racial.bonus[i]+' = '+s.attributes[i]);
   put(pane,s.name||'Personagem',[s.race,s.subrace,s.class,s.subclass,s.background,'Nível 1'].filter(Boolean).join(' · '));
+  if(s.gender)put(pane,'Gênero',genderLabels[s.gender]);
   if(s.plannedSubclass)put(pane,'Subclasse planejada',s.plannedSubclass.name+' · nível '+s.plannedSubclass.level+' (sem benefícios no nível 1)');
   if(s.feat?.name)put(pane,'Talento',s.feat.name+(s.feat.mode==='manual'?' (registro manual; efeitos não calculados)':''));
   put(pane,'Combate',s.hp+' PV · CA '+s.armorClass+' · Iniciativa '+signed(s.initiative)+' · '+s.speedFeet+' pés');
@@ -121,6 +125,13 @@ form.addEventListener('change',e=>{
  show();
 });
 get('suggest').addEventListener('click',()=>{recommend();show()});
+get('generate-name').addEventListener('click',()=>{
+ const input=get('name');
+ if(!selectedRace||!selectedGender)return;
+ input.value=generateCharacterName(selectedRace,selectedGender,input.value);
+ lastGeneratedName=input.value;
+ show();
+});
 get('export').addEventListener('click',()=>{
  if(!ready(sheet))return;
  const u=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:'application/json'}));
@@ -170,17 +181,49 @@ function showSubraceScreen(id){
  go(2);
 }
 const racePortraits={human:'humano',dwarf:'anao',elf:'elfo',halfling:'halfling',gnome:'gnomo',dragonborn:'draconato',halfElf:'meio-elfo',halfOrc:'meio-orc',tiefling:'tiefling'};
+const portraitUrl=(id,gender,hd=false)=>'./assets/portraits/'+(hd?'races-hd/':'races/')+racePortraits[id]+'-'+gender+(hd?'.webp':'.png');
 function addRacePortraits(button,id){
  const art=document.createElement('span');art.className='race-art';art.setAttribute('aria-hidden','true');
  for(const suffix of ['masculino','feminino']){
   const img=document.createElement('img');img.width=512;img.height=512;img.alt='';img.decoding='async';
-  img.src='./assets/portraits/races/'+racePortraits[id]+'-'+suffix+'.png';art.append(img);
+  img.src=portraitUrl(id,suffix);art.append(img);
  }
  button.prepend(art);
 }
+const racePreview=get('race-preview');
+const genderOptions=[...racePreview.querySelectorAll('input[name="preview-gender"]')];
+const chosenGender=()=>genderOptions.find(input=>input.checked)?.value;
+let previewRace=null;
+function openRacePreview(id){
+ previewRace=id;
+ get('race-preview-heading').textContent=races[id].name;
+ for(const input of genderOptions){
+  const img=input.closest('label').querySelector('img');
+  input.checked=selectedGender===input.value;
+  img.onerror=()=>{img.onerror=null;img.src=portraitUrl(id,input.value);};
+  img.src=portraitUrl(id,input.value,true);
+ }
+ get('preview-confirm').disabled=!chosenGender();
+ racePreview.showModal();
+}
+racePreview.addEventListener('change',()=>{get('preview-confirm').disabled=!chosenGender();});
+get('preview-back').addEventListener('click',()=>racePreview.close());
+get('preview-confirm').addEventListener('click',()=>{
+ const gender=chosenGender(), id=previewRace;
+ if(!racePreview.open||!id||!gender)return;
+ const name=get('name');
+ if((pendingRace!==id||selectedGender!==gender)&&lastGeneratedName&&name.value===lastGeneratedName){
+  name.value='';lastGeneratedName=null;
+ }
+ selectedGender=gender;
+ racePreview.close();
+ showSubraceScreen(id);
+ if(selectedRace&&raceFamily(selectedRace)===id&&subclassDone)show();
+});
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
-
- addRacePortraits(tile('race-buttons','race',id,r.name,'',()=>showSubraceScreen(id)),id);
+ const button=tile('race-buttons','race',id,r.name,'',()=>openRacePreview(id));
+ button.setAttribute('aria-haspopup','dialog');
+ addRacePortraits(button,id);
 }
 for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{

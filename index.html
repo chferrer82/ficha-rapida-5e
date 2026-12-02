@@ -28,6 +28,28 @@ body[data-screen="race"] .steps [aria-current=step]{color:#fff;background:#59453
 @media(max-width:46rem){#race-buttons{grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem}}
 @media(max-width:23rem){#race-buttons{grid-template-columns:1fr}}
 
+#race-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
+#race-preview::backdrop{background:#292421}
+body:has(#race-preview[open]){overflow:hidden}
+.race-preview-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:100rem;margin:auto}
+.race-preview-title{padding:.7rem 1rem .35rem;text-align:center}
+.race-preview-title h2{margin:0;font-size:clamp(1.5rem,4vw,2.3rem)}
+.race-preview-title p{margin:.15rem 0 0;color:#e0d3c8}
+.race-preview-pair{margin:0;min-width:0;min-height:0;padding:.3rem clamp(.5rem,2vw,1.25rem);border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.35rem,1.5vw,.9rem)}
+.race-preview-option{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;min-width:0;min-height:0;overflow:hidden;border:2px solid #9b8c7f;border-radius:.75rem;background:#b6aca6;cursor:pointer}
+.race-preview-option:has(:checked){border-color:#ffce83;box-shadow:inset 0 0 0 2px #ffce83}
+.race-preview-option img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.race-preview-option span{display:flex;justify-content:center;align-items:center;gap:.45rem;background:#322a24;color:#fff7eb;padding:.6rem .2rem;font-weight:700;font-size:clamp(.85rem,2.8vw,1rem)}
+.race-preview-option input{margin:0;accent-color:#e3aa60}
+.race-preview-option:has(:focus-visible){outline:3px solid #fff2c6;outline-offset:2px}
+.race-preview-actions{display:flex;justify-content:center;gap:.6rem;padding:.65rem 1rem max(.65rem,env(safe-area-inset-bottom))}
+.race-preview-actions button{min-height:44px;min-width:7rem}
+.race-preview-actions button.secondary{border-color:#a69687}
+@media(max-width:37rem) and (orientation:portrait){
+ .race-preview-pair{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
+}
+.name-control{display:contents}.name-control label{align-content:start}.name-control button{align-self:end}
+@media print{#race-preview{display:none!important}}
 </style></head><body><main>
 <header><div class="tag">SRD 5.1 · D&D 5e 2014 · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">
@@ -45,7 +67,7 @@ body[data-screen="race"] .steps [aria-current=step]{color:#fff;background:#59453
 <div class="cols" id="step-5" hidden>
 <form id="builder" class="card editor"><h2 tabindex="-1">Ajuste os atributos</h2><div class="grid">
 
-<label>Nome (opcional)<input id="name" maxlength="80" autocomplete="off"></label></div>
+<div class="name-control"><label>Nome (opcional)<input id="name" maxlength="80" autocomplete="off"></label><button id="generate-name" type="button" class="secondary">Gerar nome completo</button></div></div>
 <p class="note">O padrão usa 15, 14, 13, 12, 10 e 8, na ordem de prioridade da classe. A sugestão é só a base. Os aumentos raciais começam sem destino.</p>
 <h3>Atributos</h3><div id="attributes" class="grid"></div><div class="actions"><button id="suggest" type="button" class="secondary">Restaurar sugestão</button></div>
 <h3>Aumentos raciais</h3><p class="note">Personalização de Origem de Tasha: a raça ou sub-raça define apenas os tamanhos dos bônus. Você escolhe os atributos. Use a sugestão da classe ou escolha os destinos manualmente. Nenhum aumento é aplicado antes da sua escolha.</p><div id="racial-suggestion" class="actions"></div><div id="racial-destinations" class="grid"></div>
@@ -54,4 +76,15 @@ body[data-screen="race"] .steps [aria-current=step]{color:#fff;background:#59453
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
 <div class="actions"><button id="export" type="button" disabled>Baixar JSON</button><button id="print" type="button" class="secondary" disabled>Imprimir / salvar PDF</button></div>
 <p class="note">Antecedente: Acólito. Kit de combate e magias sugeridos. Ainda sem inventário completo, edição de magia ou progressão.</p></section>
-</div><footer>Sem conta, anúncios ou envio da ficha. <a href="https://www.dndbeyond.com/srd">Fonte das regras: SRD 5.1</a>.</footer></main><script type="module" src="./app.mjs"></script></body></html>
+</div><footer>Sem conta, anúncios ou envio da ficha. <a href="https://www.dndbeyond.com/srd">Fonte das regras: SRD 5.1</a>.</footer></main>
+<dialog id="race-preview" aria-labelledby="race-preview-heading" aria-describedby="race-preview-hint">
+ <div class="race-preview-shell">
+  <div class="race-preview-title"><h2 id="race-preview-heading"></h2><p id="race-preview-hint">Escolha o gênero do personagem.</p></div>
+  <fieldset class="race-preview-pair" aria-label="Gênero do personagem">
+   <label class="race-preview-option"><img alt="" width="1536" height="1536"><span><input type="radio" name="preview-gender" value="masculino">Masculino</span></label>
+   <label class="race-preview-option"><img alt="" width="1536" height="1536"><span><input type="radio" name="preview-gender" value="feminino">Feminino</span></label>
+  </fieldset>
+  <div class="race-preview-actions"><button type="button" id="preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="preview-confirm">Confirmar</button></div>
+ </div>
+</dialog>
+<script type="module" src="./app.mjs"></script></body></html>

@@ -6,6 +6,11 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 - Rode `node --test` para testar os cálculos. Sem dependências npm.
 - Leia primeiro `rules.mjs` e seu teste. A interface fica separada da regra.
 
+## Prévia e nome do personagem
+- A galeria usa miniaturas. Ao abrir uma raça, a prévia ocupa a janela e carrega dois retratos WebP de 1536 × 1536, ampliados a partir das artes originais de 512 × 512. As miniaturas originais também servem de reserva.
+- Escolha o gênero e clique em **Confirmar** para seguir à sub-raça. **Voltar** ou **Esc** fecha a prévia sem alterar a ficha.
+- Em **Atributos**, **Gerar nome completo** sugere nome e sobrenome conforme raça e gênero. O nome continua opcional e editável.
+
 ## Próximos marcos
 1. Completar a ficha: antecedentes, inventário integral, mais escolhas de classe, edição de magias e detalhes de traços.
 2. Implementar progressão de nível e preservar o fluxo rápido.
