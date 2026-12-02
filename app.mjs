@@ -146,7 +146,7 @@ function go(step,moveFocus=true){
 function tile(grid,group,id,title,subtitle,select){
  const b=document.createElement('button'), text=document.createElement('span'), hint=document.createElement('small');
  b.type='button';b.className='tile';b.dataset[group]=id;text.textContent=title;hint.textContent=subtitle;
- b.append(text,hint);b.addEventListener('click',()=>select(id));get(grid).append(b);
+ b.append(text);if(subtitle)b.append(hint);b.addEventListener('click',()=>select(id));get(grid).append(b);
 }
 
 function finalizeRace(id){
@@ -169,8 +169,8 @@ function showSubraceScreen(id){
  go(2);
 }
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
- const hint=id==='human'?'Padrão ou variante':r.branch?'Tem sub-raça disponível':'Sem sub-raça';
- tile('race-buttons','race',id,r.name,hint,()=>showSubraceScreen(id));
+
+ tile('race-buttons','race',id,r.name,'',()=>showSubraceScreen(id));
 }
 for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
