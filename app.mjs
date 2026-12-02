@@ -360,7 +360,7 @@ function classArt(id,format,detail=false){
  if(!classArtKeys.includes(key))return null;
  const img=document.createElement('img');img.className='class-scene';img.dataset.format=format;
  img.alt=detail?'Cena de '+classes[id].name+' para a origem escolhida.':'';
- if(!detail)img.loading='lazy';img.decoding='async';
+ if(!detail)img.loading='lazy';img.decoding=detail?'sync':'async';
  img.addEventListener('error',()=>{img.hidden=true;if(detail)get('class-preview-art-status').hidden=false;},{once:true});
  img.src='./assets/portraits/classes/'+key+'.webp';return img;
 }

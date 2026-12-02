@@ -28,7 +28,7 @@ for(const [race,dragon] of options){
     origin,cls,gender,file:'assets/portraits/classes/'+key+'.webp',
     status:classArtKeys.includes(key)?'ilustrada':'pendente',
     reference,referenceHalf:gender==='masculino'?'esquerda':'direita',
-    format:story.format,scene:story.scene,title:story.title,builds:story.builds
+    format:story.format,scene:story.scene,title:story.title,artDirection:story.artDirection,builds:story.builds
    });
   }
  }

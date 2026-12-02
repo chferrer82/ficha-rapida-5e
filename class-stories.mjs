@@ -84,8 +84,8 @@ export function getClassStory(raceId,classId,dragon){
  const [title,voice,reflection,direction]=storyClassVoices[classId];
  const [habit,face]=classStoryProfiles[originId];
  const distinctive=featuredClassStories[originId+'-'+classId];
- const builds=classBuilds[classId].map(([id,name,role,look,personality])=>({id,name,role,look:face+' '+look,personality}));
- return {originId,title:`${title}: ${place}`,voice:`${tone}, ${voice}`,
+ const builds=classBuilds[classId].map(([id,name,role,look,personality])=>({id,name,role,look,personality}));
+ return {originId,artDirection:face,title:`${title}: ${place}`,voice:`${tone}, ${voice}`,
   description:distinctive?.[0]??`${hook}. ${habit}`,
   personality:distinctive?.[1]??`${habit} ${reflection}`,
   scene:distinctive?.[2]??`Cenário: ${place}. A ação é ${direction}.`,format:builds.length===1?'square':'landscape',builds};

@@ -2,6 +2,12 @@
 export const classArtKeys=Object.freeze([
   "dragonborn-bronze/barbarian-feminino",
   "dragonborn-bronze/barbarian-masculino",
+  "halfOrc/fighter-masculino",
+  "halfOrc/wizard-feminino",
+  "halfOrc/wizard-masculino",
   "mountainDwarf/wizard-feminino",
-  "mountainDwarf/wizard-masculino"
+  "mountainDwarf/wizard-masculino",
+  "woodElf/ranger-masculino",
+  "woodElf/wizard-feminino",
+  "woodElf/wizard-masculino"
 ]);
