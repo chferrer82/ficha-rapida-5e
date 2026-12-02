@@ -192,11 +192,17 @@ function originCard(id,title,art,caption){
  const button=tile('subrace-buttons','subrace',id,title,caption,()=>finalizeRace(id));
  button.classList.add('origin-tile');
  button.setAttribute('aria-pressed',String(selectedRace===id));
+ const portrait=document.createElement('span');
+ portrait.className='origin-portrait';
+ portrait.dataset.gender=selectedGender;
+ portrait.setAttribute('aria-hidden','true');
  const img=document.createElement('img');
- img.width=1024;img.height=768;img.alt='';img.decoding='sync';
- img.onerror=()=>{img.hidden=true;};
+ img.width=id==='humanVariant'?1536:1024;img.height=id==='humanVariant'?1024:768;
+ img.alt='';img.decoding='sync';
+ img.onerror=()=>{portrait.hidden=true;};
  img.src='./assets/portraits/subraces/'+art+'.webp';
- button.prepend(img);
+ portrait.append(img);
+ button.prepend(portrait);
 }
 function showSubraceScreen(id){
  pendingRace=id;

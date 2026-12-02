@@ -12,7 +12,7 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 - Em **Atributos**, **Gerar nome completo** sugere nome e sobrenome conforme raça e gênero. O nome continua opcional e editável.
 
 ## Galeria local de sub-raças
-- A primeira tela continua com retratos neutros. A segunda tem 11 cenas autorais: três opções de elfo, duas de anão, duas de halfling, duas de gnomo e as duas opções humanas, que não são sub-raças. As cenas retratam exemplos de costumes, vestuário e arquitetura.
+- A primeira tela continua com retratos neutros. A segunda tem 11 cenas autorais: três opções de elfo, duas de anão, duas de halfling, duas de gnomo e as duas opções humanas, que não são sub-raças. Cada cartão mostra apenas o retrato do gênero confirmado, com o cenário cultural em volta.
 - Referências de 2014: [Regras Básicas](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races), [Livro do Jogador](https://www.dndbeyond.com/sources/dnd/phb-2014) e [drow como personagem](https://www.dndbeyond.com/posts/323-a-light-in-the-darkness-playing-a-drow-character). O catálogo local inclui opções além do SRD 5.1; não presume que sejam redistribuíveis sob a mesma licença.
 
 ## Próximos marcos
