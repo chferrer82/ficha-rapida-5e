@@ -1,7 +1,7 @@
 import {names,standard,races,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
-let selectedRace=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
+let pendingRace=null,selectedRace=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
 const setOptions=(select,entries,picked)=>{select.replaceChildren();for(const [value,title] of entries)select.add(new Option(title,value,false,String(value)===String(picked)));};
 const pairs=list=>list.map(v=>[v,v]);
 function choice(where,title,items,picked){const l=document.createElement('label');l.append(title);const s=document.createElement('select');setOptions(s,items,picked);l.append(s);where.append(l);return s;}
@@ -123,15 +123,17 @@ get('export').addEventListener('click',()=>{
 });
 get('print').addEventListener('click',()=>{if(sheet?.racial.complete)window.print()});
 function go(step,moveFocus=true){
- for(let i=1;i<=4;i++)get('step-'+i).hidden=i!==step;
+ for(let i=1;i<=5;i++)get('step-'+i).hidden=i!==step;
  for(const tab of document.querySelectorAll('[data-step]')){
   const i=Number(tab.dataset.step);
-  tab.disabled=i===2?!selectedRace:i===3?!selectedClass:i===4?!subclassDone:false;
+  const raceReady=Boolean(selectedRace&&selectedRace===pendingRace);
+  tab.disabled=i===2?!pendingRace:i===3?!raceReady:i===4?!raceReady||!selectedClass:i===5?!raceReady||!subclassDone:false;
   if(i===step)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');
  }
- const race=selectedRace?races[selectedRace]:null;
- get('selection').textContent=[race?[race.name,race.branch].filter(Boolean).join(' · '):null,selectedClass?classes[selectedClass].name:null,selectedSubclass?subclasses[selectedClass].name:null].filter(Boolean).join(' / ');
- for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===selectedRace));
+ const confirmed=selectedRace===pendingRace;
+ const race=pendingRace?races[pendingRace]:null;
+ get('selection').textContent=[race?[race.name,confirmed?race.branch:null].filter(Boolean).join(' · '):null,confirmed&&selectedClass?classes[selectedClass].name:null,confirmed&&selectedSubclass?subclasses[selectedClass].name:null].filter(Boolean).join(' / ');
+ for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===pendingRace));
  for(const b of document.querySelectorAll('[data-class]'))b.setAttribute('aria-pressed',String(b.dataset.class===selectedClass));
  if(moveFocus)get('step-'+step).querySelector('h2').focus();
 }
@@ -143,31 +145,33 @@ function tile(grid,group,id,title,subtitle,select){
 
 function finalizeRace(id){
  if(selectedRace!==id){selectedRace=id;racialAssignments=[];if(subclassDone){options(true);showBonuses();show();}}
- get('subrace-panel').hidden=true;go(2);
+ go(3);
+}
+function showSubraceScreen(id){
+ pendingRace=id;
+ const r=races[id], box=get('subrace-buttons');
+ box.replaceChildren();
+ get('subrace-note').textContent=r.branch?'Raça escolhida: '+r.name+'. Selecione uma sub-raça para continuar.':r.name+' não tem sub-raça no catálogo aberto.';
+ const hint=racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
+ tile('subrace-buttons','subrace',r.branch?id:'none',r.branch||'Continuar sem sub-raça',r.branch?hint:'Avançar para Classe',()=>finalizeRace(id));
+ go(2);
 }
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
- const hint=r.branch?'Escolher sub-raça':racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
- tile('race-buttons','race',id,r.name,hint,id=>{
-  const panel=get('subrace-panel'), options=get('subrace-buttons');
-  if(!r.branch){finalizeRace(id);return;}
-  options.replaceChildren();
-  get('subrace-title').textContent='Sub-raça de '+r.name;
-  tile('subrace-buttons','subrace',id,r.branch,racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha',()=>finalizeRace(id));
-  panel.hidden=false;get('subrace-title').focus();
- });
+ const hint=r.branch?'Tem sub-raça disponível':racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
+ tile('race-buttons','race',id,r.name,hint,()=>showSubraceScreen(id));
 }
 for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
-  if(!selectedRace)return;
+  if(!selectedRace||selectedRace!==pendingRace)return;
   if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
-  showSubclassButtons();go(3);
+  showSubclassButtons();go(4);
  });
 }
 function showSubclassButtons(){
  if(!selectedClass)return;
  const box=get('subclass-buttons');box.replaceChildren();
  const sub=subclasses[selectedClass];
- const pick=id=>{selectedSubclass=id;subclassDone=true;showBonuses();show();go(4);};
+ const pick=id=>{selectedSubclass=id;subclassDone=true;showBonuses();show();go(5);};
  tile('subclass-buttons','subclass',sub.id,sub.name,sub.level===1?'Ativa no nível 1':'Planejada · entra no nível '+sub.level,()=>pick(sub.id));
  if(sub.level>1)tile('subclass-buttons','subclass','later','Decidir depois','Continuar sem subclasse planejada',()=>pick(null));
 }
