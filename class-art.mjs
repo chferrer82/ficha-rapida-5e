@@ -30,6 +30,8 @@ export const classArtKeys=Object.freeze([
   "mountainDwarf/barbarian-masculino",
   "mountainDwarf/bard-feminino",
   "mountainDwarf/bard-masculino",
+  "mountainDwarf/cleric-feminino",
+  "mountainDwarf/cleric-masculino",
   "mountainDwarf/wizard-feminino",
   "mountainDwarf/wizard-masculino",
   "woodElf/barbarian-feminino",
