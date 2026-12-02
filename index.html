@@ -14,17 +14,20 @@ select,input{background:#102022;color:var(--text);border:1px solid var(--border)
 <nav aria-label="Etapas do personagem" class="steps">
 <button type="button" data-step="1">1. Raça</button>
 <button type="button" data-step="2" disabled>2. Classe</button>
-<button type="button" data-step="3" disabled>3. Atributos</button>
+<button type="button" data-step="3" disabled>3. Subclasse</button>
+<button type="button" data-step="4" disabled>4. Atributos</button>
 </nav>
 <p id="selection" class="note" aria-live="polite"></p>
 <section class="card step" id="step-1"><h2 tabindex="-1">Escolha a raça</h2><div id="race-buttons" class="tiles"></div></section>
 <section class="card step" id="step-2" hidden><h2 tabindex="-1">Escolha a classe</h2><div id="class-buttons" class="tiles"></div></section>
-<div class="cols" id="step-3" hidden>
+<section class="card step" id="step-3" hidden><h2 tabindex="-1">Escolha a subclasse</h2><p class="note">Subclasses do SRD. As que começam acima do nível 1 ficam apenas planejadas.</p><div id="subclass-buttons" class="tiles"></div></section>
+<div class="cols" id="step-4" hidden>
 <form id="builder" class="card editor"><h2 tabindex="-1">Ajuste os atributos</h2><div class="grid">
 
 <label>Nome (opcional)<input id="name" maxlength="80" autocomplete="off"></label></div>
-<p class="note">O padrão usa 15, 14, 13, 12, 10 e 8, na ordem de prioridade da classe. A ficha aplica os bônus raciais depois.</p>
+<p class="note">O padrão usa 15, 14, 13, 12, 10 e 8, na ordem de prioridade da classe. A sugestão é só a base. Os aumentos raciais começam sem destino.</p>
 <h3>Atributos</h3><div id="attributes" class="grid"></div><div class="actions"><button id="suggest" type="button" class="secondary">Restaurar sugestão</button></div>
+<h3>Aumentos raciais</h3><p class="note">Personalização de Origem de Tasha: mantenha os valores da raça e use um atributo diferente para cada aumento.</p><div id="racial-destinations" class="grid"></div>
 <details><summary>Personalizar perícias, idiomas e opções raciais</summary><div id="choices" class="grid"></div></details>
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
 <div class="actions"><button id="export" type="button" disabled>Baixar JSON</button><button id="print" type="button" class="secondary" disabled>Imprimir / salvar PDF</button></div>

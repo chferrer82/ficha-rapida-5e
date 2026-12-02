@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {races,classes,buildSheet,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
+import {races,classes,buildSheet as buildNew,subclasses,racialIncreases,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
 test('9 raças por 12 classes: 108 fichas válidas e exportáveis',()=>{
  assert.equal(Object.keys(races).length,9); assert.equal(Object.keys(classes).length,12);
  for(const raceId of Object.keys(races)) for(const classId of Object.keys(classes)){
@@ -65,4 +65,39 @@ test('distribuição padrão e CA sem armadura',()=>{
 test('prioridades de classe e atributos sugeridos',()=>{
  const p={barbarian:[0,2,1,4,5,3],bard:[5,1,2,4,3,0],cleric:[4,2,0,1,5,3],druid:[4,2,1,3,5,0],fighter:[0,2,1,4,3,5],monk:[1,4,2,0,3,5],paladin:[0,5,2,4,1,3],ranger:[1,4,2,0,3,5],rogue:[1,2,4,3,5,0],sorcerer:[5,2,1,4,3,0],warlock:[5,2,1,4,3,0],wizard:[3,2,1,4,5,0]};
  for(const [id,order] of Object.entries(p))assert.deepEqual(order.map(i=>suggested(id)[i]),[15,14,13,12,10,8],id);
+});
+
+// Regressões antigas usam a alocação original explicitamente, nunca como padrão do aplicativo.
+function buildSheet(options={}){
+ const id=options.raceId??'human',cid=options.classId??'fighter',r=races[id];
+ const bonuses=id==='halfElf'?[5,...(options.halfBonus??[0,1])]:
+  r.bonus.map((n,i)=>[n,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+ return buildNew({...options,racialAssignments:bonuses,subclassId:subclasses[cid].level===1?subclasses[cid].id:null});
+}
+test('Tasha: não há alocação automática; cada aumento tem um destino diferente',()=>{
+ for(const id of Object.keys(races)){
+  const s=buildNew({raceId:id,base:initial});
+  assert.deepEqual(s.attributes,initial);
+  assert.equal(s.racial.complete,false);
+ }
+ assert.deepEqual(racialIncreases('halfElf'),[2,1,1]);
+ assert.deepEqual(racialIncreases('human'),[1,1,1,1,1,1]);
+ assert.equal(buildNew({racialAssignments:[0,1,2,3,4,5]}).racial.complete,true);
+ assert.deepEqual(buildNew({raceId:'dwarf',base:initial,racialAssignments:[3,5]}).attributes,[15,13,14,12,12,9]);
+ assert.deepEqual(buildNew({raceId:'halfElf',base:initial,racialAssignments:[3,5,1]}).attributes,[15,14,14,12,12,9]);
+ assert.equal(buildNew({raceId:'tiefling',racialAssignments:[2]}).racial.complete,false);
+ assert.throws(()=>buildNew({raceId:'elf',racialAssignments:[3,3]}),/diferente/);
+ assert.throws(()=>assignRacialIncreases('elf',[20,10,10,10,10,10],[0,1]),/20/);
+});
+test('subclasses do catálogo: escolha atual e planejamento futuro separados',()=>{
+ assert.equal(Object.keys(subclasses).length,12);
+ for(const [id,sub] of Object.entries(subclasses)){
+  const s=buildNew({classId:id,subclassId:sub.id});
+  assert.equal(s.subclass,sub.level===1?sub.name:'');
+  assert.deepEqual(s.plannedSubclass,sub.level>1?{name:sub.name,level:sub.level}:null);
+  if(sub.level>1)assert.deepEqual(s.traits,buildNew({classId:id}).traits);
+  else assert.throws(()=>buildNew({classId:id}),/subclasse/);
+ }
+ assert.throws(()=>buildNew({classId:'wizard',subclassId:'champion'}),/não pertence/);
+ assert.equal(buildNew({classId:'cleric',subclassId:'life'}).spellcasting.domainSpells.length,2);
 });

@@ -5,7 +5,7 @@ export const initial=[15,13,14,10,12,8];
 export const mod=n=>Math.floor((n-10)/2);
 const race=(name,branch,bonus,speed,size,traits,languages)=>({name,branch,bonus,speed,size,traits:traits.split('|'),languages:languages.split('|')});
 export const races={
- human:race('Humano','',[1,1,1,1,1,1],30,'Médio','+1 em todos os atributos','Comum'),
+ human:race('Humano','',[1,1,1,1,1,1],30,'Médio','Aumentos raciais: seis +1 em atributos distintos','Comum'),
  dwarf:race('Anão','Colinas',[0,0,2,0,1,0],25,'Médio','Visão no escuro 60 pés|Resiliência anã|Treinamento de combate anão|Conhecimento de pedras|Tenacidade anã: +1 PV por nível','Comum|Anão'),
  elf:race('Elfo','Alto Elfo',[0,2,0,1,0,0],30,'Médio','Visão no escuro 60 pés|Sentidos aguçados: Percepção|Ancestralidade feérica|Transe|Treinamento com armas élficas','Comum|Élfico'),
  halfling:race('Halfling','Pés Leves',[0,2,0,0,0,1],25,'Pequeno','Sortudo|Bravo|Agilidade halfling|Furtividade natural','Comum|Halfling'),
@@ -44,6 +44,37 @@ export const classes={
  warlock:cls('Bruxo',8,[4,5],[5,2,1,4,3,0],'leather',false,'Besta leve','1d8','Arcanismo|Intimidação|Enganação|História|Investigação|Natureza|Religião',2,'Magia de Pacto: recupera espaço em descanso curto ou longo|Bênção do Obscuro','O Corruptor',[5,1,2,2,'conhecidas']),
  wizard:cls('Mago',6,[3,4],[3,2,1,4,5,0],'unarmored',false,'Adaga','1d4','Arcanismo|Investigação|História|Intuição|Medicina|Religião',2,'Conjuração|Grimório|Recuperação Arcana','',[3,2,3,6,'grimório'])
 };
+// Catálogo aberto do SRD 5.1. O nível inicial da subclasse não altera o nível da ficha.
+export const subclasses={
+ barbarian:{id:'berserker',name:'Caminho do Berserker',level:3},
+ bard:{id:'lore',name:'Colégio do Conhecimento',level:3},
+ cleric:{id:'life',name:'Domínio da Vida',level:1},
+ druid:{id:'land',name:'Círculo da Terra',level:2},
+ fighter:{id:'champion',name:'Campeão',level:3},
+ monk:{id:'open-hand',name:'Caminho da Mão Aberta',level:3},
+ paladin:{id:'devotion',name:'Juramento de Devoção',level:3},
+ ranger:{id:'hunter',name:'Caçador',level:3},
+ rogue:{id:'thief',name:'Ladrão',level:3},
+ sorcerer:{id:'draconic',name:'Linhagem Dracônica',level:1},
+ warlock:{id:'fiend',name:'O Corruptor',level:1},
+ wizard:{id:'evocation',name:'Escola de Evocação',level:2}
+};
+// Preserve cada aumento como uma unidade: o +2 não pode virar dois +1.
+export function racialIncreases(raceId){
+ if(!Object.hasOwn(races,raceId))throw Error('Selecione uma raça válida.');
+ return raceId==='halfElf'?[2,1,1]:races[raceId].bonus.filter(n=>n>0).sort((a,b)=>b-a);
+}
+export function assignRacialIncreases(raceId,base,destinations=[]){
+ const increases=racialIncreases(raceId);
+ if(!Array.isArray(destinations)||destinations.length>increases.length)throw Error('Quantidade de aumentos raciais inválida.');
+ const assignments=Array.from({length:increases.length},(_,i)=>destinations[i]??null);
+ const selected=assignments.filter(n=>n!==null);
+ if(selected.some(n=>!Number.isInteger(n)||n<0||n>5))throw Error('Destino de aumento racial inválido.');
+ if(new Set(selected).size!==selected.length)throw Error('Use um atributo diferente para cada aumento racial.');
+ const bonus=Array(6).fill(0);
+ assignments.forEach((target,i)=>{if(target!==null){if(base[target]+increases[i]>20)throw Error('O atributo não pode passar de 20.');bonus[target]=increases[i];}});
+ return {increases,assignments,bonus,complete:selected.length===increases.length};
+}
 const agileWeapons=new Set(['Rapieira','Cimitarra','Adaga']);
 const rangedWeapons=new Set(['Arco longo','Besta leve']);
 const bgSkills=['Intuição','Religião'];
@@ -71,14 +102,18 @@ const spellPresets={
 };
 const armorNames={chain:'Cota de malha',scale:'Brunea',leather:'Armadura de couro'};
 export function buildSheet(options={}){
- const {raceId='human',classId='fighter',base=suggested(classId),name='',halfBonus=[0,1],dragon='Vermelho',highCantrip='Mãos Mágicas',sorceryDragon='Vermelho'}=options;
+ const {raceId='human',classId='fighter',base=suggested(classId),name='',racialAssignments=[],subclassId=null,dragon='Vermelho',highCantrip='Mãos Mágicas',sorceryDragon='Vermelho'}=options;
  const r=Object.hasOwn(races,raceId)?races[raceId]:null;
  const c=Object.hasOwn(classes,classId)?classes[classId]:null;
  if(!r||!c) throw Error('Selecione raça e classe válidas.');
  if(!uniqueList(base,standard,6)) throw Error('Use cada valor da distribuição padrão uma vez.');
- if(raceId==='halfElf'&&!uniqueList(halfBonus,[0,1,2,3,4],2)) throw Error('Meio-elfo: escolha dois atributos diferentes, exceto Carisma.');
- const bonus=[...r.bonus];
- if(raceId==='halfElf') halfBonus.forEach(i=>bonus[i]++);
+ const subclass=subclasses[classId];
+ if(subclassId!==null&&subclass.id!==subclassId)throw Error('A subclasse não pertence à classe escolhida.');
+ if(subclass.level===1&&subclassId===null)throw Error('Escolha a subclasse para esta classe de nível 1.');
+ const activeSubclass=subclass.level===1?subclass.name:'';
+ const plannedSubclass=subclassId&&subclass.level>1?{name:subclass.name,level:subclass.level}:null;
+ const racial=assignRacialIncreases(raceId,base,racialAssignments);
+ const bonus=racial.bonus;
  const attributes=base.map((n,i)=>n+bonus[i]);
  const modifiers=attributes.map(mod);
  const [str,dex,con,,wis]=modifiers;
@@ -118,8 +153,8 @@ export function buildSheet(options={}){
  if(raceId==='elf'&&!highCantrips.includes(highCantrip)) throw Error('Selecione um truque válido de alto elfo.');
  const speedFeet=c.armor==='chain'&&attributes[0]<13&&raceId!=='dwarf'?r.speed-10:r.speed;
  const spellcasting=c.spell?(()=>{const [ability,slots,cantrips,known,mode]=c.spell,m=modifiers[ability],preset=spellPresets[classId],prepared=['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0;return {suggestedCantrips:preset[0],suggestedSpells:mode==='preparadas'?preset[1].slice(0,prepared):preset[1],suggestedPrepared:classId==='wizard'?preset[1].slice(0,prepared):[],ability:names[ability],slots,cantrips,mode,known,prepared:['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0,saveDC:10+m,attack:2+m,domainSpells:classId==='cleric'?['Bênção','Curar Ferimentos']:[]};})():null;
- return {edition:2014,level:1,name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:c.subclass,background:'Acólito',
- base:[...base],attributes,modifiers,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
+ return {edition:2014,level:1,name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:activeSubclass,plannedSubclass,background:'Acólito',
+ base:[...base],attributes,modifiers,racial,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
  initiative:dex,armorClass:ac,speedFeet,size:r.size,passivePerception:10+skillValues['Percepção'],
  saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?2:0)])),saveProficiencies:c.saves.map(i=>names[i]),
  skills:skillValues,proficient,expertise,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:2+attackMod,damageBonus,spellcasting,

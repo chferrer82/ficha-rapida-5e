@@ -1,7 +1,7 @@
-import {names,standard,races,classes,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
+import {names,standard,races,classes,subclasses,racialIncreases,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
-let selectedRace=null,selectedClass=null;
+let selectedRace=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
 const setOptions=(select,entries,picked)=>{select.replaceChildren();for(const [value,title] of entries)select.add(new Option(title,value,false,String(value)===String(picked)));};
 const pairs=list=>list.map(v=>[v,v]);
 function choice(where,title,items,picked){const l=document.createElement('label');l.append(title);const s=document.createElement('select');setOptions(s,items,picked);l.append(s);where.append(l);return s;}
@@ -18,9 +18,6 @@ function options(reset=true){
  for(let i=0;i<c.skillCount;i++)classSkills.push(choice(box,'Perícia de classe '+(i+1),pairs(dest),keep(dest,oldClass[i],i)));
  const fixed=['Intuição','Religião',...classSkills.map(x=>x.value),...(race==='elf'?['Percepção']:race==='halfOrc'?['Intimidação']:[])];
  if(race==='halfElf'){
-  const choices=names.slice(0,5).map((n,i)=>[i,n]);
-  extras.b1=choice(box,'Meio-elfo: +1 em',choices,reset?halfDefaults(cls)[0]:old.b1?.value);
-  extras.b2=choice(box,'Meio-elfo: outro +1 em',choices,reset?halfDefaults(cls)[1]:old.b2?.value);
   const options=skills.filter(s=>!fixed.includes(s));
   for(let i=0;i<2;i++)racialSkills.push(choice(box,'Perícia racial '+(i+1),pairs(options),keep(options,oldRace[i],i)));
  }
@@ -41,9 +38,10 @@ function show(){
  const pane=get('sheet');pane.replaceChildren();get('error').textContent='';
  try{
   sheet=buildSheet({name:get('name').value,raceId:selectedRace,classId:selectedClass,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
-  halfBonus:[Number(extras.b1?.value),Number(extras.b2?.value)],dragon:extras.dragon?.value,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
+  subclassId:selectedSubclass,racialAssignments,dragon:extras.dragon?.value,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
   const s=sheet;
   put(pane,s.name||'Personagem',[s.race,s.subrace,s.class,s.subclass,s.background,'Nível 1'].filter(Boolean).join(' · '));
+  if(s.plannedSubclass)put(pane,'Subclasse planejada',s.plannedSubclass.name+' · nível '+s.plannedSubclass.level+' (sem benefícios no nível 1)');
   put(pane,'Combate',s.hp+' PV · CA '+s.armorClass+' · Iniciativa '+signed(s.initiative)+' · '+s.speedFeet+' pés');
   put(pane,'Atributos',names.map((n,i)=>n+' '+s.attributes[i]+' ('+signed(s.modifiers[i])+')').join(' · '));
   put(pane,'Ataque',s.weapon+' '+signed(s.attackBonus)+' · '+s.damageDie+' '+signed(s.damageBonus));
@@ -65,12 +63,34 @@ function show(){
    if(m.domainSpells.length)put(pane,'Sempre preparadas (domínio)',m.domainSpells.join(' · '));
   }
  }catch(e){sheet=null;get('error').textContent=e.message;}
- for(const id of ['export','print'])get(id).disabled=!sheet;
+ if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de exportar.';
+ for(const id of ['export','print'])get(id).disabled=!sheet?.racial.complete;
+}
+function showBonuses(){
+ const box=get('racial-destinations');box.replaceChildren();bonusControls=[];
+ if(!selectedRace)return;
+ const amounts=racialIncreases(selectedRace);
+ if(selectedRace==='human'){
+  const text=document.createElement('p');text.className='note';
+  text.textContent=racialAssignments.length?'Aplicados: +1 nos seis atributos.':'O humano padrão tem seis aumentos de +1. Como não podem se acumular, cada atributo recebe um.';
+  const b=document.createElement('button');b.type='button';b.className='secondary';
+  b.textContent=racialAssignments.length?'Limpar aumentos':'Aplicar +1 aos seis atributos';
+  b.addEventListener('click',()=>{racialAssignments=racialAssignments.length?[]:[0,1,2,3,4,5];showBonuses();box.querySelector('button').focus();show();});
+  box.append(text,b);return;
+ }
+ amounts.forEach((n,i)=>bonusControls.push(choice(box,'Aumento '+(i+1)+': +'+n,[['','Escolher atributo'],...names.map((v,i)=>[i,v])],racialAssignments[i]??'')));
+ disableUsedDestinations();
+}
+function disableUsedDestinations(){
+ for(const select of bonusControls)for(const option of select.options)option.disabled=option.value!==''&&bonusControls.some(other=>other!==select&&other.value===option.value);
 }
 function recommend(){suggested(selectedClass).forEach((n,i)=>attributes[i].value=n);previousAttributes=attributes.map(x=>x.value);}
 form.addEventListener('submit',e=>e.preventDefault());
 form.addEventListener('input',e=>{if(e.target===get('name'))show()});
 form.addEventListener('change',e=>{
+ if(bonusControls.includes(e.target)){
+  racialAssignments=bonusControls.map(x=>x.value===''?null:Number(x.value));disableUsedDestinations();
+ }
  const idx=attributes.indexOf(e.target);
  if(idx>=0){const swapped=previousAttributes.indexOf(e.target.value);if(swapped>=0&&swapped!==idx)attributes[swapped].value=previousAttributes[idx];previousAttributes=attributes.map(x=>x.value);}
  if(classSkills.includes(e.target)||racialSkills.includes(e.target)){
@@ -81,21 +101,21 @@ form.addEventListener('change',e=>{
 });
 get('suggest').addEventListener('click',()=>{recommend();show()});
 get('export').addEventListener('click',()=>{
- if(!sheet)return;
+ if(!sheet?.racial.complete)return;
  const u=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=u;a.download='ficha-rapida-5e.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(u),1000);
 });
-get('print').addEventListener('click',()=>{if(sheet)window.print()});
+get('print').addEventListener('click',()=>{if(sheet?.racial.complete)window.print()});
 function go(step,moveFocus=true){
- for(let i=1;i<=3;i++)get('step-'+i).hidden=i!==step;
+ for(let i=1;i<=4;i++)get('step-'+i).hidden=i!==step;
  for(const tab of document.querySelectorAll('[data-step]')){
   const i=Number(tab.dataset.step);
-  tab.disabled=i===2?!selectedRace:i===3?!selectedClass:false;
+  tab.disabled=i===2?!selectedRace:i===3?!selectedClass:i===4?!subclassDone:false;
   if(i===step)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');
  }
  const race=selectedRace?races[selectedRace]:null;
- get('selection').textContent=[race?[race.name,race.branch].filter(Boolean).join(' · '):null,selectedClass?classes[selectedClass].name:null].filter(Boolean).join(' / ');
+ get('selection').textContent=[race?[race.name,race.branch].filter(Boolean).join(' · '):null,selectedClass?classes[selectedClass].name:null,selectedSubclass?subclasses[selectedClass].name:null].filter(Boolean).join(' / ');
  for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===selectedRace));
  for(const b of document.querySelectorAll('[data-class]'))b.setAttribute('aria-pressed',String(b.dataset.class===selectedClass));
  if(moveFocus)get('step-'+step).querySelector('h2').focus();
@@ -105,23 +125,28 @@ function tile(grid,group,id,title,subtitle,select){
  b.type='button';b.className='tile';b.dataset[group]=id;text.textContent=title;hint.textContent=subtitle;
  b.append(text,hint);b.addEventListener('click',()=>select(id));get(grid).append(b);
 }
-function halfDefaults(cls){
- const base=suggested(cls), top=classes[cls].priority;
- return top.filter(i=>i!==5&&base[i]%2===1).concat(top.filter(i=>i!==5&&base[i]%2===0)).slice(0,2);
-}
+
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
- const hint=r.bonus.flatMap((n,i)=>n?['+'+n+' '+names[i]]:[]).join(' · ');
- tile('race-buttons','race',id,[r.name,r.branch].filter(Boolean).join(' · '),id==='halfElf'?' +2 Carisma e +1 em dois atributos':hint,id=>{
-  if(selectedRace!==id){selectedRace=id;if(selectedClass){options(true);show();}}
+ const hint=racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
+ tile('race-buttons','race',id,[r.name,r.branch].filter(Boolean).join(' · '),hint,id=>{
+  if(selectedRace!==id){selectedRace=id;racialAssignments=[];if(subclassDone){options(true);showBonuses();show();}}
   go(2);
  });
 }
 for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
   if(!selectedRace)return;
-  if(selectedClass!==id){selectedClass=id;recommend();options(true);show();}
-  go(3);
+  if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
+  showSubclassButtons();go(3);
  });
+}
+function showSubclassButtons(){
+ if(!selectedClass)return;
+ const box=get('subclass-buttons');box.replaceChildren();
+ const sub=subclasses[selectedClass];
+ const pick=id=>{selectedSubclass=id;subclassDone=true;showBonuses();show();go(4);};
+ tile('subclass-buttons','subclass',sub.id,sub.name,sub.level===1?'Ativa no nível 1':'Planejada · entra no nível '+sub.level,()=>pick(sub.id));
+ if(sub.level>1)tile('subclass-buttons','subclass','later','Decidir depois','Continuar sem subclasse planejada',()=>pick(null));
 }
 for(const tab of document.querySelectorAll('[data-step]'))tab.addEventListener('click',()=>go(Number(tab.dataset.step)));
 go(1,false);
