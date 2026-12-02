@@ -217,6 +217,6 @@ export function buildSheet(options={}){
  initiative:dex,armorClass:ac,speedFeet,size:r.size,passivePerception:10+skillValues['Percepção'],
  saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?2:0)])),saveProficiencies:c.saves.map(i=>names[i]),
  skills:skillValues,proficient,expertise,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:2+attackMod,damageBonus,spellcasting,
- ancestry:ancestry?{dragon,damage:ancestry[0],area:ancestry[1],save:ancestry[2],dc:10+con,dice:'2d6'}:null,
+ ancestry:ancestry?{dragon,damage:ancestry[0],resistance:ancestry[0],area:ancestry[1],save:ancestry[2],dc:10+con,dice:'2d6'}:null,
  sorceryDragon:classId==='sorcerer'?sorceryDragon:null,racialCantrip:raceId==='elf'?{name:highCantrip,ability:'Inteligência'}:raceId==='drow'?{name:'Luzes Dançantes',ability:'Carisma'}:raceId==='forestGnome'?{name:'Ilusão Menor',ability:'Inteligência'}:raceId==='tiefling'?{name:'Taumaturgia',ability:'Carisma'}:null};
 }

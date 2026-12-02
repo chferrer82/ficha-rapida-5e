@@ -6,7 +6,7 @@ Referência: D&D 5e de **2014**. Abrange as nove raças-base e as opções de or
 
 - Tela de raça: retrato neutro e escolha de gênero. Tela de origem: ambiente e fisionomia; clicar abre o retrato escolhido em close, com **Voltar** e **Confirmar e ir para Classe**. Uma raça sem sub-raça mantém a mesma raça e ganha apenas um retrato contextual.
 - Mostrar cultura com materiais, arquitetura, tecidos e linguagem corporal. Mostrar também um traço de origem em ação quando fizer sentido: truque inato, engenhoca, comunicação com animais ou familiaridade com armaduras. Não usar equipamento de aventura ou uniforme para sugerir profissão, classe ou alinhamento.
-- No texto, falar diretamente com “vocês”. Dar primeiro um retrato cultural, depois o efeito com as regras de 2014. Uma cena pode exemplificar uma aptidão sem travar o personagem nela.
+- No texto, o próprio povo narra com “nós”, em primeira pessoa do plural. Dar primeiro um retrato cultural, depois o efeito com as regras de 2014. O cartão só mostra o início, com reticências; no close, desenvolver o texto sem cortar. Uma cena pode exemplificar uma aptidão sem travar o personagem nela.
 - A cara é a piada. Direcionar o olhar à câmera; exagerar sobrancelhas, queixo, olhos e assimetria da boca, preservando a anatomia. Sem expressão prescrita, usar sarcasmo cúmplice, como quem está brincando com o usuário. Retratos adultos: mesmo os povos pequenos devem ter feições claramente maduras.
 - Produção: dois enquadramentos ambientais autossuficientes por cena (masculino à esquerda, feminino à direita). Não cruzar a linha central. Manter olhos e sinais culturais legíveis em miniatura e no close. Nunca usar cor de pele como único marcador.
 
@@ -32,6 +32,25 @@ As referências descrevem tendências e exemplos, não mandatos. A última colun
 | Draconato | Focinho, escamas, ausência usual de asas e cauda nas regras de 2014; honra e clã são temas recorrentes. | Pátio coletivo e padrões do clã em roupa comum. Queixo alto e solenidade quase cômica. Tórax reptiliano em ambos os modelos é direção de arte, não regra de jogo. |
 
 ## Referências verificadas
+
+### Draconatos: dez ancestralidades, não dez povos
+
+O [quadro de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#Dragonborn) trata a cor do ancestral como escolha de sopro e resistência. Nossa galeria enfatiza essa cor para reconhecer a opção; o cânone não exige que toda escama corresponda à ancestralidade. Os clãs e a importância da palavra dada vêm da mesma referência. Usar vida urbana neste projeto não é afirmar que draconatos vivem majoritariamente em cidades em todos os mundos. As cenas são fictícias, inspiradas na ideia de vida cívica em Faerûn e não ilustram mapas oficiais.
+
+| Ancestralidade | Elemento | Cena |
+|---|---|---|
+| Negro | Ácido | Comportas e aqueduto de pedra escura |
+| Azul | Elétrico | Praça elevada sob chuva sobre o bairro comercial |
+| Latão | Fogo | Pórticos de arenito e braseiro de boas-vindas |
+| Bronze | Elétrico | Amarras no cais, diante de um farol |
+| Cobre | Ácido | Passarelas num bairro de canais e telhas de barro |
+| Ouro | Fogo | Escadaria cívica com a luz de um braseiro |
+| Verde | Veneno | Estufa pública com névoa esmeralda isolada atrás do vidro |
+| Vermelho | Fogo | Celebração do bairro entre braseiros |
+| Prata | Frio | Ponte alta com neblina e cristais |
+| Branco | Frio | Vila de canais congelados e vento ártico |
+
+Os modelos femininos têm quadris mais largos, cintura marcada pela roupa e tórax reptiliano sem seios. Focinhos, escamas e posturas distintas têm prioridade sobre adornos; evitar que um gesto de ajuda ou honra pareça uma classe ou um alinhamento.
 
 - [Wizards: raças nas Regras Básicas de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races).
 - [Wizards: Livro do Jogador de 2014](https://www.dndbeyond.com/sources/dnd/phb-2014).

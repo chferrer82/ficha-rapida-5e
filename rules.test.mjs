@@ -75,7 +75,10 @@ test('anão das colinas e feiticeiro dracônico somam PV; CA dracônica inclui D
  assert.equal(s.spellcasting.slots,2);assert.ok(s.languages.includes('Dracônico'));
 });
 test('as dez ancestralidades de draconato têm sopro validado',()=>{
- for(const dragon of Object.keys(dragons))assert.equal(buildSheet({raceId:'dragonborn',dragon}).ancestry.dragon,dragon);
+ for(const [dragon,[damage,area,save]] of Object.entries(dragons)){
+  const ancestry=buildSheet({raceId:'dragonborn',dragon}).ancestry;
+  assert.deepEqual([ancestry.dragon,ancestry.damage,ancestry.resistance,ancestry.area,ancestry.save],[dragon,damage,damage,area,save]);
+ }
  const s=buildSheet({raceId:'dragonborn',dragon:'Azul'});
  assert.equal(s.ancestry.damage,'Elétrico');assert.equal(s.ancestry.dc,12);
  assert.throws(()=>buildSheet({raceId:'dragonborn',dragon:'inválido'}));
