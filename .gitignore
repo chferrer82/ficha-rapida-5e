@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+*.sqlite*
+*.db
+*.log
+dados/
+cache/
+private/
+backups/
