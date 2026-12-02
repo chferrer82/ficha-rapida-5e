@@ -16,7 +16,7 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 - [Direção de arte e referências de cultura e fisionomia](DIRECAO-DE-ARTE-ORIGENS.md).
 - Os cartões mostram só o começo da descrição, com reticências. No close, o povo narra em primeira pessoa do plural; o texto separa cultura de aptidões. Algumas regras situacionais são informativas; a ficha não simula encontros ou todos os testes.
 - Ao confirmar Draconato, escolha uma das dez ancestralidades de 2014. A escolha define sopro e resistência e fica no resumo; para mudar, volte à mesma etapa. As cidades e a ligação de cada cena com o elemento são direção de arte, não locais ou costumes exclusivos de uma cor.
-- Os títulos testam a fonte medieval local Old English Text MT no Windows, com alternativas de sistema. O corpo do texto mantém a fonte anterior para leitura.
+- O close das origens usa Cinzel Decorative nos títulos e iniciais, e IM Fell English no texto do pergaminho. As duas fontes são locais e funcionam offline; os termos da SIL Open Font License estão em `assets/fonts/`. Botões e campos de ficha mantêm uma fonte simples.
 - Referências de 2014: [Regras Básicas](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races), [Livro do Jogador](https://www.dndbeyond.com/sources/dnd/phb-2014) e [drow como personagem](https://www.dndbeyond.com/posts/323-a-light-in-the-darkness-playing-a-drow-character). O catálogo local inclui opções além do SRD 5.1; não presume que sejam redistribuíveis sob a mesma licença.
 
 ## Próximos marcos

@@ -52,6 +52,12 @@ O [quadro de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#
 
 Os modelos femininos têm quadris mais largos, cintura marcada pela roupa e tórax reptiliano sem seios. Focinhos, escamas e posturas distintas têm prioridade sobre adornos; evitar que um gesto de ajuda ou honra pareça uma classe ou um alinhamento.
 
+Nas dez cenas, variar expressão antes de variar adereço: Negro avalia, Azul se concentra, Latão ri de acolhida, Bronze chama por cima do vento, Cobre ergue uma sobrancelha, Ouro baixa os olhos em solenidade, Verde observa com curiosidade, Vermelho intervém com firmeza, Prata observa com cuidado, Branco permanece impassível. São escolhas para as pessoas retratadas, não temperamentos herdados. O close separa a história própria da cena das tradições dracônicas compartilhadas.
+
+### Anãs
+
+Nas [Regras Básicas de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races#Dwarf), lealdade, tradição, determinação e senso de justiça são descritos para o povo anão, não como diferenças de temperamento entre mulheres e homens. O texto menciona o cuidado com a barba masculina, mas isso não estabelece uma regra universal para anãs. Nesta galeria, a feminilidade das anãs vem das feições, da silhueta, dos penteados e do vestuário; elas continuam baixas, robustas e sérias. O retrato das Colinas prefere lã bordada e tranças; o da Montanha tem postura mais formal, joias e uma discreta peça de malha.
+
 - [Wizards: raças nas Regras Básicas de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races).
 - [Wizards: Livro do Jogador de 2014](https://www.dndbeyond.com/sources/dnd/phb-2014).
 - [Wizards: errata do Livro do Jogador de 2014](https://www.dndbeyond.com/sources/dnd/sae/players-handbook-2014), para a revisão da descrição drow.

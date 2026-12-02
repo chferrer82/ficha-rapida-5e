@@ -49,8 +49,8 @@ body[data-screen="race"] .steps [aria-current=step]{color:#fff;background:#59453
 #race-preview::backdrop,#origin-preview::backdrop{background:#292421}
 body:has(#race-preview[open],#origin-preview[open]){overflow:hidden}
 #origin-preview .race-preview-shell{max-width:68rem}
-#origin-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,2.2rem);align-items:center;padding:.65rem clamp(.75rem,4vw,2.5rem)}
-#origin-preview-art{display:grid;min-height:0;place-items:center;overflow:hidden;padding:.3rem}
+#origin-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,2.2rem);align-items:start;padding:.65rem clamp(.75rem,4vw,2.5rem)}
+#origin-preview-art{position:sticky;top:0;display:grid;min-height:0;place-items:center;overflow:hidden;padding:.3rem}
 #origin-preview-art .origin-portrait{width:min(100%,49dvh);border-radius:.75rem}
 .origin-preview-copy{background:#352d26;border:1px solid #766858;border-radius:.8rem;padding:clamp(.75rem,3vw,1.25rem)}
 .origin-preview-copy h3{color:#ffcf86;font:1.25rem Georgia,serif;margin:0 0 .3rem}
@@ -58,6 +58,7 @@ body:has(#race-preview[open],#origin-preview[open]){overflow:hidden}
 .origin-preview-copy p:last-child{margin-bottom:0}
 @media(max-width:40rem){
  #origin-preview-body{grid-template-columns:1fr;align-content:start;gap:.65rem}
+ #origin-preview-art{position:static}
  #origin-preview-art .origin-portrait{width:min(85vw,35dvh)}
 }
 @media(max-height:28rem){
@@ -81,8 +82,17 @@ body:has(#race-preview[open],#origin-preview[open]){overflow:hidden}
  .race-preview-pair{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
 }
 .name-control{display:contents}.name-control label{align-content:start}.name-control button{align-self:end}
-/* Experimento local: letra medieval nos títulos sem sacrificar a leitura da ficha. */
-h1,h2,.origin-tile>span:not(.origin-portrait,.origin-distinction){font-family:"Old English Text MT","Palatino Linotype",Georgia,serif}
+/* Tipografia do grimório: arquivos locais, inclusive no atalho offline. */
+@font-face{font-family:"Cinzel Decorative";src:url("./assets/fonts/CinzelDecorative-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
+@font-face{font-family:"IM Fell English";src:url("./assets/fonts/IMFellEnglish-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+h1,h2,.origin-tile>span:not(.origin-portrait,.origin-distinction){font-family:"Cinzel Decorative",Georgia,serif;font-weight:700}
+h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
+#origin-preview .race-preview-title h2{font-size:clamp(1.3rem,3.4vw,2.05rem)}
+.origin-preview-copy{background:radial-gradient(ellipse at 42% 38%,#f5e8c7,#ddc89a);color:#291e13;border:1px solid #9c7841;box-shadow:inset 0 0 0 .25rem #eddbb0,inset 0 0 0 .32rem #b28e53;padding:clamp(1rem,3vw,1.6rem)}
+.origin-preview-copy h3{font:700 clamp(.87rem,2vw,1.04rem)/1.35 "Cinzel Decorative",Georgia,serif;color:#694424}
+.origin-preview-copy p{font:400 clamp(1.08rem,2vw,1.24rem)/1.45 "IM Fell English",Georgia,serif}
+#origin-preview-caption::first-letter{font:700 2.35em/.91 "Cinzel Decorative",Georgia,serif;color:#763928;float:left;padding:.09em .12em 0 0}
+#origin-preview-shared{border-top:1px solid #ad8750;padding-top:.85rem}
 @media print{#race-preview,#origin-preview{display:none!important}}
 </style></head><body><main>
 <header><div class="tag">SRD 5.1 · D&D 5e 2014 · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
@@ -129,6 +139,7 @@ h1,h2,.origin-tile>span:not(.origin-portrait,.origin-distinction){font-family:"O
    <div class="origin-preview-copy">
     <h3>Quem somos</h3><p id="origin-preview-caption"></p>
     <h3>O que trazemos para o jogo</h3><p id="origin-preview-aptitudes"></p>
+    <section id="origin-preview-shared" hidden><h3>O que nosso povo compartilha</h3><p id="origin-preview-common"></p></section>
    </div>
   </div>
   <div class="race-preview-actions"><button type="button" id="origin-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="origin-preview-confirm">Confirmar e ir para Classe</button></div>
