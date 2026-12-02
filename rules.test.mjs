@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {races,classes,buildSheet as buildNew,subclasses,racialIncreases,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
+import {races,classes,buildSheet as buildNew,subclasses,racialIncreases,suggestRacialAssignments,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
 test('9 raças por 12 classes: 108 fichas válidas e exportáveis',()=>{
  assert.equal(Object.keys(races).length,9); assert.equal(Object.keys(classes).length,12);
  for(const raceId of Object.keys(races)) for(const classId of Object.keys(classes)){
@@ -100,4 +100,13 @@ test('subclasses do catálogo: escolha atual e planejamento futuro separados',()
  }
  assert.throws(()=>buildNew({classId:'wizard',subclassId:'champion'}),/não pertence/);
  assert.equal(buildNew({classId:'cleric',subclassId:'life'}).spellcasting.domainSpells.length,2);
+});
+
+test('melhora modificadores da classe, sem aplicar a sugestão por conta própria',()=>{
+ assert.deepEqual(suggestRacialAssignments('elf','wizard'),[2,3]);
+ assert.deepEqual(suggestRacialAssignments('human','wizard'),[0,1,2,3,4,5]);
+ for(const raceId of Object.keys(races))for(const classId of Object.keys(classes)){
+  const result=assignRacialIncreases(raceId,suggested(classId),suggestRacialAssignments(raceId,classId));
+  assert.equal(result.complete,true);
+ }
 });

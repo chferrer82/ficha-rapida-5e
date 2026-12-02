@@ -75,6 +75,25 @@ export function assignRacialIncreases(raceId,base,destinations=[]){
  assignments.forEach((target,i)=>{if(target!==null){if(base[target]+increases[i]>20)throw Error('O atributo não pode passar de 20.');bonus[target]=increases[i];}});
  return {increases,assignments,bonus,complete:selected.length===increases.length};
 }
+// Maximiza os modificadores na ordem da classe; valores totais só desempatam.
+export function suggestRacialAssignments(raceId,classId,base=suggested(classId)){
+ const amounts=racialIncreases(raceId),order=classes[classId].priority;
+ if(amounts.length===6)return [0,1,2,3,4,5];
+ let best=null,rank=null;
+ const visit=(picked)=>{
+  if(picked.length===amounts.length){
+   const b=assignRacialIncreases(raceId,base,picked).bonus;
+   const values=order.map(i=>base[i]+b[i]);
+   const candidate=[...values.map(mod),...values];
+   const index=rank?candidate.findIndex((x,i)=>x!==rank[i]):-1;
+   if(!rank||(index>=0&&candidate[index]>rank[index])){best=picked;rank=candidate;}
+   return;
+  }
+  for(const i of order)if(!picked.includes(i)&&base[i]+amounts[picked.length]<=20)visit([...picked,i]);
+ };
+ visit([]);
+ return best??[];
+}
 const agileWeapons=new Set(['Rapieira','Cimitarra','Adaga']);
 const rangedWeapons=new Set(['Arco longo','Besta leve']);
 const bgSkills=['Intuição','Religião'];
