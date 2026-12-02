@@ -167,37 +167,52 @@ function finalizeRace(id){
 }
 const originCards={
  elf:[
-  ['elf','Alto Elfo','alto-elfo','Salões nobres entre árvores antigas; queixo alto e um sorriso de superioridade.'],
-  ['woodElf','Elfo da Floresta','elfo-da-floresta','Sentado nos galhos da mata fechada, com o olhar atento de quem conhece cada trilha.'],
-  ['drow','Drow','drow','Cabelos brancos, olhar incisivo e luz violeta entre cidades de pedra do Subterrâneo.']
+  ['elf','Alto Elfo','alto-elfo','Vocês crescem cercados de arte, estudo e magia. Nos salões entre as árvores, um queixo erguido às vezes diz mais do que um discurso.',
+   'Vocês escolhem um truque da lista de mago, lançado com Inteligência, e um idioma adicional. Também sabem usar espadas longas e curtas e arcos longos e curtos. O truque é de origem: vocês não precisam escolher Mago.'],
+  ['woodElf','Elfo da Floresta','elfo-da-floresta','Vocês leem os sinais da mata como quem conhece o próprio quintal. Entre galhos e folhas fechadas, é comum observarem primeiro e só depois se deixarem notar.',
+   'Vocês andam 35 pés e podem tentar se esconder quando folhagem, chuva forte, neve, névoa ou outro fenômeno natural só os encobrem de leve. Têm treinamento com espadas longas e curtas e arcos longos e curtos. Nada disso decide a classe de vocês.'],
+  ['drow','Drow','drow','Vocês vêm de um povo de cabelos geralmente brancos e tons de pele acinzentados. Nas cidades do Subterrâneo, aprendem a notar o que ficou por dizer, mas cada comunidade tem seus próprios costumes.',
+   'Vocês enxergam no escuro a até 120 pés, lançam Luzes Dançantes com Carisma e sabem usar rapieiras, espadas curtas e bestas de mão. O sol direto pode dar desvantagem a ataques e à Percepção visual. Depois do nível 1, ganham Fogo das Fadas no 3 e Escuridão no 5.']
  ],
  dwarf:[
-  ['dwarf','Anão das Colinas','anao-das-colinas','Vilas nas colinas, mantos de clã e um olhar ranzinza que não esconde o orgulho.'],
-  ['mountainDwarf','Anão da Montanha','anao-da-montanha','Salões talhados na rocha e mantos grossos; a sobrancelha pesa tanto quanto a montanha.']
+  ['dwarf','Anão das Colinas','anao-das-colinas','Vocês levam o nome do clã a sério. Têm fama de resistentes e intuitivos; por trás da cara fechada de quem já ouviu essa história, costumam prestar atenção.',
+   'Vocês ganham 1 ponto de vida máximo extra no nível 1 e mais 1 por nível. Como os outros anões, têm vantagem em salvaguardas contra veneno e resistência ao dano de veneno.'],
+  ['mountainDwarf','Anão da Montanha','anao-da-montanha','Vocês fazem dos desfiladeiros e salões de pedra a sua casa. O porte firme e o orgulho do clã aparecem no jeito de receber visitas: confiança se ganha.',
+   'Vocês têm proficiência com armaduras leves e médias, mesmo se a classe não der esse treinamento. Também têm vantagem em salvaguardas contra veneno e resistência ao dano de veneno.']
  ],
  halfling:[
-  ['halfling','Halfling Pés Leves','halfling-pes-leves','Vilas à beira do rio, caminhos abertos e um sorriso de quem já quer partir.'],
-  ['stoutHalfling','Halfling Robusto','halfling-robusto','Feições robustas, portas redondas e a alegria descontraída de estar em casa.']
+  ['halfling','Halfling Pés Leves','halfling-pes-leves','Vocês costumam puxar conversa com facilidade, fazer amigos pelo caminho e sumir da vista antes que alguém note. O gosto pela estrada é comum, não obrigatório.',
+   'Vocês podem tentar se esconder atrás de uma criatura pelo menos um tamanho maior, mesmo que ela seja a única coisa encobrindo vocês. Como halflings, também repetem um 1 natural em ataques, testes de atributo ou salvaguardas e usam a nova rolagem.'],
+  ['stoutHalfling','Halfling Robusto','halfling-robusto','Vocês são pequenos, mas difíceis de abalar. O retrato brinca com o jeito acolhedor de quem oferece um lugar à mesa, sem perder a malícia no sorriso.',
+   'Vocês têm vantagem em salvaguardas contra veneno e resistência ao dano de veneno. Mantêm a sorte dos halflings: repetem um 1 natural em ataques, testes de atributo ou salvaguardas e usam o novo resultado.']
  ],
  gnome:[
-  ['gnome','Gnomo das Rochas','gnomo-das-rochas','Pátios de pedra com detalhes engenhosos e uma curiosidade estampada no rosto.'],
-  ['forestGnome','Gnomo da Floresta','gnomo-da-floresta','Casas entre raízes, pequenos vizinhos da mata e um olhar cúmplice.']
+  ['gnome','Gnomo das Rochas','gnomo-das-rochas','Vocês querem saber como as coisas funcionam. Quando ninguém está olhando, já desmontaram a ideia na cabeça e inventaram um jeito mais engraçado de montá-la de novo.',
+   'Vocês têm proficiência com ferramentas de engenho, sabem montar pequenas engenhocas e dobram o bônus de proficiência em testes de História sobre itens mágicos, objetos alquímicos ou dispositivos tecnológicos. O passarinho mecânico da cena é um exemplo, não uma profissão.'],
+  ['forestGnome','Gnomo da Floresta','gnomo-da-floresta','Vocês chamam as raízes da mata de casa e preferem não anunciar onde moram. Um esquilo recebe mais confiança que um estranho; depende, claro, do esquilo.',
+   'Vocês conhecem Ilusão Menor, usando Inteligência, e passam ideias simples a bestas Pequenas ou menores com sons e gestos. Não precisam conjurar Falar com Animais para fazer isso.']
  ],
  human:[
-  ['human','Humano padrão','humano-padrao','Bairros de muitas tradições e um sorriso de canto. Seis +1. Um talento? Aí já seria ousadia.'],
-  ['humanVariant','Humano variante','humano-variante','A mesma diversidade humana, com outra cara de deboche. Perícia e talento com permissão do mestre.']
+  ['human','Humano padrão','humano-padrao','Vocês crescem entre costumes diferentes e gostam de ter mais de um caminho aberto. O mapa fica na mão, e a sobrancelha levantada faz o resto.',
+   'Vocês recebem +1 nos seis atributos. É uma largada equilibrada: esta versão não concede perícia nem talento racial extras.'],
+  ['humanVariant','Humano variante','humano-variante','Vocês vêm das mesmas culturas humanas. A cena mostra como uma aptidão pode se destacar: equilíbrio, neste caso. Vocês podem escolher outra.',
+   'Com permissão do mestre, vocês escolhem dois atributos diferentes para receber +1, uma perícia e um talento. Não recebem o +1 nos seis atributos do humano padrão.']
  ],
  dragonborn:[
-  ['dragonborn','Draconato','draconato','Escamas e feições dracônicas junto às insígnias comunitárias: a honra do clã ganha destaque.']
+  ['dragonborn','Draconato','draconato','Vocês carregam o nome do clã com solenidade. Focinho, escamas e postura firme já chamam atenção antes que digam uma palavra.',
+   'Vocês escolhem uma ancestralidade dracônica. Ela define o tipo de dano do sopro e a resistência ao mesmo tipo de dano.']
  ],
  halfElf:[
-  ['halfElf','Meio-elfo','meio-elfo','Orelhas levemente pontudas, costumes de várias comunidades e uma sobrancelha que já entendeu a piada.']
+  ['halfElf','Meio-elfo','meio-elfo','Vocês costumam transitar entre comunidades e aprender a ler a sala. As orelhas discretamente pontudas e o sorriso de canto deixam pouca coisa escapar.',
+   'Vocês escolhem duas perícias, enxergam no escuro a até 60 pés, têm vantagem contra ser enfeitiçados e não podem ser adormecidos por magia.']
  ],
  halfOrc:[
-  ['halfOrc','Meio-orc','meio-orc','Presas visíveis, porte forte e um humor seco num pátio comunitário.']
+  ['halfOrc','Meio-orc','meio-orc','Vocês têm porte forte e presas que aparecem no sorriso. Podem crescer em comunidades muito diferentes; o humor seco da cena é só uma dessas possibilidades.',
+   'Vocês têm proficiência em Intimidação. Uma vez por descanso longo, podem ficar com 1 PV ao cair a 0 sem morrer na hora. Num crítico corpo a corpo com arma, rolam mais um dado de dano da arma.']
  ],
  tiefling:[
-  ['tiefling','Tiefling','tiefling','Chifres marcantes e um sorriso sarcástico sob as lanternas de uma cidade diversa.']
+  ['tiefling','Tiefling','tiefling','Vocês chamam atenção pelos chifres, pela cauda e pelo olhar marcante. Em muitas cidades, aprendem a lidar com a desconfiança; um sorriso sarcástico é uma resposta possível.',
+   'Vocês têm resistência a fogo e conhecem Taumaturgia, usando Carisma. Depois do nível 1, ganham Repreensão Infernal no 3 e Escuridão no 5.']
  ]
 };
 function originPortrait(art){
@@ -206,7 +221,8 @@ function originPortrait(art){
  portrait.dataset.gender=selectedGender;
  portrait.setAttribute('aria-hidden','true');
  const img=document.createElement('img');
- img.width=art==='draconato'?1536:1024;img.height=art==='draconato'?1024:768;
+ const wide=art==='draconato'||art==='humano-variante';
+ img.width=wide?1536:1024;img.height=wide?1024:768;
  img.alt='';img.decoding='sync';
  img.onerror=()=>{portrait.hidden=true;};
  img.src='./assets/portraits/subraces/'+art+'.webp';
@@ -215,12 +231,14 @@ function originPortrait(art){
 }
 const originPreview=get('origin-preview');
 let previewOrigin=null;
-function openOriginPreview(id,title,art,caption){
+function openOriginPreview(id,title,art,caption,aptitudes){
  previewOrigin=id;
  get('origin-preview-heading').textContent=title;
  get('origin-preview-caption').textContent=caption;
+ get('origin-preview-aptitudes').textContent=aptitudes;
  get('origin-preview-art').replaceChildren(originPortrait(art));
  originPreview.showModal();
+ get('origin-preview-body').scrollTop=0;
 }
 get('origin-preview-back').addEventListener('click',()=>originPreview.close());
 get('origin-preview-confirm').addEventListener('click',()=>{
@@ -229,12 +247,17 @@ get('origin-preview-confirm').addEventListener('click',()=>{
  originPreview.close();
  finalizeRace(id);
 });
-function originCard(id,title,art,caption){
- const button=tile('subrace-buttons','subrace',id,title,caption,()=>openOriginPreview(id,title,art,caption));
+function originCard(id,title,art,caption,aptitudes){
+ const button=tile('subrace-buttons','subrace',id,title,caption,()=>openOriginPreview(id,title,art,caption,aptitudes));
  button.classList.add('origin-tile');
  button.setAttribute('aria-pressed',String(selectedRace===id));
  button.setAttribute('aria-haspopup','dialog');
  button.prepend(originPortrait(art));
+ const distinction=id==='human'?'+1 nos seis atributos':id==='humanVariant'?'Dois +1, uma perícia e um talento':'';
+ if(distinction){
+  const badge=document.createElement('span');badge.className='origin-distinction';badge.textContent=distinction;
+  button.insertBefore(badge,button.querySelector('small'));
+ }
 }
 function showSubraceScreen(id){
  pendingRace=id;
