@@ -15,6 +15,9 @@ export const races={
  halfOrc:race('Meio-orc','',[2,0,1,0,0,0],30,'Médio','Visão no escuro 60 pés|Ameaçador: Intimidação|Resistência implacável|Ataques selvagens','Comum|Orc'),
  tiefling:race('Tiefling','',[0,0,0,1,0,2],30,'Médio','Visão no escuro 60 pés|Resistência a fogo|Legado infernal: Taumaturgia (Carisma)','Comum|Infernal')
 };
+// Variante opcional das Regras Básicas de 2014, separada das 9 raças do SRD.
+const variantHumanProfile=race('Humano variante','',[1,1,0,0,0,0],30,'Médio','Variante humana: perícia e talento, com permissão do mestre','Comum');
+export function raceProfile(id){return id==='humanVariant'?variantHumanProfile:Object.hasOwn(races,id)?races[id]:null;}
 const skillMap={
  'Acrobacia':1,'Adestrar Animais':4,'Arcanismo':3,'Atletismo':0,'Atuação':5,'Enganação':5,'Furtividade':1,'História':3,'Intimidação':5,'Intuição':4,'Investigação':3,'Medicina':4,'Natureza':3,'Percepção':4,'Persuasão':5,'Prestidigitação':1,'Religião':3,'Sobrevivência':4
 };
@@ -61,8 +64,9 @@ export const subclasses={
 };
 // Preserve cada aumento como uma unidade: o +2 não pode virar dois +1.
 export function racialIncreases(raceId){
- if(!Object.hasOwn(races,raceId))throw Error('Selecione uma raça válida.');
- return raceId==='halfElf'?[2,1,1]:races[raceId].bonus.filter(n=>n>0).sort((a,b)=>b-a);
+ const profile=raceProfile(raceId);
+ if(!profile)throw Error('Selecione uma raça válida.');
+ return raceId==='halfElf'?[2,1,1]:profile.bonus.filter(n=>n>0).sort((a,b)=>b-a);
 }
 export function assignRacialIncreases(raceId,base,destinations=[]){
  const increases=racialIncreases(raceId);
@@ -122,7 +126,7 @@ const spellPresets={
 const armorNames={chain:'Cota de malha',scale:'Brunea',leather:'Armadura de couro'};
 export function buildSheet(options={}){
  const {raceId='human',classId='fighter',base=suggested(classId),name='',racialAssignments=[],subclassId=null,dragon='Vermelho',highCantrip='Mãos Mágicas',sorceryDragon='Vermelho'}=options;
- const r=Object.hasOwn(races,raceId)?races[raceId]:null;
+ const r=raceProfile(raceId);
  const c=Object.hasOwn(classes,classId)?classes[classId]:null;
  if(!r||!c) throw Error('Selecione raça e classe válidas.');
  if(!uniqueList(base,standard,6)) throw Error('Use cada valor da distribuição padrão uma vez.');
@@ -141,8 +145,9 @@ export function buildSheet(options={}){
  if(!uniqueList(classSkills,optionsSkills,c.skillCount)) throw Error('Escolha as perícias da classe sem repetir.');
  const fixedSkills=[...bgSkills,...classSkills,...(raceId==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
  const extraOptions=skills.filter(s=>!fixedSkills.includes(s));
- const extraSkills=raceId==='halfElf'?(options.extraSkills??extraOptions.slice(0,2)):[];
- if(raceId==='halfElf'&&!uniqueList(extraSkills,extraOptions,2)) throw Error('Selecione duas perícias raciais distintas e ainda não treinadas.');
+ const extraCount=raceId==='halfElf'?2:raceId==='humanVariant'?1:0;
+ const extraSkills=extraCount?(options.extraSkills??extraOptions.slice(0,extraCount)):[];
+ if(extraCount&&!uniqueList(extraSkills,extraOptions,extraCount)) throw Error('Escolha perícias raciais ainda não treinadas, sem repetir.');
  const proficient=[...fixedSkills,...extraSkills];
  const expertise=classId==='rogue'?(options.expertise??classSkills.slice(0,2)):[];
  if(classId==='rogue'&&!uniqueList(expertise,[...proficient,'Ferramentas de ladrão'],2)) throw Error('Selecione duas especializações diferentes.');
@@ -155,6 +160,9 @@ export function buildSheet(options={}){
  if(classId==='monk') ac+=wis;
  if(classId==='sorcerer') ac+=3;
  if(c.shield) ac+=2;
+ const featChoice=options.variantFeat??'';
+ const manualName=String(options.variantFeatName??'').trim().slice(0,80);
+ const feat=raceId!=='humanVariant'?null:featChoice==='grappler'?{name:'Agarrador (Grappler)',mode:'srd',ready:attributes[0]>=13}:featChoice==='manual'&&manualName?{name:manualName,mode:'manual',ready:true}:{name:'',mode:'pending',ready:false};
  const attackMod=rangedWeapons.has(c.weapon)?dex:agileWeapons.has(c.weapon)||classId==='monk'?Math.max(str,dex):str;
  const damageBonus=attackMod+(classId==='fighter'?2:0);
  const traits=[...r.traits,...c.traits];
@@ -162,7 +170,7 @@ export function buildSheet(options={}){
  if(classId==='sorcerer') baseSorcererTrait(traits,sorceryDragon);
  const equipment=[armorNames[c.armor],c.shield?(classId==='druid'?'Escudo de madeira':'Escudo'):null,c.weapon].filter(Boolean);
  const baseLang=[...r.languages,...(classId==='druid'?['Druídico']:[]),...(classId==='sorcerer'&&!r.languages.includes('Dracônico')?['Dracônico']:[])];
- const extraLanguageCount=['human','elf','halfElf'].includes(raceId)?3:2; // 2 do Acólito
+ const extraLanguageCount=['human','humanVariant','elf','halfElf'].includes(raceId)?3:2; // 2 do Acólito
  const languageOptions=languages.filter(l=>!baseLang.includes(l));
  const extraLanguages=options.extraLanguages??languageOptions.slice(0,extraLanguageCount);
  if(!uniqueList(extraLanguages,languageOptions,extraLanguageCount)) throw Error('Selecione idiomas adicionais distintos.');
@@ -173,7 +181,7 @@ export function buildSheet(options={}){
  const speedFeet=c.armor==='chain'&&attributes[0]<13&&raceId!=='dwarf'?r.speed-10:r.speed;
  const spellcasting=c.spell?(()=>{const [ability,slots,cantrips,known,mode]=c.spell,m=modifiers[ability],preset=spellPresets[classId],prepared=['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0;return {suggestedCantrips:preset[0],suggestedSpells:mode==='preparadas'?preset[1].slice(0,prepared):preset[1],suggestedPrepared:classId==='wizard'?preset[1].slice(0,prepared):[],ability:names[ability],slots,cantrips,mode,known,prepared:['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0,saveDC:10+m,attack:2+m,domainSpells:classId==='cleric'?['Bênção','Curar Ferimentos']:[]};})():null;
  return {edition:2014,level:1,name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:activeSubclass,plannedSubclass,background:'Acólito',
- base:[...base],attributes,modifiers,racial,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
+ base:[...base],attributes,modifiers,racial,feat,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
  initiative:dex,armorClass:ac,speedFeet,size:r.size,passivePerception:10+skillValues['Percepção'],
  saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?2:0)])),saveProficiencies:c.saves.map(i=>names[i]),
  skills:skillValues,proficient,expertise,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:2+attackMod,damageBonus,spellcasting,

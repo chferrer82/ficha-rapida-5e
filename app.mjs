@@ -1,4 +1,4 @@
-import {names,standard,races,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
+import {names,standard,races,raceProfile,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet} from './rules.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 let pendingRace=null,selectedRace=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
@@ -20,9 +20,9 @@ function options(reset=true){
  const dest=skillOptions(race,cls);
  for(let i=0;i<c.skillCount;i++)classSkills.push(choice(box,'Perícia de classe '+(i+1),pairs(dest),keep(dest,oldClass[i],i)));
  const fixed=['Intuição','Religião',...classSkills.map(x=>x.value),...(race==='elf'?['Percepção']:race==='halfOrc'?['Intimidação']:[])];
- if(race==='halfElf'){
+ if(race==='halfElf'||race==='humanVariant'){
   const options=skills.filter(s=>!fixed.includes(s));
-  for(let i=0;i<2;i++)racialSkills.push(choice(box,'Perícia racial '+(i+1),pairs(options),keep(options,oldRace[i],i)));
+  for(let i=0;i<(race==='halfElf'?2:1);i++)racialSkills.push(choice(box,'Perícia racial '+(i+1),pairs(options),keep(options,oldRace[i],i)));
  }
  if(race==='dragonborn')extras.dragon=choice(box,'Ancestralidade dracônica',pairs(Object.keys(dragons)),reset?'Vermelho':old.dragon?.value);
  if(race==='elf')extras.cantrip=choice(box,'Truque de alto elfo',pairs(highCantrips),reset?'Mãos Mágicas':old.cantrip?.value);
@@ -31,22 +31,27 @@ function options(reset=true){
   const base=Array.from(new Set([...fixed,...racialSkills.map(s=>s.value),'Ferramentas de ladrão']));
   for(let i=0;i<2;i++)expertise.push(choice(box,'Especialização '+(i+1),pairs(base),keep(base,oldExpertise[i],i+2)));
  }
- const lang=languages.filter(x=>!races[race].languages.includes(x)&&!(cls==='sorcerer'&&x==='Dracônico'));
- const n=['human','halfElf','elf'].includes(race)?3:2;
+ const lang=languages.filter(x=>!raceProfile(race).languages.includes(x)&&!(cls==='sorcerer'&&x==='Dracônico'));
+ const n=['human','humanVariant','halfElf','elf'].includes(race)?3:2;
  for(let i=0;i<n;i++)extraLanguages.push(choice(box,'Idioma adicional '+(i+1),pairs(lang),keep(lang,oldLang[i],i)));
 }
 const signed=n=>n>=0?'+'+n:String(n);
 function put(where,label,value){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,value);where.append(p);}
+const ready=s=>Boolean(s?.racial.complete&&(!s.feat||s.feat.ready));
+const raceFamily=id=>id==='humanVariant'?'human':id;
 function show(){
  showSuggestion();
+ get('variant-human').hidden=selectedRace!=='humanVariant';
+ get('feat-manual-wrap').hidden=get('feat-choice').value!=='manual';
  const pane=get('sheet');pane.replaceChildren();get('error').textContent='';
  try{
   sheet=buildSheet({name:get('name').value,raceId:selectedRace,classId:selectedClass,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
-  subclassId:selectedSubclass,racialAssignments,dragon:extras.dragon?.value,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
+  subclassId:selectedSubclass,racialAssignments,variantFeat:get('feat-choice').value,variantFeatName:get('feat-name').value,dragon:extras.dragon?.value,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
   const s=sheet;
   attributeTotals.forEach((o,i)=>o.textContent='Base '+s.base[i]+' + '+s.racial.bonus[i]+' = '+s.attributes[i]);
   put(pane,s.name||'Personagem',[s.race,s.subrace,s.class,s.subclass,s.background,'Nível 1'].filter(Boolean).join(' · '));
   if(s.plannedSubclass)put(pane,'Subclasse planejada',s.plannedSubclass.name+' · nível '+s.plannedSubclass.level+' (sem benefícios no nível 1)');
+  if(s.feat?.name)put(pane,'Talento',s.feat.name+(s.feat.mode==='manual'?' (registro manual; efeitos não calculados)':''));
   put(pane,'Combate',s.hp+' PV · CA '+s.armorClass+' · Iniciativa '+signed(s.initiative)+' · '+s.speedFeet+' pés');
   put(pane,'Atributos',names.map((n,i)=>n+' '+s.attributes[i]+' ('+signed(s.modifiers[i])+')').join(' · '));
   put(pane,'Ataque',s.weapon+' '+signed(s.attackBonus)+' · '+s.damageDie+' '+signed(s.damageBonus));
@@ -69,7 +74,8 @@ function show(){
   }
  }catch(e){sheet=null;get('error').textContent=e.message;}
  if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de exportar.';
- for(const id of ['export','print'])get(id).disabled=!sheet?.racial.complete;
+ if(sheet?.racial.complete&&sheet.feat&&!sheet.feat.ready)get('error').textContent=sheet.feat.mode==='srd'?'Agarrador exige Força 13.':'Informe um talento para o Humano variante.';
+ for(const id of ['export','print'])get(id).disabled=!ready(sheet);
 }
 function showSuggestion(){
  const box=get('racial-suggestion');box.replaceChildren();
@@ -101,7 +107,7 @@ function disableUsedDestinations(){
 }
 function recommend(){suggested(selectedClass).forEach((n,i)=>attributes[i].value=n);previousAttributes=attributes.map(x=>x.value);}
 form.addEventListener('submit',e=>e.preventDefault());
-form.addEventListener('input',e=>{if(e.target===get('name'))show()});
+form.addEventListener('input',e=>{if(e.target===get('name')||e.target===get('feat-name'))show()});
 form.addEventListener('change',e=>{
  if(bonusControls.includes(e.target)){
   racialAssignments=bonusControls.map(x=>x.value===''?null:Number(x.value));disableUsedDestinations();
@@ -116,22 +122,22 @@ form.addEventListener('change',e=>{
 });
 get('suggest').addEventListener('click',()=>{recommend();show()});
 get('export').addEventListener('click',()=>{
- if(!sheet?.racial.complete)return;
+ if(!ready(sheet))return;
  const u=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:'application/json'}));
  const a=document.createElement('a');a.href=u;a.download='ficha-rapida-5e.json';a.click();
  setTimeout(()=>URL.revokeObjectURL(u),1000);
 });
-get('print').addEventListener('click',()=>{if(sheet?.racial.complete)window.print()});
+get('print').addEventListener('click',()=>{if(ready(sheet))window.print()});
 function go(step,moveFocus=true){
  for(let i=1;i<=5;i++)get('step-'+i).hidden=i!==step;
  for(const tab of document.querySelectorAll('[data-step]')){
   const i=Number(tab.dataset.step);
-  const raceReady=Boolean(selectedRace&&selectedRace===pendingRace);
+  const raceReady=Boolean(selectedRace&&raceFamily(selectedRace)===pendingRace);
   tab.disabled=i===2?!pendingRace:i===3?!raceReady:i===4?!raceReady||!selectedClass:i===5?!raceReady||!subclassDone:false;
   if(i===step)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');
  }
  const confirmed=selectedRace===pendingRace;
- const race=pendingRace?races[pendingRace]:null;
+ const race=pendingRace?raceProfile(confirmed?selectedRace:pendingRace):null;
  get('selection').textContent=[race?[race.name,confirmed?race.branch:null].filter(Boolean).join(' · '):null,confirmed&&selectedClass?classes[selectedClass].name:null,confirmed&&selectedSubclass?subclasses[selectedClass].name:null].filter(Boolean).join(' / ');
  for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===pendingRace));
  for(const b of document.querySelectorAll('[data-class]'))b.setAttribute('aria-pressed',String(b.dataset.class===selectedClass));
@@ -144,25 +150,31 @@ function tile(grid,group,id,title,subtitle,select){
 }
 
 function finalizeRace(id){
- if(selectedRace!==id){selectedRace=id;racialAssignments=[];if(subclassDone){options(true);showBonuses();show();}}
+ if(selectedRace!==id){selectedRace=id;racialAssignments=[];get('feat-choice').value='';get('feat-name').value='';if(subclassDone){options(true);showBonuses();show();}}
  go(3);
 }
 function showSubraceScreen(id){
  pendingRace=id;
  const r=races[id], box=get('subrace-buttons');
  box.replaceChildren();
+ if(id==='human'){
+  get('subrace-note').textContent='Humano não tem sub-raça. Escolha entre o padrão e a variante racial de 2014.';
+  tile('subrace-buttons','subrace','none','Humano padrão','Seis +1. Um talento? Aí já seria ousadia.',()=>finalizeRace('human'));
+  tile('subrace-buttons','subrace','humanVariant','Humano variante','Opção para mesas que permitem talentos',()=>finalizeRace('humanVariant'));
+  go(2);return;
+ }
  get('subrace-note').textContent=r.branch?'Raça escolhida: '+r.name+'. Selecione uma sub-raça para continuar.':r.name+' não tem sub-raça no catálogo aberto.';
  const hint=racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
  tile('subrace-buttons','subrace',r.branch?id:'none',r.branch||'Continuar sem sub-raça',r.branch?hint:'Avançar para Classe',()=>finalizeRace(id));
  go(2);
 }
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
- const hint=r.branch?'Tem sub-raça disponível':racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
+ const hint=id==='human'?'Padrão ou variante':r.branch?'Tem sub-raça disponível':'Sem sub-raça';
  tile('race-buttons','race',id,r.name,hint,()=>showSubraceScreen(id));
 }
 for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
-  if(!selectedRace||selectedRace!==pendingRace)return;
+  if(!selectedRace||raceFamily(selectedRace)!==pendingRace)return;
   if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
   showSubclassButtons();go(4);
  });

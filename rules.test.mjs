@@ -110,3 +110,15 @@ test('melhora modificadores da classe, sem aplicar a sugestão por conta própri
   assert.equal(result.complete,true);
  }
 });
+
+test('Humano variante recebe dois +1 distintos, perícia e talento, sem afetar humano padrão',()=>{
+ const draft=buildNew({raceId:'humanVariant',base:initial});
+ assert.deepEqual(draft.attributes,initial);assert.deepEqual(draft.racial.increases,[1,1]);assert.equal(draft.feat.ready,false);
+ const v=buildNew({raceId:'humanVariant',base:initial,racialAssignments:[3,5],extraSkills:['Arcanismo'],variantFeat:'grappler'});
+ assert.deepEqual(v.attributes,[15,13,14,11,12,9]);assert.equal(v.proficient.length,5);assert.ok(v.proficient.includes('Arcanismo'));
+ assert.equal(v.feat.ready,true);assert.equal(v.languages.length,4);assert.equal(v.subrace,'');
+ assert.equal(buildNew({raceId:'humanVariant',classId:'wizard',variantFeat:'grappler'}).feat.ready,false);
+ assert.equal(buildNew({raceId:'humanVariant',variantFeat:'manual',variantFeatName:'Aprovado pela mesa'}).feat.mode,'manual');
+ assert.throws(()=>buildNew({raceId:'humanVariant',racialAssignments:[3,3]}),/diferente/);
+ assert.equal(buildNew().feat,null);assert.equal(buildNew().racial.increases.length,6);
+});
