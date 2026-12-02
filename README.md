@@ -30,3 +30,10 @@ This work includes material taken from the System Reference Document 5.1 (“SRD
 Rótulos traduzidos e regras adaptadas para o protótipo. Projeto independente, sem vínculo com AideDD.
 
 Guia de referência: [PDF do SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf). No Windows com o atalho existente, basta abri-lo novamente para gerar a página local atualizada.
+### Classe e origem
+
+A etapa de classe combina a origem confirmada (incluindo as dez ancestralidades dracônicas) com as classes do catálogo. Todas as classes continuam disponíveis. Os textos e perfis são exemplos autorais de interpretação, não novos requisitos, personalidades raciais obrigatórias ou alterações às regras da ficha.
+
+O detalhe separa voz, personalidade e estilos de jogo. Uma figura recebe composição quadrada; estilos diferentes aparecem juntos em uma cena horizontal, com personagens distintos. Os estilos são propostas: o construtor continua fornecendo o kit padrão da classe. Estilos e recursos posteriores do D&D 5e 2014 não entram automaticamente na ficha de nível 1.
+
+As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. As cenas sem ilustração mostram apenas seu roteiro, identificado como tal. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. As artes continuam referenciadas na pasta do projeto.

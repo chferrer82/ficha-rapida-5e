@@ -8,3 +8,4 @@ dados/
 cache/
 private/
 backups/
+__pycache__/

@@ -1,4 +1,6 @@
 import {names,standard,races,raceFamily,raceProfile,extraLanguageSlots,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
+import {getClassStory,classStoryOriginId} from './class-stories.mjs';
+import {classArtKeys} from './class-art.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 let pendingRace=null,selectedRace=null,selectedGender=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
@@ -170,7 +172,7 @@ function finalizeRace(id,dragon=null){
  selectedDragon=dragon;
  if(selectedRace!==id){selectedRace=id;racialAssignments=[];get('feat-choice').value='';get('feat-name').value='';if(subclassDone){options(true);showBonuses();show();}}
  else if(ancestryChanged&&subclassDone)show();
- go(3);
+ showClassCards();go(3);
 }
 const dragonScenes=[
  ["Negro","negro","O Portão das Águas não abre mais cedo para quem usa um brasão. Nós o mantemos aberto pelo tempo que prometemos, e só depois baixamos a comporta. Quando a água sobe, contamos barcaças, não sobrenomes. Por isso às vezes nos veem de cabeça inclinada, avaliando a corrente e a pressa de quem chega.\\n\\nJá nos chamaram de desconfiados. Preferimos dizer que uma palavra dada merece ser conferida dos dois lados. O ácido que reluz no canal de pedra escura é parte da nossa herança, não um aviso para visitantes. Se passarem por aqui com a maré baixa, talvez descubram que os mais calados são os que se lembraram de guardar lugar para vocês."],
@@ -350,13 +352,66 @@ for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare
  button.setAttribute('aria-haspopup','dialog');
  addRacePortraits(button,id);
 }
-for(const [id,c] of Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
- tile('class-buttons','class',id,c.name,c.priority.slice(0,2).map(i=>names[i]).join(' + '),id=>{
-  if(!selectedRace||raceFamily(selectedRace)!==pendingRace)return;
-  if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
-  showSubclassButtons();go(4);
- });
+const classPreview=get('class-preview');
+let previewClass=null;
+const classOrder=Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'));
+function classArt(id,format,detail=false){
+ const key=classStoryOriginId(selectedRace,selectedDragon)+'/'+id+'-'+selectedGender;
+ if(!classArtKeys.includes(key))return null;
+ const img=document.createElement('img');img.className='class-scene';img.dataset.format=format;
+ img.alt=detail?'Cena de '+classes[id].name+' para a origem escolhida.':'';
+ if(!detail)img.loading='lazy';img.decoding='async';
+ img.addEventListener('error',()=>{img.hidden=true;if(detail)get('class-preview-art-status').hidden=false;},{once:true});
+ img.src='./assets/portraits/classes/'+key+'.webp';return img;
 }
+function classOriginLabel(){
+ const card=originCards[pendingRace]?.find(([race,,,,,dragon])=>race===selectedRace&&(!dragon||dragon===selectedDragon));
+ return card?.[1]??raceProfile(selectedRace).name;
+}
+function showClassCards(){
+ get('class-buttons').replaceChildren();
+ get('class-origin-label').textContent=classOriginLabel()+' · '+(genderLabels[selectedGender]??'');
+ for(const [id,c] of classOrder){
+  const story=getClassStory(selectedRace,id,selectedDragon);
+  const hint=story?story.title:c.priority.slice(0,2).map(i=>names[i]).join(' + ');
+  const b=tile('class-buttons','class',id,c.name,hint,()=>openClassPreview(id));
+  b.classList.add('class-tile');b.setAttribute('aria-haspopup','dialog');
+  const img=story&&classArt(id,story.format);
+  if(img)b.prepend(img);
+ }
+}
+function openClassPreview(id){
+ if(!selectedRace||raceFamily(selectedRace)!==pendingRace)return;
+ const story=getClassStory(selectedRace,id,selectedDragon);
+ if(!story)return;
+ previewClass=id;
+ get('class-preview-heading').textContent=classes[id].name+' · '+classOriginLabel();
+ get('class-preview-title').textContent=story.title;
+ get('class-preview-voice').textContent=story.voice;
+ get('class-preview-description').textContent=story.description;
+ get('class-preview-personality').textContent=story.personality;
+ get('class-preview-scene').textContent=story.scene;
+ const art=classArt(id,story.format,true), artBox=get('class-preview-art');
+ artBox.replaceChildren();if(art)artBox.append(art);
+ get('class-preview-art-status').hidden=Boolean(art);
+ get('class-preview-body').dataset.format=story.format;
+ const list=get('class-preview-builds'); list.replaceChildren();
+ for(const build of story.builds){
+  const entry=document.createElement('li'), name=document.createElement('strong');
+  name.textContent=build.name+' · '+build.role;
+  const look=document.createElement('p'), character=document.createElement('p');
+  look.textContent=build.look;character.textContent=build.personality;
+  entry.append(name,look,character);list.append(entry);
+ }
+ classPreview.showModal();get('class-preview-body').scrollTop=0;
+}
+get('class-preview-back').addEventListener('click',()=>classPreview.close());
+get('class-preview-confirm').addEventListener('click',()=>{
+ if(!classPreview.open||!previewClass)return;
+ const id=previewClass;classPreview.close();
+ if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
+ showSubclassButtons();go(4);
+});
 function showSubclassButtons(){
  if(!selectedClass)return;
  const box=get('subclass-buttons');box.replaceChildren();

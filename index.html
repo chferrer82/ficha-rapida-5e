@@ -93,7 +93,31 @@ h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
 .origin-preview-copy p{font:400 clamp(1.08rem,2vw,1.24rem)/1.45 "IM Fell English",Georgia,serif}
 #origin-preview-caption::first-letter{font:700 2.35em/.91 "Cinzel Decorative",Georgia,serif;color:#763928;float:left;padding:.09em .12em 0 0}
 #origin-preview-shared{border-top:1px solid #ad8750;padding-top:.85rem}
-@media print{#race-preview,#origin-preview{display:none!important}}
+#class-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
+#class-preview::backdrop{background:#292421}
+body:has(#class-preview[open]){overflow:hidden}
+#class-preview .race-preview-shell{max-width:75rem}
+#class-preview .race-preview-title h2,#step-3 h2{font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(1.25rem,3.4vw,2.1rem)}
+#class-buttons{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
+.class-tile{background:#142326;border-color:#5d675b;min-height:6.1rem}
+.class-tile>span{font:700 1.05rem/1.4 Georgia,serif;color:#ffe4b6}
+.class-tile small{line-height:1.35}
+.class-scene{display:block;width:100%;height:auto;object-fit:contain;border-radius:.65rem;background:#1d201d}
+.class-tile .class-scene{height:clamp(6rem,15vw,10rem);object-fit:cover}
+#class-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.8rem);align-items:start;padding:.7rem clamp(.75rem,4vw,2rem)}
+#class-preview-body[data-format=landscape]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.class-visual{position:sticky;top:0;display:grid;gap:.6rem}
+.class-visual img{max-height:63dvh}
+.class-stage-note{border:1px solid #766858;padding:.9rem 1rem;border-radius:.65rem;background:#352d26}
+.class-stage-note strong{color:#ffcf86}
+.class-stage-note p{margin:.35rem 0 0;line-height:1.5}
+#class-preview-voice{font-style:italic;border-left:2px solid #9c7841;padding-left:.75rem}
+.class-builds{list-style:none;padding:0;margin:.15rem 0 0}
+.class-builds li{border-top:1px solid #b29868;padding:.6rem 0}
+.class-builds li p{margin:.2rem 0}
+.class-builds li strong{color:#5a371d}
+@media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape]{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
+@media print{#race-preview,#origin-preview,#class-preview{display:none!important}}
 </style></head><body><main>
 <header><div class="tag">SRD 5.1 · D&D 5e 2014 · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">
@@ -106,7 +130,7 @@ h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
 <p id="selection" class="note" aria-live="polite"></p>
 <section class="card step" id="step-1"><h2 tabindex="-1">Escolha a raça</h2><div id="race-buttons" class="tiles"></div></section>
 <section class="card step" id="step-2" hidden><h2 tabindex="-1">Escolha a sub-raça</h2><p id="subrace-note" class="note"></p><div id="subrace-buttons" class="tiles"></div></section>
-<section class="card step" id="step-3" hidden><h2 tabindex="-1">Escolha a classe</h2><div id="class-buttons" class="tiles"></div></section>
+<section class="card step" id="step-3" hidden><h2 tabindex="-1">Escolha a classe</h2><p class="note" id="class-origin-label"></p><div id="class-buttons" class="tiles"></div></section>
 <section class="card step" id="step-4" hidden><h2 tabindex="-1">Escolha a subclasse</h2><p class="note">Subclasses do SRD. As que começam acima do nível 1 ficam apenas planejadas.</p><div id="subclass-buttons" class="tiles"></div></section>
 <div class="cols" id="step-5" hidden>
 <form id="builder" class="card editor"><h2 tabindex="-1">Ajuste os atributos</h2><div class="grid">
@@ -143,6 +167,25 @@ h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
    </div>
   </div>
   <div class="race-preview-actions"><button type="button" id="origin-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="origin-preview-confirm">Confirmar e ir para Classe</button></div>
+ </div>
+</dialog>
+<dialog id="class-preview" aria-labelledby="class-preview-heading">
+ <div class="race-preview-shell">
+  <div class="race-preview-title"><h2 id="class-preview-heading"></h2></div>
+  <div id="class-preview-body" tabindex="0">
+   <div class="class-visual">
+    <div id="class-preview-art"></div>
+    <div class="class-stage-note"><strong id="class-preview-art-status" hidden>Roteiro visual · ilustração ainda não disponível</strong><p id="class-preview-scene"></p></div>
+   </div>
+   <div class="origin-preview-copy">
+    <h3 id="class-preview-title"></h3><p id="class-preview-voice"></p>
+    <h3>Quem podemos ser</h3><p id="class-preview-description"></p>
+    <h3>Personalidade</h3><p id="class-preview-personality"></p>
+    <h3>Estilos de jogo</h3><p>São propostas de interpretação e build, não escolhas obrigatórias nem mudanças automáticas na ficha.</p>
+    <ul id="class-preview-builds" class="class-builds"></ul>
+   </div>
+  </div>
+  <div class="race-preview-actions"><button type="button" id="class-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="class-preview-confirm">Confirmar e ir para Subclasse</button></div>
  </div>
 </dialog>
 <script type="module" src="./app.mjs"></script></body></html>
