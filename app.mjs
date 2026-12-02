@@ -1,4 +1,4 @@
-import {names,standard,races,raceProfile,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
+import {names,standard,races,raceFamily,raceProfile,extraLanguageSlots,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 let pendingRace=null,selectedRace=null,selectedGender=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
@@ -20,7 +20,7 @@ function options(reset=true){
  const keep=(items,oldValue,index)=>!reset&&items.includes(oldValue)?oldValue:items[index];
  const dest=skillOptions(race,cls);
  for(let i=0;i<c.skillCount;i++)classSkills.push(choice(box,'Perícia de classe '+(i+1),pairs(dest),keep(dest,oldClass[i],i)));
- const fixed=['Intuição','Religião',...classSkills.map(x=>x.value),...(race==='elf'?['Percepção']:race==='halfOrc'?['Intimidação']:[])];
+ const fixed=['Intuição','Religião',...classSkills.map(x=>x.value),...(raceFamily(race)==='elf'?['Percepção']:race==='halfOrc'?['Intimidação']:[])];
  if(race==='halfElf'||race==='humanVariant'){
   const options=skills.filter(s=>!fixed.includes(s));
   for(let i=0;i<(race==='halfElf'?2:1);i++)racialSkills.push(choice(box,'Perícia racial '+(i+1),pairs(options),keep(options,oldRace[i],i)));
@@ -33,13 +33,12 @@ function options(reset=true){
   for(let i=0;i<2;i++)expertise.push(choice(box,'Especialização '+(i+1),pairs(base),keep(base,oldExpertise[i],i+2)));
  }
  const lang=languages.filter(x=>!raceProfile(race).languages.includes(x)&&!(cls==='sorcerer'&&x==='Dracônico'));
- const n=['human','humanVariant','halfElf','elf'].includes(race)?3:2;
+ const n=extraLanguageSlots(race);
  for(let i=0;i<n;i++)extraLanguages.push(choice(box,'Idioma adicional '+(i+1),pairs(lang),keep(lang,oldLang[i],i)));
 }
 const signed=n=>n>=0?'+'+n:String(n);
 function put(where,label,value){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,value);where.append(p);}
 const ready=s=>Boolean(s?.racial.complete&&(!s.feat||s.feat.ready));
-const raceFamily=id=>id==='humanVariant'?'human':id;
 function show(){
  showSuggestion();
  get('variant-human').hidden=selectedRace!=='humanVariant';
@@ -140,7 +139,7 @@ get('export').addEventListener('click',()=>{
 });
 get('print').addEventListener('click',()=>{if(ready(sheet))window.print()});
 function go(step,moveFocus=true){
- document.body.dataset.screen=step===1?'race':'builder';
+ document.body.dataset.screen=step===1?'race':step===2?'subrace':'builder';
  for(let i=1;i<=5;i++)get('step-'+i).hidden=i!==step;
  for(const tab of document.querySelectorAll('[data-step]')){
   const i=Number(tab.dataset.step);
@@ -148,10 +147,11 @@ function go(step,moveFocus=true){
   tab.disabled=i===2?!pendingRace:i===3?!raceReady:i===4?!raceReady||!selectedClass:i===5?!raceReady||!subclassDone:false;
   if(i===step)tab.setAttribute('aria-current','step');else tab.removeAttribute('aria-current');
  }
- const confirmed=selectedRace===pendingRace;
+ const confirmed=selectedRace&&raceFamily(selectedRace)===pendingRace;
  const race=pendingRace?raceProfile(confirmed?selectedRace:pendingRace):null;
  get('selection').textContent=[race?[race.name,confirmed?race.branch:null].filter(Boolean).join(' · '):null,confirmed&&selectedClass?classes[selectedClass].name:null,confirmed&&selectedSubclass?subclasses[selectedClass].name:null].filter(Boolean).join(' / ');
  for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===pendingRace));
+ for(const b of document.querySelectorAll('.origin-tile'))b.setAttribute('aria-pressed',String(b.dataset.subrace===selectedRace));
  for(const b of document.querySelectorAll('[data-class]'))b.setAttribute('aria-pressed',String(b.dataset.class===selectedClass));
  if(moveFocus)get('step-'+step).querySelector('h2').focus();
 }
@@ -165,19 +165,51 @@ function finalizeRace(id){
  if(selectedRace!==id){selectedRace=id;racialAssignments=[];get('feat-choice').value='';get('feat-name').value='';if(subclassDone){options(true);showBonuses();show();}}
  go(3);
 }
+const originCards={
+ elf:[
+  ['elf','Alto Elfo','alto-elfo','Torres claras, bibliotecas e tradição arcana.'],
+  ['woodElf','Elfo da Floresta','elfo-da-floresta','Passarelas entre árvores, rastreio e roupas feitas para sumir na mata.'],
+  ['drow','Drow','drow','Cidades de pedra no Subterrâneo, sedas trabalhadas e luzes frias.']
+ ],
+ dwarf:[
+  ['dwarf','Anão das Colinas','anao-das-colinas','Salões baixos de pedra, colheita e cervejaria de clã.'],
+  ['mountainDwarf','Anão da Montanha','anao-da-montanha','Fortalezas encravadas na rocha, forjas e tradição de metalurgia.']
+ ],
+ halfling:[
+  ['halfling','Halfling Pés Leves','halfling-pes-leves','Caravanas, feiras animadas e comércio nas margens do rio.'],
+  ['stoutHalfling','Halfling Robusto','halfling-robusto','Pomares, despensas bem abastecidas e casas de porta redonda.']
+ ],
+ gnome:[
+  ['gnome','Gnomo das Rochas','gnomo-das-rochas','Bancadas de pedra, molas e autômatos de latão.'],
+  ['forestGnome','Gnomo da Floresta','gnomo-da-floresta','Abrigos sob as raízes, pequenos animais e ilusões discretas.']
+ ],
+ human:[
+  ['human','Humano padrão','humano-padrao','Mercado de vila e ofícios variados. Seis +1. Um talento? Aí já seria ousadia.'],
+  ['humanVariant','Humano variante','humano-variante','Uma oficina de guilda ilustra a especialização: perícia e talento com permissão do mestre.']
+ ]
+};
+function originCard(id,title,art,caption){
+ const button=tile('subrace-buttons','subrace',id,title,caption,()=>finalizeRace(id));
+ button.classList.add('origin-tile');
+ button.setAttribute('aria-pressed',String(selectedRace===id));
+ const img=document.createElement('img');
+ img.width=1024;img.height=768;img.alt='';img.decoding='async';
+ img.onerror=()=>{img.hidden=true;};
+ img.src='./assets/portraits/subraces/'+art+'.webp';
+ button.prepend(img);
+}
 function showSubraceScreen(id){
  pendingRace=id;
- const r=races[id], box=get('subrace-buttons');
+ const box=get('subrace-buttons'), cards=Object.hasOwn(originCards,id)?originCards[id]:null;
  box.replaceChildren();
- if(id==='human'){
-  get('subrace-note').textContent='Humano não tem sub-raça. Escolha entre o padrão e a variante racial de 2014.';
-  tile('subrace-buttons','subrace','none','Humano padrão','Seis +1. Um talento? Aí já seria ousadia.',()=>finalizeRace('human'));
-  tile('subrace-buttons','subrace','humanVariant','Humano variante','Opção para mesas que permitem talentos',()=>finalizeRace('humanVariant'));
-  go(2);return;
+ box.classList.toggle('origin-gallery',Boolean(cards));
+ if(cards){
+  get('subrace-note').textContent=id==='human'?'Humano padrão e variante são opções de regras, não culturas distintas. As cenas são ilustrativas.':'As cenas mostram ambientes e costumes típicos, não determinam o comportamento do seu personagem.';
+  for(const card of cards)originCard(...card);
+ }else{
+  get('subrace-note').textContent='Continue para escolher a classe.';
+  tile('subrace-buttons','subrace','none','Continuar para Classe','',()=>finalizeRace(id));
  }
- get('subrace-note').textContent=r.branch?'Raça escolhida: '+r.name+'. Selecione uma sub-raça para continuar.':r.name+' não tem sub-raça no catálogo aberto.';
- const hint=racialIncreases(id).map(n=>'+'+n).join(' / ')+' · destinos à escolha';
- tile('subrace-buttons','subrace',r.branch?id:'none',r.branch||'Continuar sem sub-raça',r.branch?hint:'Avançar para Classe',()=>finalizeRace(id));
  go(2);
 }
 const racePortraits={human:'humano',dwarf:'anao',elf:'elfo',halfling:'halfling',gnome:'gnomo',dragonborn:'draconato',halfElf:'meio-elfo',halfOrc:'meio-orc',tiefling:'tiefling'};

@@ -17,7 +17,16 @@ export const races={
 };
 // Variante opcional das Regras Básicas de 2014, separada das 9 raças do SRD.
 const variantHumanProfile=race('Humano variante','',[1,1,0,0,0,0],30,'Médio','Variante humana: perícia e talento, com permissão do mestre','Comum');
-export function raceProfile(id){return id==='humanVariant'?variantHumanProfile:Object.hasOwn(races,id)?races[id]:null;}
+const alternateOrigins={
+ woodElf:{family:'elf',profile:race('Elfo','Elfo da Floresta',[0,2,0,0,1,0],35,'Médio','Visão no escuro 60 pés|Sentidos aguçados: Percepção|Ancestralidade feérica|Transe|Treino com espadas longa e curta e arcos longo e curto|Máscara da Natureza: pode tentar se esconder com obscurecimento leve causado por fenômenos naturais','Comum|Élfico')},
+ drow:{family:'elf',profile:race('Elfo','Drow',[0,2,0,0,0,1],30,'Médio','Visão no escuro 120 pés|Sentidos aguçados: Percepção|Ancestralidade feérica|Transe|Treino com rapieira, espada curta e besta de mão|Sensibilidade à luz solar direta: desvantagem em ataques e em Percepção visual sob as condições do traço|Magia drow: Luzes Dançantes no nível 1; Fogo das Fadas no 3 e Escuridão no 5 (essa ficha é só nível 1)','Comum|Élfico')},
+ mountainDwarf:{family:'dwarf',profile:race('Anão','Anão da Montanha',[2,0,2,0,0,0],25,'Médio','Visão no escuro 60 pés|Resiliência anã|Treinamento de combate anão|Conhecimento de pedras|Treinamento com armaduras leves e médias','Comum|Anão')},
+ stoutHalfling:{family:'halfling',profile:race('Halfling','Robusto',[0,2,1,0,0,0],25,'Pequeno','Sortudo|Bravo|Agilidade halfling|Resiliência robusta: vantagem contra veneno em salvaguardas e resistência a dano de veneno','Comum|Halfling')},
+ forestGnome:{family:'gnome',profile:race('Gnomo','Gnomo da Floresta',[0,1,0,2,0,0],25,'Pequeno','Visão no escuro 60 pés|Astúcia gnômica|Ilusão natural: Ilusão Menor|Pode comunicar ideias simples a bestas Pequenas ou menores por sons e gestos','Comum|Gnômico')}
+};
+export function raceFamily(id){return id==='humanVariant'?'human':Object.hasOwn(alternateOrigins,id)?alternateOrigins[id].family:id;}
+export function raceProfile(id){return id==='humanVariant'?variantHumanProfile:Object.hasOwn(alternateOrigins,id)?alternateOrigins[id].profile:Object.hasOwn(races,id)?races[id]:null;}
+export function extraLanguageSlots(id){return ['human','humanVariant','elf','halfElf'].includes(id)?3:2;}
 export const genderLabels=Object.freeze({masculino:'Masculino',feminino:'Feminino'});
 // Vocabulário autoral: casas, clãs e epítetos em vez de nomes de personagens publicados.
 const namePools={
@@ -32,7 +41,7 @@ const namePools={
  tiefling:['Azael Azren Caldris Damar Kael Malver Nerez Veyran','Azara Caldria Damira Kaelis Malvira Nerissa Nyxara Veyra','Brasa Vespera Chamaescura do|Crepúsculo Noitefria Rubrassombra Sombrafina Veludo']
 };
 export function generateCharacterName(raceId,gender,previous='',random=Math.random){
- const family=raceId==='humanVariant'?'human':raceId;
+ const family=raceFamily(raceId);
  if(!Object.hasOwn(namePools,family)||!Object.hasOwn(genderLabels,gender))throw Error('Escolha raça e gênero para gerar o nome.');
  const pool=namePools[family];
  const first=pool[gender==='masculino'?0:1].split(' '), last=pool[2].split(' ');
@@ -132,7 +141,7 @@ export function suggested(classId){
  return scores;
 }
 export function skillOptions(raceId,classId){
- const blocked=[...bgSkills,...(raceId==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
+ const blocked=[...bgSkills,...(raceFamily(raceId)==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
  if(!classes[classId]) return [];
  return classes[classId].skills.filter(s=>!blocked.includes(s));
 }
@@ -166,7 +175,7 @@ export function buildSheet(options={}){
  const optionsSkills=skillOptions(raceId,classId);
  const classSkills=options.classSkills??optionsSkills.slice(0,c.skillCount);
  if(!uniqueList(classSkills,optionsSkills,c.skillCount)) throw Error('Escolha as perícias da classe sem repetir.');
- const fixedSkills=[...bgSkills,...classSkills,...(raceId==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
+ const fixedSkills=[...bgSkills,...classSkills,...(raceFamily(raceId)==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
  const extraOptions=skills.filter(s=>!fixedSkills.includes(s));
  const extraCount=raceId==='halfElf'?2:raceId==='humanVariant'?1:0;
  const extraSkills=extraCount?(options.extraSkills??extraOptions.slice(0,extraCount)):[];
@@ -193,7 +202,7 @@ export function buildSheet(options={}){
  if(classId==='sorcerer') baseSorcererTrait(traits,sorceryDragon);
  const equipment=[armorNames[c.armor],c.shield?(classId==='druid'?'Escudo de madeira':'Escudo'):null,c.weapon].filter(Boolean);
  const baseLang=[...r.languages,...(classId==='druid'?['Druídico']:[]),...(classId==='sorcerer'&&!r.languages.includes('Dracônico')?['Dracônico']:[])];
- const extraLanguageCount=['human','humanVariant','elf','halfElf'].includes(raceId)?3:2; // 2 do Acólito
+ const extraLanguageCount=extraLanguageSlots(raceId); // inclui os 2 idiomas do Acólito
  const languageOptions=languages.filter(l=>!baseLang.includes(l));
  const extraLanguages=options.extraLanguages??languageOptions.slice(0,extraLanguageCount);
  if(!uniqueList(extraLanguages,languageOptions,extraLanguageCount)) throw Error('Selecione idiomas adicionais distintos.');
@@ -201,7 +210,7 @@ export function buildSheet(options={}){
  if(raceId==='dragonborn'&&!Object.hasOwn(dragons,dragon)) throw Error('Selecione uma ancestralidade dracônica.');
  if(classId==='sorcerer'&&!Object.hasOwn(dragons,sorceryDragon)) throw Error('Selecione um ancestral da linhagem dracônica.');
  if(raceId==='elf'&&!highCantrips.includes(highCantrip)) throw Error('Selecione um truque válido de alto elfo.');
- const speedFeet=c.armor==='chain'&&attributes[0]<13&&raceId!=='dwarf'?r.speed-10:r.speed;
+ const speedFeet=c.armor==='chain'&&attributes[0]<13&&raceFamily(raceId)!=='dwarf'?r.speed-10:r.speed;
  const spellcasting=c.spell?(()=>{const [ability,slots,cantrips,known,mode]=c.spell,m=modifiers[ability],preset=spellPresets[classId],prepared=['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0;return {suggestedCantrips:preset[0],suggestedSpells:mode==='preparadas'?preset[1].slice(0,prepared):preset[1],suggestedPrepared:classId==='wizard'?preset[1].slice(0,prepared):[],ability:names[ability],slots,cantrips,mode,known,prepared:['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0,saveDC:10+m,attack:2+m,domainSpells:classId==='cleric'?['Bênção','Curar Ferimentos']:[]};})():null;
  return {edition:2014,level:1,name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:activeSubclass,plannedSubclass,background:'Acólito',
  base:[...base],attributes,modifiers,racial,feat,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
@@ -209,5 +218,5 @@ export function buildSheet(options={}){
  saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?2:0)])),saveProficiencies:c.saves.map(i=>names[i]),
  skills:skillValues,proficient,expertise,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:2+attackMod,damageBonus,spellcasting,
  ancestry:ancestry?{dragon,damage:ancestry[0],area:ancestry[1],save:ancestry[2],dc:10+con,dice:'2d6'}:null,
- sorceryDragon:classId==='sorcerer'?sorceryDragon:null,racialCantrip:raceId==='elf'?{name:highCantrip,ability:'Inteligência'}:raceId==='tiefling'?{name:'Taumaturgia',ability:'Carisma'}:null};
+ sorceryDragon:classId==='sorcerer'?sorceryDragon:null,racialCantrip:raceId==='elf'?{name:highCantrip,ability:'Inteligência'}:raceId==='drow'?{name:'Luzes Dançantes',ability:'Carisma'}:raceId==='forestGnome'?{name:'Ilusão Menor',ability:'Inteligência'}:raceId==='tiefling'?{name:'Taumaturgia',ability:'Carisma'}:null};
 }

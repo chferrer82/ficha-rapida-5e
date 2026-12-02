@@ -1,5 +1,5 @@
 # Ficha Rápida 5e
-Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove raças e doze classes do SRD 5.1, com as subraças do SRD e subclasses que começam no nível 1. Atributos, perícias e idiomas são ajustáveis; o resumo pode ser impresso ou exportado em JSON. Antecedente fixo Acólito, kits e magias sugeridos: não é ainda um criador completo como o AideDD.
+Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove raças-base e doze classes do SRD 5.1, com opções adicionais de sub-raça no catálogo local e subclasses apresentadas de acordo com seu nível inicial. Atributos, perícias e idiomas são ajustáveis; o resumo pode ser impresso ou exportado em JSON. Antecedente fixo Acólito, kits e magias sugeridos: não é ainda um criador completo como o AideDD.
 
 ## Executar
 - Rode `python -m http.server 8000 --bind 127.0.0.1` na pasta e abra http://127.0.0.1:8000.
@@ -10,6 +10,10 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 - A galeria usa miniaturas. Ao abrir uma raça, a prévia ocupa a janela e carrega dois retratos WebP de 1536 × 1536, ampliados a partir das artes originais de 512 × 512. As miniaturas originais também servem de reserva.
 - Escolha o gênero e clique em **Confirmar** para seguir à sub-raça. **Voltar** ou **Esc** fecha a prévia sem alterar a ficha.
 - Em **Atributos**, **Gerar nome completo** sugere nome e sobrenome conforme raça e gênero. O nome continua opcional e editável.
+
+## Galeria local de sub-raças
+- A primeira tela continua com retratos neutros. A segunda tem 11 cenas autorais: três opções de elfo, duas de anão, duas de halfling, duas de gnomo e as duas opções humanas, que não são sub-raças. As cenas retratam exemplos de costumes, vestuário e arquitetura.
+- Referências de 2014: [Regras Básicas](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races), [Livro do Jogador](https://www.dndbeyond.com/sources/dnd/phb-2014) e [drow como personagem](https://www.dndbeyond.com/posts/323-a-light-in-the-darkness-playing-a-drow-character). O catálogo local inclui opções além do SRD 5.1; não presume que sejam redistribuíveis sob a mesma licença.
 
 ## Próximos marcos
 1. Completar a ficha: antecedentes, inventário integral, mais escolhas de classe, edição de magias e detalhes de traços.

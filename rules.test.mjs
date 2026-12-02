@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generateCharacterName,genderLabels} from './rules.mjs';
+import {generateCharacterName,genderLabels,raceFamily,raceProfile} from './rules.mjs';
 import {races,classes,buildSheet as buildNew,subclasses,racialIncreases,suggestRacialAssignments,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
 test('9 raças por 12 classes: 108 fichas válidas e exportáveis',()=>{
  assert.equal(Object.keys(races).length,9); assert.equal(Object.keys(classes).length,12);
@@ -25,6 +25,33 @@ test('nomes completos têm 64 combinações por gênero para cada raça',()=>{
  assert.notEqual(generateCharacterName('human','feminino',first,()=>0),first);
  assert.throws(()=>generateCharacterName('elf','inválido'));
  assert.throws(()=>generateCharacterName('inválida','feminino'));
+});
+test('as cinco sub-raças adicionais são jogáveis e mantêm os aumentos de Tasha flexíveis',()=>{
+ const cases=[
+  ['woodElf','elf',[2,1],35,null],
+  ['drow','elf',[2,1],30,'Luzes Dançantes'],
+  ['mountainDwarf','dwarf',[2,2],25,null],
+  ['stoutHalfling','halfling',[2,1],25,null],
+  ['forestGnome','gnome',[2,1],25,'Ilusão Menor']
+ ];
+ for(const [raceId,family,amounts,speed,cantrip] of cases){
+  const base=[15,14,13,12,10,8];
+  const sheet=buildNew({raceId,base});
+  assert.equal(raceFamily(raceId),family);
+  assert.equal(sheet.subrace,raceProfile(raceId).branch);
+  assert.equal(sheet.speedFeet,speed);
+  assert.deepEqual(sheet.attributes,base);
+  assert.deepEqual(racialIncreases(raceId),amounts);
+  assert.equal(sheet.racialCantrip?.name??null,cantrip);
+  assert.deepEqual(buildNew({raceId,base,racialAssignments:[4,5]}).attributes,[15,14,13,12,12,8+amounts[1]]);
+  assert.equal(generateCharacterName(raceId,'feminino','',()=>0),generateCharacterName(family,'feminino','',()=>0));
+  for(const classId of Object.keys(classes))assert.doesNotThrow(()=>buildNew({raceId,classId,subclassId:subclasses[classId].level===1?subclasses[classId].id:null}));
+ }
+ assert.equal(buildNew({raceId:'mountainDwarf',base:[8,10,15,14,13,12]}).speedFeet,25);
+ assert.equal(buildNew({raceId:'dwarf'}).hp,buildNew({raceId:'mountainDwarf'}).hp+1);
+ assert.ok(buildNew({raceId:'drow'}).proficient.includes('Percepção'));
+ assert.ok(buildNew({raceId:'drow'}).traits.some(trait=>trait.includes('120 pés')));
+ assert.ok(buildNew({raceId:'stoutHalfling'}).traits.some(trait=>trait.includes('resistência a dano de veneno')));
 });
 test('guerreiro humano inicial mantém números do protótipo',()=>{
  const s=buildSheet({base:initial});
