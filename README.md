@@ -1,5 +1,5 @@
 # Ficha Rápida 5e
-Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Primeira fatia: guerreiro humano, acólito, nível 1, com atributos ajustáveis, cálculos de combate e exportação JSON. Ainda não é uma ficha completa.
+Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove raças e doze classes do SRD 5.1, com as subraças do SRD e subclasses que começam no nível 1. Atributos, perícias e idiomas são ajustáveis; o resumo pode ser impresso ou exportado em JSON. Antecedente fixo Acólito, kits e magias sugeridos: não é ainda um criador completo como o AideDD.
 
 ## Executar
 - Rode `python -m http.server 8000 --bind 127.0.0.1` na pasta e abra http://127.0.0.1:8000.
@@ -7,11 +7,13 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Primeira fatia:
 - Leia primeiro `rules.mjs` e seu teste. A interface fica separada da regra.
 
 ## Próximos marcos
-1. Completar a ficha de nível 1: proficiências, escolhas válidas e impressão.
-2. Expandir o catálogo público com SRD 5.1, preservando o fluxo rápido.
+1. Completar a ficha: antecedentes, inventário integral, mais escolhas de classe, edição de magias e detalhes de traços.
+2. Implementar progressão de nível e preservar o fluxo rápido.
 3. Lançar e medir iniciações, conclusões e exportações de forma agregada; nenhum conteúdo de ficha na telemetria.
 4. Avaliar anúncios laterais no desktop após validar o uso. Crônica e catálogo privado com login são trabalhos posteriores. Não incluir cache, fichas, bancos e credenciais em nenhum remoto.
 
 ## Atribuição
 This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.
 Rótulos traduzidos e regras adaptadas para o protótipo. Projeto independente, sem vínculo com AideDD.
+
+Guia de referência: [PDF do SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf). No Windows com o atalho existente, basta abri-lo novamente para gerar a página local atualizada.

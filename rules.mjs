@@ -1,13 +1,128 @@
+// Motor do nível 1: dados públicos SRD 5.1, sem consulta a bases locais.
 export const names=['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'];
 export const standard=[15,14,13,12,10,8];
 export const initial=[15,13,14,10,12,8];
 export const mod=n=>Math.floor((n-10)/2);
-export function fighter(base){
- if (!Array.isArray(base) || base.length!==6 || base.some(n=>!standard.includes(n)) || new Set(base).size!==6) throw Error('Use cada valor da distribuição padrão uma vez.');
- const attributes=base.map(n=>n+1);
+const race=(name,branch,bonus,speed,size,traits,languages)=>({name,branch,bonus,speed,size,traits:traits.split('|'),languages:languages.split('|')});
+export const races={
+ human:race('Humano','',[1,1,1,1,1,1],30,'Médio','+1 em todos os atributos','Comum'),
+ dwarf:race('Anão','Colinas',[0,0,2,0,1,0],25,'Médio','Visão no escuro 60 pés|Resiliência anã|Treinamento de combate anão|Conhecimento de pedras|Tenacidade anã: +1 PV por nível','Comum|Anão'),
+ elf:race('Elfo','Alto Elfo',[0,2,0,1,0,0],30,'Médio','Visão no escuro 60 pés|Sentidos aguçados: Percepção|Ancestralidade feérica|Transe|Treinamento com armas élficas','Comum|Élfico'),
+ halfling:race('Halfling','Pés Leves',[0,2,0,0,0,1],25,'Pequeno','Sortudo|Bravo|Agilidade halfling|Furtividade natural','Comum|Halfling'),
+ dragonborn:race('Draconato','',[2,0,0,0,0,1],30,'Médio','Ancestralidade dracônica|Arma de sopro|Resistência ao tipo de dano da ascendência','Comum|Dracônico'),
+ gnome:race('Gnomo','Rochas',[0,0,1,2,0,0],25,'Pequeno','Visão no escuro 60 pés|Astúcia gnômica|Conhecimento de artífice|Engenhocas','Comum|Gnômico'),
+ halfElf:race('Meio-elfo','',[0,0,0,0,0,2],30,'Médio','Visão no escuro 60 pés|Ancestralidade feérica|Versatilidade em perícias','Comum|Élfico'),
+ halfOrc:race('Meio-orc','',[2,0,1,0,0,0],30,'Médio','Visão no escuro 60 pés|Ameaçador: Intimidação|Resistência implacável|Ataques selvagens','Comum|Orc'),
+ tiefling:race('Tiefling','',[0,0,0,1,0,2],30,'Médio','Visão no escuro 60 pés|Resistência a fogo|Legado infernal: Taumaturgia (Carisma)','Comum|Infernal')
+};
+const skillMap={
+ 'Acrobacia':1,'Adestrar Animais':4,'Arcanismo':3,'Atletismo':0,'Atuação':5,'Enganação':5,'Furtividade':1,'História':3,'Intimidação':5,'Intuição':4,'Investigação':3,'Medicina':4,'Natureza':3,'Percepção':4,'Persuasão':5,'Prestidigitação':1,'Religião':3,'Sobrevivência':4
+};
+export const skills=Object.keys(skillMap);
+export const languages=['Anão','Élfico','Gigante','Gnômico','Goblin','Halfling','Orc','Abissal','Celestial','Dracônico','Infernal','Primordial','Silvestre','Subcomum','Dialeto Subterrâneo'];
+export const dragons={
+ 'Azul':['Elétrico','linha de 5 × 30 pés','Destreza'],'Branco':['Frio','cone de 15 pés','Constituição'],
+ 'Negro':['Ácido','linha de 5 × 30 pés','Destreza'],'Verde':['Veneno','cone de 15 pés','Constituição'],
+ 'Vermelho':['Fogo','cone de 15 pés','Destreza'],'Bronze':['Elétrico','linha de 5 × 30 pés','Destreza'],
+ 'Cobre':['Ácido','linha de 5 × 30 pés','Destreza'],'Latão':['Fogo','linha de 5 × 30 pés','Destreza'],
+ 'Ouro':['Fogo','cone de 15 pés','Destreza'],'Prata':['Frio','cone de 15 pés','Constituição']
+};
+export const highCantrips=['Mãos Mágicas','Raio de Fogo','Luz','Ilusão Menor','Prestidigitação Arcana','Raio de Gelo','Toque Chocante','Toque Necrótico','Proteção contra Lâminas','Consertar','Mensagem','Rajada de Veneno','Ataque Certeiro','Globos de Luz','Salpico Ácido'];
+// Equipamento abaixo é uma seleção inicial de combate, não o inventário integral.
+const cls=(name,hp,saves,priority,armor,shield,weapon,die,skillList,skillCount,traits,subclass='',spell=null)=>({name,hp,saves,priority,armor,shield,weapon,die,skills:skillList==='*'?skills:skillList.split('|'),skillCount,traits:traits.split('|'),subclass,spell});
+export const classes={
+ barbarian:cls('Bárbaro',12,[0,2],[0,2,1,4,5,3],'unarmored',false,'Machado grande','1d12','Atletismo|Sobrevivência|Adestrar Animais|Intimidação|Natureza|Percepção',2,'Fúria: 2 usos por descanso longo; +2 dano corpo a corpo com Força enquanto em fúria|Defesa sem armadura'),
+ bard:cls('Bardo',8,[1,5],[5,1,2,4,3,0],'leather',false,'Rapieira','1d8','*',3,'Inspiração de bardo d6|Conjuração','',[5,2,2,4,'conhecidas']),
+ cleric:cls('Clérigo',8,[4,5],[4,2,0,1,5,3],'chain',true,'Maça','1d6','Medicina|Persuasão|História|Intuição|Religião',2,'Conjuração|Proficiência com armadura pesada|Discípulo da Vida','Domínio da Vida',[4,2,3,0,'preparadas']),
+ druid:cls('Druida',8,[3,4],[4,2,1,3,5,0],'leather',true,'Cimitarra','1d6','Natureza|Sobrevivência|Arcanismo|Adestrar Animais|Intuição|Medicina|Percepção|Religião',2,'Conjuração|Idioma druídico|Escudo de madeira','',[4,2,2,0,'preparadas']),
+ fighter:cls('Guerreiro',10,[0,2],[0,2,1,4,3,5],'chain',true,'Espada longa','1d8','Atletismo|Percepção|Acrobacia|Adestrar Animais|História|Intuição|Intimidação|Sobrevivência',2,'Estilo de luta: Duelismo|Retomar o Fôlego'),
+ monk:cls('Monge',8,[0,1],[1,4,2,0,3,5],'unarmored',false,'Bordão','1d8','Acrobacia|Furtividade|Atletismo|História|Intuição|Religião',2,'Defesa sem armadura|Artes marciais: ataque desarmado d4'),
+ paladin:cls('Paladino',10,[4,5],[0,5,2,4,1,3],'chain',true,'Espada longa','1d8','Atletismo|Persuasão|Intuição|Intimidação|Medicina|Religião',2,'Sentido Divino|Cura pelas Mãos: reserva de 5 PV'),
+ ranger:cls('Patrulheiro',10,[0,1],[1,4,2,0,3,5],'scale',false,'Arco longo','1d8','Percepção|Sobrevivência|Furtividade|Adestrar Animais|Atletismo|Intuição|Investigação|Natureza',3,'Inimigo Favorito|Explorador Natural'),
+ rogue:cls('Ladino',8,[1,3],[1,2,3,5,4,0],'leather',false,'Rapieira','1d8','Furtividade|Percepção|Acrobacia|Prestidigitação|Atletismo|Enganação|Intimidação|Intuição|Investigação|Atuação|Persuasão',4,'Especialização (Expertise)|Ataque Furtivo 1d6|Gíria de ladrão'),
+ sorcerer:cls('Feiticeiro',6,[2,5],[5,2,1,4,3,0],'unarmored',false,'Besta leve','1d8','Arcanismo|Persuasão|Enganação|Intuição|Intimidação|Religião',2,'Conjuração|Resiliência Dracônica: +1 PV e CA base 13 sem armadura','Linhagem Dracônica',[5,2,4,2,'conhecidas']),
+ warlock:cls('Bruxo',8,[4,5],[5,2,1,4,3,0],'leather',false,'Besta leve','1d8','Arcanismo|Intimidação|Enganação|História|Investigação|Natureza|Religião',2,'Magia de Pacto: recupera espaço em descanso curto ou longo|Bênção do Obscuro','O Corruptor',[5,1,2,2,'conhecidas']),
+ wizard:cls('Mago',6,[3,4],[3,2,1,4,5,0],'unarmored',false,'Adaga','1d4','Arcanismo|Investigação|História|Intuição|Medicina|Religião',2,'Conjuração|Grimório|Recuperação Arcana','',[3,2,3,6,'grimório'])
+};
+const agileWeapons=new Set(['Rapieira','Cimitarra','Adaga']);
+const rangedWeapons=new Set(['Arco longo','Besta leve']);
+const bgSkills=['Intuição','Religião'];
+export function suggested(classId){
+ const c=classes[classId];
+ if(!c) throw Error('Escolha uma classe válida.');
+ const scores=[];
+ c.priority.forEach((index,i)=>{scores[index]=standard[i]});
+ return scores;
+}
+export function skillOptions(raceId,classId){
+ const blocked=[...bgSkills,...(raceId==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
+ if(!classes[classId]) return [];
+ return classes[classId].skills.filter(s=>!blocked.includes(s));
+}
+const uniqueList=(items,allowed,count)=>Array.isArray(items)&&items.length===count&&new Set(items).size===count&&items.every(x=>allowed.includes(x));
+const baseSorcererTrait=(traits,dragon)=>traits.push('Ancestral dracônico: '+dragon+'; aprende Dracônico');
+const spellPresets={
+ bard:[['Mãos Mágicas','Ilusão Menor'],['Palavra Curativa','Curar Ferimentos','Onda Trovejante','Enfeitiçar Pessoa']],
+ cleric:[['Orientação','Luz','Chama Sagrada'],['Palavra Curativa','Escudo da Fé','Raio Guiador','Santuário']],
+ druid:[['Bordão Místico','Orientação'],['Constrição','Palavra Curativa','Curar Ferimentos','Névoa Obscurecente']],
+ sorcerer:[['Raio de Fogo','Mãos Mágicas','Ilusão Menor','Prestidigitação Arcana'],['Escudo Arcano','Mísseis Mágicos']],
+ warlock:[['Rajada Mística','Ilusão Menor'],['Armadura de Agathys','Repreensão Infernal']],
+ wizard:[['Raio de Fogo','Mãos Mágicas','Ilusão Menor'],['Armadura Arcana','Mísseis Mágicos','Escudo Arcano','Detectar Magia','Sono','Encontrar Familiar']]
+};
+const armorNames={chain:'Cota de malha',scale:'Brunea',leather:'Armadura de couro'};
+export function buildSheet(options={}){
+ const {raceId='human',classId='fighter',base=suggested(classId),name='',halfBonus=[0,1],dragon='Vermelho',highCantrip='Mãos Mágicas',sorceryDragon='Vermelho'}=options;
+ const r=Object.hasOwn(races,raceId)?races[raceId]:null;
+ const c=Object.hasOwn(classes,classId)?classes[classId]:null;
+ if(!r||!c) throw Error('Selecione raça e classe válidas.');
+ if(!uniqueList(base,standard,6)) throw Error('Use cada valor da distribuição padrão uma vez.');
+ if(raceId==='halfElf'&&!uniqueList(halfBonus,[0,1,2,3,4],2)) throw Error('Meio-elfo: escolha dois atributos diferentes, exceto Carisma.');
+ const bonus=[...r.bonus];
+ if(raceId==='halfElf') halfBonus.forEach(i=>bonus[i]++);
+ const attributes=base.map((n,i)=>n+bonus[i]);
  const modifiers=attributes.map(mod);
- const [str,dex,con]=modifiers;
- return {edition:2014,level:1,race:'Humano',class:'Guerreiro',background:'Acólito',base:[...base],attributes,modifiers,
- proficiency:2,hp:10+con,initiative:dex,armorClass:18,speedFeet:30,attackBonus:2+str,damageBonus:2+str,
- saves:{strength:2+str,constitution:2+con},equipment:['Cota de malha','Escudo','Espada longa'],style:'Duelismo'};
+ const [str,dex,con,,wis]=modifiers;
+ const optionsSkills=skillOptions(raceId,classId);
+ const classSkills=options.classSkills??optionsSkills.slice(0,c.skillCount);
+ if(!uniqueList(classSkills,optionsSkills,c.skillCount)) throw Error('Escolha as perícias da classe sem repetir.');
+ const fixedSkills=[...bgSkills,...classSkills,...(raceId==='elf'?['Percepção']:raceId==='halfOrc'?['Intimidação']:[])];
+ const extraOptions=skills.filter(s=>!fixedSkills.includes(s));
+ const extraSkills=raceId==='halfElf'?(options.extraSkills??extraOptions.slice(0,2)):[];
+ if(raceId==='halfElf'&&!uniqueList(extraSkills,extraOptions,2)) throw Error('Selecione duas perícias raciais distintas e ainda não treinadas.');
+ const proficient=[...fixedSkills,...extraSkills];
+ const expertise=classId==='rogue'?(options.expertise??classSkills.slice(0,2)):[];
+ if(classId==='rogue'&&!uniqueList(expertise,[...proficient,'Ferramentas de ladrão'],2)) throw Error('Selecione duas especializações diferentes.');
+ const skillValues=Object.fromEntries(skills.map(s=>[s,modifiers[skillMap[s]]+(expertise.includes(s)?4:proficient.includes(s)?2:0)]));
+ let ac=10+dex;
+ if(c.armor==='chain') ac=16;
+ if(c.armor==='scale') ac=14+Math.min(dex,2);
+ if(c.armor==='leather') ac=11+dex;
+ if(classId==='barbarian') ac+=con;
+ if(classId==='monk') ac+=wis;
+ if(classId==='sorcerer') ac+=3;
+ if(c.shield) ac+=2;
+ const attackMod=rangedWeapons.has(c.weapon)?dex:agileWeapons.has(c.weapon)||classId==='monk'?Math.max(str,dex):str;
+ const damageBonus=attackMod+(classId==='fighter'?2:0);
+ const traits=[...r.traits,...c.traits];
+ if(r.size==='Pequeno'&&['Arco longo','Machado grande'].includes(c.weapon)) traits.push('A arma pesada deste kit tem desvantagem no ataque para personagens Pequenos.');
+ if(classId==='sorcerer') baseSorcererTrait(traits,sorceryDragon);
+ const equipment=[armorNames[c.armor],c.shield?(classId==='druid'?'Escudo de madeira':'Escudo'):null,c.weapon].filter(Boolean);
+ const baseLang=[...r.languages,...(classId==='druid'?['Druídico']:[]),...(classId==='sorcerer'&&!r.languages.includes('Dracônico')?['Dracônico']:[])];
+ const extraLanguageCount=['human','elf','halfElf'].includes(raceId)?3:2; // 2 do Acólito
+ const languageOptions=languages.filter(l=>!baseLang.includes(l));
+ const extraLanguages=options.extraLanguages??languageOptions.slice(0,extraLanguageCount);
+ if(!uniqueList(extraLanguages,languageOptions,extraLanguageCount)) throw Error('Selecione idiomas adicionais distintos.');
+ const ancestry=raceId==='dragonborn'?dragons[dragon]:null;
+ if(raceId==='dragonborn'&&!Object.hasOwn(dragons,dragon)) throw Error('Selecione uma ancestralidade dracônica.');
+ if(classId==='sorcerer'&&!Object.hasOwn(dragons,sorceryDragon)) throw Error('Selecione um ancestral da linhagem dracônica.');
+ if(raceId==='elf'&&!highCantrips.includes(highCantrip)) throw Error('Selecione um truque válido de alto elfo.');
+ const speedFeet=c.armor==='chain'&&attributes[0]<13&&raceId!=='dwarf'?r.speed-10:r.speed;
+ const spellcasting=c.spell?(()=>{const [ability,slots,cantrips,known,mode]=c.spell,m=modifiers[ability],preset=spellPresets[classId],prepared=['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0;return {suggestedCantrips:preset[0],suggestedSpells:mode==='preparadas'?preset[1].slice(0,prepared):preset[1],suggestedPrepared:classId==='wizard'?preset[1].slice(0,prepared):[],ability:names[ability],slots,cantrips,mode,known,prepared:['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0,saveDC:10+m,attack:2+m,domainSpells:classId==='cleric'?['Bênção','Curar Ferimentos']:[]};})():null;
+ return {edition:2014,level:1,name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:c.subclass,background:'Acólito',
+ base:[...base],attributes,modifiers,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
+ initiative:dex,armorClass:ac,speedFeet,size:r.size,passivePerception:10+skillValues['Percepção'],
+ saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?2:0)])),saveProficiencies:c.saves.map(i=>names[i]),
+ skills:skillValues,proficient,expertise,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:2+attackMod,damageBonus,spellcasting,
+ ancestry:ancestry?{dragon,damage:ancestry[0],area:ancestry[1],save:ancestry[2],dc:10+con,dice:'2d6'}:null,
+ sorceryDragon:classId==='sorcerer'?sorceryDragon:null,racialCantrip:raceId==='elf'?{name:highCantrip,ability:'Inteligência'}:raceId==='tiefling'?{name:'Taumaturgia',ability:'Carisma'}:null};
 }
