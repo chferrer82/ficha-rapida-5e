@@ -28,6 +28,8 @@ export const classArtKeys=Object.freeze([
   "halfOrc/wizard-masculino",
   "mountainDwarf/wizard-feminino",
   "mountainDwarf/wizard-masculino",
+  "woodElf/barbarian-feminino",
+  "woodElf/barbarian-masculino",
   "woodElf/ranger-feminino",
   "woodElf/ranger-masculino",
   "woodElf/wizard-feminino",
