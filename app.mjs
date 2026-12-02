@@ -193,7 +193,7 @@ function originCard(id,title,art,caption){
  button.classList.add('origin-tile');
  button.setAttribute('aria-pressed',String(selectedRace===id));
  const img=document.createElement('img');
- img.width=1024;img.height=768;img.alt='';img.decoding='async';
+ img.width=1024;img.height=768;img.alt='';img.decoding='sync';
  img.onerror=()=>{img.hidden=true;};
  img.src='./assets/portraits/subraces/'+art+'.webp';
  button.prepend(img);
