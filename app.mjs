@@ -167,42 +167,74 @@ function finalizeRace(id){
 }
 const originCards={
  elf:[
-  ['elf','Alto Elfo','alto-elfo','Torres claras, bibliotecas e tradição arcana.'],
-  ['woodElf','Elfo da Floresta','elfo-da-floresta','Passarelas entre árvores, rastreio e roupas feitas para sumir na mata.'],
-  ['drow','Drow','drow','Cidades de pedra no Subterrâneo, sedas trabalhadas e luzes frias.']
+  ['elf','Alto Elfo','alto-elfo','Salões nobres entre árvores antigas; queixo alto e um sorriso de superioridade.'],
+  ['woodElf','Elfo da Floresta','elfo-da-floresta','Sentado nos galhos da mata fechada, com o olhar atento de quem conhece cada trilha.'],
+  ['drow','Drow','drow','Cabelos brancos, olhar incisivo e luz violeta entre cidades de pedra do Subterrâneo.']
  ],
  dwarf:[
-  ['dwarf','Anão das Colinas','anao-das-colinas','Salões baixos de pedra, colheita e cervejaria de clã.'],
-  ['mountainDwarf','Anão da Montanha','anao-da-montanha','Fortalezas encravadas na rocha, forjas e tradição de metalurgia.']
+  ['dwarf','Anão das Colinas','anao-das-colinas','Vilas nas colinas, mantos de clã e um olhar ranzinza que não esconde o orgulho.'],
+  ['mountainDwarf','Anão da Montanha','anao-da-montanha','Salões talhados na rocha e mantos grossos; a sobrancelha pesa tanto quanto a montanha.']
  ],
  halfling:[
-  ['halfling','Halfling Pés Leves','halfling-pes-leves','Caravanas, feiras animadas e comércio nas margens do rio.'],
-  ['stoutHalfling','Halfling Robusto','halfling-robusto','Pomares, despensas bem abastecidas e casas de porta redonda.']
+  ['halfling','Halfling Pés Leves','halfling-pes-leves','Vilas à beira do rio, caminhos abertos e um sorriso de quem já quer partir.'],
+  ['stoutHalfling','Halfling Robusto','halfling-robusto','Feições robustas, portas redondas e a alegria descontraída de estar em casa.']
  ],
  gnome:[
-  ['gnome','Gnomo das Rochas','gnomo-das-rochas','Bancadas de pedra, molas e autômatos de latão.'],
-  ['forestGnome','Gnomo da Floresta','gnomo-da-floresta','Abrigos sob as raízes, pequenos animais e ilusões discretas.']
+  ['gnome','Gnomo das Rochas','gnomo-das-rochas','Pátios de pedra com detalhes engenhosos e uma curiosidade estampada no rosto.'],
+  ['forestGnome','Gnomo da Floresta','gnomo-da-floresta','Casas entre raízes, pequenos vizinhos da mata e um olhar cúmplice.']
  ],
  human:[
-  ['human','Humano padrão','humano-padrao','Mercado de vila e ofícios variados. Seis +1. Um talento? Aí já seria ousadia.'],
-  ['humanVariant','Humano variante','humano-variante','Uma oficina de guilda ilustra a especialização: perícia e talento com permissão do mestre.']
+  ['human','Humano padrão','humano-padrao','Bairros de muitas tradições e um sorriso de canto. Seis +1. Um talento? Aí já seria ousadia.'],
+  ['humanVariant','Humano variante','humano-variante','A mesma diversidade humana, com outra cara de deboche. Perícia e talento com permissão do mestre.']
+ ],
+ dragonborn:[
+  ['dragonborn','Draconato','draconato','Escamas e feições dracônicas junto às insígnias comunitárias: a honra do clã ganha destaque.']
+ ],
+ halfElf:[
+  ['halfElf','Meio-elfo','meio-elfo','Orelhas levemente pontudas, costumes de várias comunidades e uma sobrancelha que já entendeu a piada.']
+ ],
+ halfOrc:[
+  ['halfOrc','Meio-orc','meio-orc','Presas visíveis, porte forte e um humor seco num pátio comunitário.']
+ ],
+ tiefling:[
+  ['tiefling','Tiefling','tiefling','Chifres marcantes e um sorriso sarcástico sob as lanternas de uma cidade diversa.']
  ]
 };
-function originCard(id,title,art,caption){
- const button=tile('subrace-buttons','subrace',id,title,caption,()=>finalizeRace(id));
- button.classList.add('origin-tile');
- button.setAttribute('aria-pressed',String(selectedRace===id));
+function originPortrait(art){
  const portrait=document.createElement('span');
  portrait.className='origin-portrait';
  portrait.dataset.gender=selectedGender;
  portrait.setAttribute('aria-hidden','true');
  const img=document.createElement('img');
- img.width=id==='humanVariant'?1536:1024;img.height=id==='humanVariant'?1024:768;
+ img.width=art==='draconato'?1536:1024;img.height=art==='draconato'?1024:768;
  img.alt='';img.decoding='sync';
  img.onerror=()=>{portrait.hidden=true;};
  img.src='./assets/portraits/subraces/'+art+'.webp';
  portrait.append(img);
- button.prepend(portrait);
+ return portrait;
+}
+const originPreview=get('origin-preview');
+let previewOrigin=null;
+function openOriginPreview(id,title,art,caption){
+ previewOrigin=id;
+ get('origin-preview-heading').textContent=title;
+ get('origin-preview-caption').textContent=caption;
+ get('origin-preview-art').replaceChildren(originPortrait(art));
+ originPreview.showModal();
+}
+get('origin-preview-back').addEventListener('click',()=>originPreview.close());
+get('origin-preview-confirm').addEventListener('click',()=>{
+ if(!originPreview.open||!previewOrigin)return;
+ const id=previewOrigin;
+ originPreview.close();
+ finalizeRace(id);
+});
+function originCard(id,title,art,caption){
+ const button=tile('subrace-buttons','subrace',id,title,caption,()=>openOriginPreview(id,title,art,caption));
+ button.classList.add('origin-tile');
+ button.setAttribute('aria-pressed',String(selectedRace===id));
+ button.setAttribute('aria-haspopup','dialog');
+ button.prepend(originPortrait(art));
 }
 function showSubraceScreen(id){
  pendingRace=id;
@@ -210,7 +242,7 @@ function showSubraceScreen(id){
  box.replaceChildren();
  box.classList.toggle('origin-gallery',Boolean(cards));
  if(cards){
-  get('subrace-note').textContent=id==='human'?'Humano padrão e variante são opções de regras, não culturas distintas. As cenas são ilustrativas.':'As cenas mostram ambientes e costumes típicos, não determinam o comportamento do seu personagem.';
+  get('subrace-note').textContent=id==='human'?'Padrão e variante mudam as regras, não a cultura.':cards.length===1?'Esta raça não tem sub-raça neste catálogo. Confira o retrato e siga para a classe.':'Escolha uma origem para ver o retrato de perto. Sua classe vem depois.';
   for(const card of cards)originCard(...card);
  }else{
   get('subrace-note').textContent='Continue para escolher a classe.';

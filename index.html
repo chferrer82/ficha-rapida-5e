@@ -40,9 +40,15 @@ body[data-screen="race"] .steps [aria-current=step]{color:#fff;background:#59453
 .origin-tile>small{display:block;padding:0 .8rem .85rem;line-height:1.35}
 @media(max-width:38rem){.origin-gallery{grid-template-columns:minmax(0,21rem)}}
 
-#race-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
-#race-preview::backdrop{background:#292421}
-body:has(#race-preview[open]){overflow:hidden}
+#race-preview,#origin-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100vh;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
+#race-preview::backdrop,#origin-preview::backdrop{background:#292421}
+body:has(#race-preview[open],#origin-preview[open]){overflow:hidden}
+#origin-preview .race-preview-shell{max-width:60rem}
+#origin-preview-art{display:grid;min-height:0;place-items:center;overflow:hidden;padding:.3rem}
+#origin-preview-art .origin-portrait{width:min(91vw,52dvh);border-radius:.75rem}
+@media(max-height:28rem){
+ #origin-preview-art .origin-portrait{width:min(96vw,38dvh)}
+}
 .race-preview-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:100rem;margin:auto}
 .race-preview-title{padding:.7rem 1rem .35rem;text-align:center}
 .race-preview-title h2{margin:0;font-size:clamp(1.5rem,4vw,2.3rem)}
@@ -61,7 +67,7 @@ body:has(#race-preview[open]){overflow:hidden}
  .race-preview-pair{grid-template-columns:1fr;grid-template-rows:repeat(2,minmax(0,1fr))}
 }
 .name-control{display:contents}.name-control label{align-content:start}.name-control button{align-self:end}
-@media print{#race-preview{display:none!important}}
+@media print{#race-preview,#origin-preview{display:none!important}}
 </style></head><body><main>
 <header><div class="tag">SRD 5.1 · D&D 5e 2014 · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">
@@ -97,6 +103,13 @@ body:has(#race-preview[open]){overflow:hidden}
    <label class="race-preview-option"><img alt="" width="1536" height="1536"><span><input type="radio" name="preview-gender" value="feminino">Feminino</span></label>
   </fieldset>
   <div class="race-preview-actions"><button type="button" id="preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="preview-confirm">Confirmar</button></div>
+ </div>
+</dialog>
+<dialog id="origin-preview" aria-labelledby="origin-preview-heading" aria-describedby="origin-preview-caption">
+ <div class="race-preview-shell">
+  <div class="race-preview-title"><h2 id="origin-preview-heading"></h2><p id="origin-preview-caption"></p></div>
+  <div id="origin-preview-art"></div>
+  <div class="race-preview-actions"><button type="button" id="origin-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="origin-preview-confirm">Confirmar e ir para Classe</button></div>
  </div>
 </dialog>
 <script type="module" src="./app.mjs"></script></body></html>
