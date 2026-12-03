@@ -60,7 +60,7 @@ flowchart LR
 | Meio-orc | Origem única |
 | Tiefling | Origem única |
 
-As dez ancestralidades dracônicas determinam o tipo de dano da arma de sopro e da resistência. As opções humana padrão e variante compartilham a mesma base cultural. As três seções de interpretação tratam de lugares onde esses povos podem viver, relações de vizinhança e crenças. O material da 3ª edição e da 3.5 serve de referência cultural, com os efeitos da ficha calculados pelas regras de 2014.
+As dez ancestralidades dracônicas determinam o tipo de dano da arma de sopro e da resistência. As opções humana padrão e variante compartilham a mesma base cultural. As três seções de interpretação tratam de lugares onde esses povos podem viver, relações de vizinhança e crenças.
 
 ## Classes e subclasses
 
@@ -83,7 +83,7 @@ As 12 classes estão disponíveis para as 24 origens. Só Domínio da Vida, Linh
 
 ## Atributos e saída
 
-- **Atributos** — matriz padrão 15, 14, 13, 12, 10 e 8. A classe sugere as posições iniciais. Os aumentos raciais seguem a personalização de Tasha disponível neste projeto, com aplicação explícita e sem acumular dois aumentos no mesmo atributo.
+- **Atributos** — matriz padrão 15, 14, 13, 12, 10 e 8. A classe sugere as posições iniciais. O jogador escolhe quais atributos recebem os aumentos raciais. Cada aumento vai para um atributo diferente.
 - **Escolhas** — nome opcional com gerador por raça e gênero, perícias e idiomas. Opções adicionais incluem o talento do humano variante, o truque de alto elfo, as especializações do ladino e a linhagem do feiticeiro.
 - **Resumo** — PV, CA, iniciativa, deslocamento, atributos, ataque, salvaguardas, perícias, percepção passiva, idiomas, equipamento sugerido, traços e conjuração quando aplicável.
 - **Saída** — JSON e impressão com opção de salvar em PDF. Os controles ficam indisponíveis até completar as escolhas exigidas. Antecedente atual fixo em Acólito. O talento manual aparece como anotação.

@@ -191,7 +191,7 @@ const dragonDamage={Ácido:'ácido',Elétrico:'dano elétrico',Fogo:'fogo',Frio:
 const dragonCards=dragonOrigins.map(([dragon,slug])=>{
  const [damage,area,save]=dragons[dragon];
  return ['dragonborn','Draconato '+dragon,'draconato-'+slug,
-  'Nós resistimos a '+dragonDamage[damage]+'. No nível 1, gastamos uma ação para soltar um sopro de '+(damage==='Elétrico'?'eletricidade':damage.toLowerCase())+' em '+area+'. Cada criatura na área faz uma salvaguarda de '+save+': sofre 2d6 se falhar e metade se passar. A CD é 8 + nosso bônus de proficiência + nosso modificador de Constituição. Recuperamos o sopro após um descanso curto ou longo.\n\nFalamos Comum e Dracônico, temos deslocamento de 30 pés e seguimos sendo draconatos, qualquer que seja nossa ancestralidade. Na ficha com Tasha, continuamos escolhendo onde aplicar os aumentos de +2 e +1.',dragon];
+  'Nós resistimos a '+dragonDamage[damage]+'. No nível 1, gastamos uma ação para soltar um sopro de '+(damage==='Elétrico'?'eletricidade':damage.toLowerCase())+' em '+area+'. Cada criatura na área faz uma salvaguarda de '+save+': sofre 2d6 se falhar e metade se passar. A CD é 8 + nosso bônus de proficiência + nosso modificador de Constituição. Recuperamos o sopro após um descanso curto ou longo.\n\nFalamos Comum e Dracônico e temos deslocamento de 30 pés. Ao montar a ficha, escolha um atributo para receber +2 e outro para receber +1.',dragon];
 });
 const originCards={
  elf:[
@@ -282,7 +282,7 @@ function showSubraceScreen(id){
  box.classList.toggle('origin-gallery',Boolean(cards));
  box.classList.toggle('dragon-gallery',id==='dragonborn');
  if(cards){
-  get('subrace-note').textContent=id==='dragonborn'?'As dez ancestralidades de 2014. Cada uma determina o tipo de dano do sopro e da resistência, não a personalidade.':id==='human'?'Padrão e variante mudam as regras, não a cultura.':cards.length===1?'Esta raça não tem sub-raça neste catálogo. Confira o retrato e siga para a classe.':'Escolha uma origem para ver o retrato de perto. Sua classe vem depois.';
+  get('subrace-note').textContent=id==='dragonborn'?'A ancestralidade determina o tipo de dano do sopro e a resistência.':id==='human'?'Padrão e variante mudam as regras, não a cultura.':cards.length===1?'Esta raça não tem sub-raça neste catálogo. Confira o retrato e siga para a classe.':'Escolha uma origem para ver o retrato de perto. Sua classe vem depois.';
   for(const card of cards)originCard(...card);
  }else{
   get('subrace-note').textContent='Continue para escolher a classe.';

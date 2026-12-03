@@ -71,6 +71,6 @@ export const originLore={
  dragonborn:[
   'Casas de clã, bairros de comerciantes, rotas de viagem e fortalezas são origens possíveis. Em muitas famílias, o nome do clã é dito primeiro e o nome pessoal vem depois. A cor das escamas pode marcar a linhagem sem determinar onde alguém cresceu.',
   'Num porto humano, a tripulação às vezes vê um guardião onde chegou um músico. Entre clãs draconatos, o respeito pelo domínio de um ofício pode tornar esse mesmo músico uma visita de honra. Há clãs que dão mais peso a promessas partilhadas do que à aparência de quem as faz.',
-  'Alguns clãs contam histórias de criação pelos dragões, outros recorrem aos deuses dracônicos. O renascimento a serviço de Bahamut, narrado para os draconatos da 3.5, entra aqui como tradição religiosa que certos grupos podem contar ou reivindicar.',
+  'Alguns clãs dizem que os dragões criaram seu povo. Outros atribuem a criação aos deuses dracônicos. Há também devotos que contam histórias de quem renasceu para servir a Bahamut.',
  ],
 };

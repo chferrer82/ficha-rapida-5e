@@ -135,7 +135,7 @@ body:has(#class-preview[open]){overflow:hidden}
 @media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape]{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
 @media print{#race-preview,#origin-preview,#class-preview{display:none!important}}
 </style></head><body><main>
-<header><div class="tag">SRD 5.1 · D&D 5e 2014 · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
+<header><div class="tag">D&D 5e (2014) · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">
 <button type="button" data-step="1">1. Raça</button>
 <button type="button" data-step="2" disabled>2. Sub-raça</button>
@@ -147,20 +147,20 @@ body:has(#class-preview[open]){overflow:hidden}
 <section class="card step" id="step-1"><h2 tabindex="-1">Escolha a raça</h2><div id="race-buttons" class="tiles"></div></section>
 <section class="card step" id="step-2" hidden><h2 tabindex="-1">Escolha a sub-raça</h2><p id="subrace-note" class="note"></p><div id="subrace-buttons" class="tiles"></div></section>
 <section class="card step" id="step-3" hidden><h2 tabindex="-1">Escolha a classe</h2><p class="note" id="class-origin-label"></p><div id="class-buttons" class="tiles"></div></section>
-<section class="card step" id="step-4" hidden><h2 tabindex="-1">Escolha a subclasse</h2><p class="note">Subclasses do SRD. As que começam acima do nível 1 ficam apenas planejadas.</p><div id="subclass-buttons" class="tiles"></div></section>
+<section class="card step" id="step-4" hidden><h2 tabindex="-1">Escolha a subclasse</h2><p class="note">Se a subclasse começa depois do nível 1, você pode planejá-la ou decidir mais tarde.</p><div id="subclass-buttons" class="tiles"></div></section>
 <div class="cols" id="step-5" hidden>
 <form id="builder" class="card editor"><h2 tabindex="-1">Ajuste os atributos</h2><div class="grid">
 
 <div class="name-control"><label>Nome (opcional)<input id="name" maxlength="80" autocomplete="off"></label><button id="generate-name" type="button" class="secondary">Gerar nome completo</button></div></div>
 <p class="note">O padrão usa 15, 14, 13, 12, 10 e 8, na ordem de prioridade da classe. A sugestão é só a base. Os aumentos raciais começam sem destino.</p>
 <h3>Atributos</h3><div id="attributes" class="grid"></div><div class="actions"><button id="suggest" type="button" class="secondary">Restaurar sugestão</button></div>
-<h3>Aumentos raciais</h3><p class="note">Personalização de Origem de Tasha: a raça ou sub-raça define apenas os tamanhos dos bônus. Você escolhe os atributos. Use a sugestão da classe ou escolha os destinos manualmente. Nenhum aumento é aplicado antes da sua escolha.</p><div id="racial-suggestion" class="actions"></div><div id="racial-destinations" class="grid"></div>
+<h3>Aumentos raciais</h3><p class="note">Sua origem define o valor dos bônus. Use a sugestão da classe ou escolha quais atributos recebem cada bônus.</p><div id="racial-suggestion" class="actions"></div><div id="racial-destinations" class="grid"></div>
 <div id="variant-human" hidden><h3>Talento do Humano variante</h3><div class="grid"><label>Talento<select id="feat-choice"><option value="">Escolher talento</option><option value="grappler">Agarrador (requer Força 13)</option><option value="manual">Registrar um talento aprovado pela mesa</option></select></label><label id="feat-manual-wrap" hidden>Nome do talento<input id="feat-name" maxlength="80"></label></div><p class="note">Talentos registrados manualmente não alteram os cálculos. A perícia adicional fica nas opções abaixo.</p></div>
 <details><summary>Personalizar perícias, idiomas e opções raciais</summary><div id="choices" class="grid"></div></details>
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
 <div class="actions"><button id="export" type="button" disabled>Baixar JSON</button><button id="print" type="button" class="secondary" disabled>Imprimir / salvar PDF</button></div>
 <p class="note">Antecedente: Acólito. Kit de combate e magias sugeridos. Ainda sem inventário completo, edição de magia ou progressão.</p></section>
-</div><footer>Sem conta, anúncios ou envio da ficha. <a href="https://www.dndbeyond.com/srd">Fonte das regras: SRD 5.1</a>.</footer></main>
+</div><footer>Sem conta, anúncios ou envio da ficha.</footer></main>
 <dialog id="race-preview" aria-labelledby="race-preview-heading" aria-describedby="race-preview-hint">
  <div class="race-preview-shell">
   <div class="race-preview-title"><h2 id="race-preview-heading"></h2><p id="race-preview-hint">Escolha o gênero do personagem.</p></div>
