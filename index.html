@@ -91,8 +91,9 @@ h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
 .origin-preview-copy{background:radial-gradient(ellipse at 42% 38%,#f5e8c7,#ddc89a);color:#291e13;border:1px solid #9c7841;box-shadow:inset 0 0 0 .25rem #eddbb0,inset 0 0 0 .32rem #b28e53;padding:clamp(1rem,3vw,1.6rem)}
 .origin-preview-copy h3{font:700 clamp(.87rem,2vw,1.04rem)/1.35 "Cinzel Decorative",Georgia,serif;color:#694424}
 .origin-preview-copy p{font:400 clamp(1.08rem,2vw,1.24rem)/1.45 "IM Fell English",Georgia,serif}
-#origin-preview-caption::first-letter{font:700 2.35em/.91 "Cinzel Decorative",Georgia,serif;color:#763928;float:left;padding:.09em .12em 0 0}
-#origin-preview-shared{border-top:1px solid #ad8750;padding-top:.85rem}
+.origin-world{border-top:1px solid #ad8750;padding-top:.85rem}
+.origin-world summary{cursor:pointer;color:#694424;font:700 clamp(.87rem,2vw,1.04rem)/1.35 "Cinzel Decorative",Georgia,serif}
+.origin-world[open] summary{margin-bottom:.85rem}
 #class-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
 #class-preview::backdrop{background:#292421}
 body:has(#class-preview[open]){overflow:hidden}
@@ -101,21 +102,36 @@ body:has(#class-preview[open]){overflow:hidden}
 #class-buttons{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
 .class-tile{background:#142326;border-color:#5d675b;min-height:6.1rem}
 .class-tile>span{font:700 1.05rem/1.4 Georgia,serif;color:#ffe4b6}
-.class-tile small{line-height:1.35}
 .class-scene{display:block;width:100%;height:auto;object-fit:contain;border-radius:.65rem;background:#1d201d}
 .class-tile .class-scene{height:clamp(6rem,15vw,10rem);object-fit:cover}
 #class-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.8rem);align-items:start;padding:.7rem clamp(.75rem,4vw,2rem)}
 #class-preview-body[data-format=landscape]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
 .class-visual{position:sticky;top:0;display:grid;gap:.6rem}
 .class-visual img{max-height:63dvh}
-.class-stage-note{border:1px solid #766858;padding:.9rem 1rem;border-radius:.65rem;background:#352d26}
-.class-stage-note strong{color:#ffcf86}
-.class-stage-note p{margin:.35rem 0 0;line-height:1.5}
-#class-preview-voice{font-style:italic;border-left:2px solid #9c7841;padding-left:.75rem}
-.class-builds{list-style:none;padding:0;margin:.15rem 0 0}
-.class-builds li{border-top:1px solid #b29868;padding:.6rem 0}
-.class-builds li p{margin:.2rem 0}
-.class-builds li strong{color:#5a371d}
+.class-stage-note{border:1px solid #766858;padding:.9rem 1rem;border-radius:.65rem;background:#352d26;color:#ffcf86}
+.class-parchment{
+ --rule:#ae8852;
+ color:#302218;
+ background:
+  radial-gradient(ellipse at 48% 22%,#fff5dba6 12%,transparent 75%),
+  radial-gradient(ellipse at 0 90%,#ac73343b,transparent 50%),
+  repeating-linear-gradient(113deg,#6e431107 0 1px,transparent 1px 5px),
+  #ead5a9;
+ border:1px solid #b69661;border-radius:.38rem;
+ box-shadow:inset 0 0 0 .27rem #ebd7ad,inset 0 0 0 .33rem var(--rule),inset 0 0 2.2rem #92591c52,0 .3rem 1rem #0004;
+ padding:clamp(1.2rem,3vw,2.2rem);
+ font:400 clamp(1.04rem,1.6vw,1.18rem)/1.4 "IM Fell English",Georgia,serif;
+}
+.class-parchment blockquote{margin:0 0 .9rem;padding:0 0 .75rem;border-bottom:1px solid var(--rule);color:#632b22;font-size:1.18em;font-style:italic;white-space:pre-line}
+.class-parchment p{margin:0 0 .9rem}
+.class-parchment h3{margin:.95rem 0 .45rem;color:#692b21;font:700 .9em/1.35 "Cinzel Decorative",Georgia,serif}
+.class-rules{margin:0}
+.class-rules>div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:.5rem;padding:.3rem 0;border-top:1px solid #ae885268}
+.class-rules>div[hidden]{display:none}
+.class-rules dt{font-weight:700}
+.class-rules dd{margin:0}
+.class-features{margin:0;padding-inline-start:1.15em}
+.class-features li+li{margin-top:.35rem}
 @media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape]{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
 @media print{#race-preview,#origin-preview,#class-preview{display:none!important}}
 </style></head><body><main>
@@ -155,15 +171,19 @@ body:has(#class-preview[open]){overflow:hidden}
   <div class="race-preview-actions"><button type="button" id="preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="preview-confirm">Confirmar</button></div>
  </div>
 </dialog>
-<dialog id="origin-preview" aria-labelledby="origin-preview-heading" aria-describedby="origin-preview-caption">
+<dialog id="origin-preview" aria-labelledby="origin-preview-heading" aria-describedby="origin-preview-aptitudes">
  <div class="race-preview-shell">
   <div class="race-preview-title"><h2 id="origin-preview-heading"></h2></div>
   <div id="origin-preview-body" tabindex="0">
    <div id="origin-preview-art"></div>
    <div class="origin-preview-copy">
-    <h3>Quem somos</h3><p id="origin-preview-caption"></p>
     <h3>O que trazemos para o jogo</h3><p id="origin-preview-aptitudes"></p>
-    <section id="origin-preview-shared" hidden><h3>O que nosso povo compartilha</h3><p id="origin-preview-common"></p></section>
+    <details class="origin-world">
+     <summary>Cultura e mundo</summary>
+     <h3>Onde vivem</h3><p id="origin-preview-habitat"></p>
+     <h3>Relações com outros povos</h3><p id="origin-preview-relations"></p>
+     <h3>Crenças e cosmologia</h3><p id="origin-preview-cosmology"></p>
+    </details>
    </div>
   </div>
   <div class="race-preview-actions"><button type="button" id="origin-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="origin-preview-confirm">Confirmar e ir para Classe</button></div>
@@ -175,15 +195,23 @@ body:has(#class-preview[open]){overflow:hidden}
   <div id="class-preview-body" tabindex="0">
    <div class="class-visual">
     <div id="class-preview-art"></div>
-    <div class="class-stage-note"><strong id="class-preview-art-status" hidden>Roteiro visual · ilustração ainda não disponível</strong><p id="class-preview-scene"></p></div>
+    <strong id="class-preview-art-status" class="class-stage-note" hidden>Ilustração ainda não disponível</strong>
    </div>
-   <div class="origin-preview-copy">
-    <h3 id="class-preview-title"></h3><p id="class-preview-voice"></p>
-    <h3>Quem podemos ser</h3><p id="class-preview-description"></p>
-    <h3>Personalidade</h3><p id="class-preview-personality"></p>
-    <h3>Estilos de jogo</h3><p>São propostas de interpretação e build, não escolhas obrigatórias nem mudanças automáticas na ficha.</p>
-    <ul id="class-preview-builds" class="class-builds"></ul>
-   </div>
+   <article class="class-parchment" aria-label="Descrição da classe">
+    <blockquote id="class-preview-quote"></blockquote>
+    <p id="class-preview-overview"></p>
+    <h3>Em termos de jogo · Nível 1</h3>
+    <dl class="class-rules">
+     <div><dt>Pontos de vida base</dt><dd id="class-preview-hp"></dd></div>
+     <div><dt>Bônus de proficiência</dt><dd>+2</dd></div>
+     <div><dt>Salvaguardas treinadas</dt><dd id="class-preview-saves"></dd></div>
+     <div><dt>Perícias de classe</dt><dd id="class-preview-skills"></dd></div>
+     <div id="class-preview-magic" hidden><dt>Magia</dt><dd id="class-preview-spell"></dd></div>
+     <div><dt>Subclasse na ficha</dt><dd id="class-preview-subclass"></dd></div>
+    </dl>
+    <h3>Recursos iniciais</h3>
+    <ul id="class-preview-features" class="class-features"></ul>
+   </article>
   </div>
   <div class="race-preview-actions"><button type="button" id="class-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="class-preview-confirm">Confirmar e ir para Subclasse</button></div>
  </div>

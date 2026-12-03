@@ -1,6 +1,8 @@
 # Ficha Rápida 5e
 Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove raças-base e doze classes do SRD 5.1, com opções adicionais de sub-raça no catálogo local e subclasses apresentadas de acordo com seu nível inicial. Atributos, perícias e idiomas são ajustáveis; o resumo pode ser impresso ou exportado em JSON. Antecedente fixo Acólito, kits e magias sugeridos: não é ainda um criador completo como o AideDD.
 
+[Blueprint e mapa do projeto](Blueprint%20Ficha%20R%C3%A1pida%205e.md)
+
 ## Executar
 - Rode `python -m http.server 8000 --bind 127.0.0.1` na pasta e abra http://127.0.0.1:8000.
 - Rode `node --test` para testar os cálculos. Sem dependências npm.
@@ -14,9 +16,9 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 ## Galeria local de sub-raças
 - A primeira tela continua com retratos neutros. A segunda tem cenas culturais para todas as opções disponíveis, incluindo as raças sem sub-raça e as duas opções humanas. Cada cartão mostra apenas o retrato do gênero confirmado. Clique para ver de perto, voltar ou confirmar antes de escolher a classe.
 - [Direção de arte e referências de cultura e fisionomia](DIRECAO-DE-ARTE-ORIGENS.md).
-- Os cartões mostram só o começo da descrição, com reticências. No close, o povo narra em primeira pessoa do plural; o texto separa cultura de aptidões. Algumas regras situacionais são informativas; a ficha não simula encontros ou todos os testes.
+- Os cartões mostram o nome e, quando pertinente, uma distinção de regras. A prévia apresenta o retrato e as aptidões de 2014. Em **Cultura e mundo**, a 3ª edição, a 3.5 e a 5e inspiram habitats, relações e crenças para interpretação.
 - Ao confirmar Draconato, escolha uma das dez ancestralidades de 2014. A escolha define sopro e resistência e fica no resumo; para mudar, volte à mesma etapa. As cidades e a ligação de cada cena com o elemento são direção de arte, não locais ou costumes exclusivos de uma cor.
-- O close das origens usa Cinzel Decorative nos títulos e iniciais, e IM Fell English no texto do pergaminho. As duas fontes são locais e funcionam offline; os termos da SIL Open Font License estão em `assets/fonts/`. Botões e campos de ficha mantêm uma fonte simples.
+- As prévias usam Cinzel Decorative nos títulos e IM Fell English no texto do pergaminho. As duas fontes funcionam offline. Os termos da SIL Open Font License estão em `assets/fonts/`.
 - Referências de 2014: [Regras Básicas](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races), [Livro do Jogador](https://www.dndbeyond.com/sources/dnd/phb-2014) e [drow como personagem](https://www.dndbeyond.com/posts/323-a-light-in-the-darkness-playing-a-drow-character). O catálogo local inclui opções além do SRD 5.1; não presume que sejam redistribuíveis sob a mesma licença.
 
 ## Próximos marcos
@@ -34,9 +36,9 @@ Guia de referência: [PDF do SRD 5.1](https://media.wizards.com/2023/downloads/d
 
 A etapa de classe combina 24 origens (incluindo as dez ancestralidades dracônicas) com 12 classes: 288 combinações narrativas. Todas as classes continuam disponíveis. Os textos e perfis são exemplos autorais de interpretação, não novos requisitos, personalidades raciais obrigatórias ou alterações às regras da ficha.
 
-O detalhe separa voz, personalidade e estilos de jogo. Uma figura recebe composição quadrada; estilos diferentes aparecem juntos em uma cena horizontal, com personagens distintos. Os estilos são propostas: o construtor continua fornecendo o kit padrão da classe. Estilos e recursos posteriores do D&D 5e 2014 não entram automaticamente na ficha de nível 1.
+Os cartões mostram a ilustração e o nome da classe. Na prévia, uma fala da combinação de classe e origem abre a descrição do papel no grupo. O painel resume as proficiências e os recursos iniciais da ficha de 2014. Quando a subclasse começa depois do nível 1, o nível de entrada aparece ao lado do nome.
 
-As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. As cenas sem ilustração mostram apenas seu roteiro, identificado como tal. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para ver a fila completa de 576 ilustrações (duas por combinação), rode `node tools/class-art-queue.mjs`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. As artes continuam referenciadas na pasta do projeto.
+As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para ver a fila completa de 576 ilustrações (duas por combinação), rode `node tools/class-art-queue.mjs`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. As artes continuam referenciadas na pasta do projeto.
 
 ### Rotina de ilustração no Codex
 

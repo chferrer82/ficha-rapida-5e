@@ -37,7 +37,7 @@ const classStoryRows={
 
 // Draconatos: dez cidades fictícias. O elemento colore o acontecimento, nunca a moral.
 const dragonStoryRows={
- 'dragonborn-negro':["um aqueduto de pedra corroída","desconfiança cortês","Carregamos o corrimão limado pela água antes que alguém o usasse para cruzar|Cantamos baixinho os nomes de quem cuida dos canos e ninguém vê|Isolamos e lavamos a pele de um aprendiz ferido antes que o chefe viesse procurar culpados|Cultivamos musgo em tanques separados para descobrir de onde vinha a acidez|Mantemos um escudo de reserva perto da comporta que estraga as dobradiças|Praticamos firmeza sobre as pedras que o ácido deixou lisas|Reabrimos o registro de manutenção que o conselho mandou raspar|Seguimos uma faixa de pedra esbranquiçada até a saída de uma tubulação irregular|Recolhemos um livro de contas através de uma fresta que não devia existir|Lançamos o clarão de teste para longe das vigas corroídas, onde ninguém precisava se esconder|Pedimos à presença na água uma passagem e desconfiamos quando ela disse que inúmeras pessoas já tinham passado|Guardamos amostras da argamassa corroída com as etiquetas dos responsáveis por cada reparo"],
+ 'dragonborn-negro':["um aqueduto de pedra corroída","desconfiança cortês","Carregamos o corrimão limado pela água antes que alguém o usasse para cruzar|Cantamos baixinho os nomes de quem cuida dos canos e ninguém vê|Isolamos e lavamos a pele de um aprendiz ferido antes que o chefe viesse procurar culpados|Cultivamos musgo em tanques separados para descobrir de onde vinha a acidez|Mantemos um escudo de reserva perto da comporta que estraga as dobradiças|Praticamos firmeza sobre as pedras que o ácido deixou lisas|Reabrimos o registro de manutenção que o conselho mandou raspar|Seguimos uma faixa de pedra esbranquiçada até a saída de uma tubulação irregular|Recolhemos um livro de contas através de uma fresta que não devia existir|Lançamos o clarão de teste para longe das vigas corroídas, onde ninguém precisava se esconder|Pedi à voz que vinha da água que me deixasse atravessar. Ela disse que muita gente já tinha passado por ali. Quando perguntei se alguém tinha voltado, ficou em silêncio|Guardamos amostras da argamassa corroída com as etiquetas dos responsáveis por cada reparo"],
  'dragonborn-azul':["um mercado de telhados na rota das tempestades","pressa precisa","Erguemos as tendas encharcadas antes que acumulassem o peso de outra chuva|Mudamos o refrão para marcar o intervalo entre relâmpagos no mercado|Fizemos quem estava encharcado aceitar nossa manta antes de perguntar quanto custava o atendimento|Plantamos capins altos no ponto que a enxurrada sempre arrancava da rua|Treinamos o sinal de recuo em três posições, para ninguém depender do grito durante o trovão|Aprendemos a descer de um telhado sem pular quando o flash da tempestade nos cega|Assinamos a ordem para abrir as lojas como abrigo sem cobrar pela entrada|Achamos a tenda desaparecida pelo rastro de ilhoses arrancados à força|Usamos a pausa entre dois trovões para ouvir onde alguém batia sem que o beco todo percebesse|Fizemos a centelha saltar para longe dos comerciantes e então acordamos os que dormiam na rota da tempestade|Exigimos que o pacto respeitasse o minuto de silêncio depois de cada raio|Medimos a sombra do para-raios durante uma semana antes de corrigir o esquema da escola"],
  'dragonborn-latao':["uma arcada de arenito com pátios frescos","generosidade tagarela","Arrastamos um toldo caído sem interromper a conversa que impedia o pânico|Fizemos uma pausa na história para que a hóspede pudesse contar melhor a parte em que nós estávamos errados|Montamos uma mesa de água e panos frescos no ponto em que as colunas fazem mais sombra|Dividimos a água com as plantas do pátio e perguntamos às cozinhas quais folhas já sabiam aproveitar|Ensinamos a guarda a proteger uma roda de conversa sem tratá-la como tumulto|Ouvimos a história mais comprida do pátio tentando manter a mesma postura até o final|Levamos quem não tinha pouso à melhor mesa da arcada, sabendo que iriam reclamar de nossa falta de protocolo|Encontramos um visitante pelo rastro de barro seco no piso que alguém havia lavado na véspera|Fizemos três vendedores esquecerem a briga enquanto entregávamos a chave ao único que devia tê-la|Estudamos a chama que assava o primeiro pão que pudemos oferecer sem queimar a beirada|Incluímos uma cláusula de hospitalidade no contrato com quem nunca tinha sentado à mesa|Usamos os arcos como marcador de sombra até saber quando explicar a experiência aos vizinhos"],
  'dragonborn-bronze':["um farol ao fim do cais","franqueza solidária","Firmamos os pés contra a ressaca e sustentamos a travessa do cais no ombro enquanto a última família subia para o farol|Inventamos um refrão que atravessa o vento sem obrigar a tripulação a gritar|Tratamos a ferida que parecia menor enquanto ainda dava para soltar o cabo da doca|Replantamos as gramíneas que firmam a duna em vez de subir a muralha de proteção|Revezamos praticantes de guarda do cais, vigia alto e escudo móvel num resgate simulado|Aprendemos com as cordas molhadas o que a gente não aprende em piso seco|Mantivemos acesa a luz para o barco de quem tinha votado por fechar nosso cais|Seguimos o lodo deixado pelos remos para achar a tripulação que remou na contramão da maré|Pusemos de volta no prego o sino que alguém queria fazer tocar antes da hora|Mantivemos a descarga longe da corda na prática em que a condução do raio falhou|Pactuamos passagem com uma voz de neblina e marcamos no papel quem não devia nada a ela|Lemos séculos de anotações do farol até descobrir quais tempestades ninguém se dava ao trabalho de catalogar"],
@@ -69,6 +69,313 @@ const storyClassVoices={
  barbarian:['Fôlego na frente','vigor sem ostentação','Quando chega a hora, temos o hábito de entrar primeiro. Nem sempre sabemos admitir que outra pessoa também aguenta o peso.','agir diante de um obstáculo com o corpo inteiro'],bard:['Uma voz entre outras','brincadeira que escuta','Buscamos quem ainda não teve vez. Nosso risco é gostar tanto de uma boa história que o enfeite toma o lugar de quem a viveu.','tocar ou falar em contraponto a quem ocupa a dianteira'],cleric:['O que podemos carregar','acolhimento exigente','Gostamos de oferecer ajuda concreta antes da homilia. Precisamos aprender a não confundir quem mais chama com quem mais precisa.','assistir uma pessoa em dificuldade enquanto outra protege o acesso'],druid:['O lugar também responde','paciência desconfiada','Damos atenção ao que cresce sem pedir licença. Extraímos pouco de uma paisagem até entender o que ela faz para continuar de pé.','proteger o lugar por meio de gesto preciso e posição escolhida'],fighter:['A prática vale mais','disciplina aberta a correção','Confiamos no treino que acaba com alguém nos corrigindo. Respeitamos quem muda de plano sem transformar isso em derrota.','cooperar de três posições: impacto próximo, escudo entre o perigo e o grupo, arco em linha separada'],monk:['Antes do próximo passo','autocontrole com limites','Temos apreço por saber onde pôr os pés. Quando a situação foge do treino, nossa primeira tarefa é não fingir que o corpo já sabe.','demonstrar equilíbrio e economia de esforço numa dificuldade concreta'],paladin:['Quem pode cobrar de nós','responsabilidade assumida','Tratamos a palavra dada como algo que as outras pessoas podem cobrar de nós. O difícil é reconhecer qual dever vem primeiro quando dois entram em conflito.','defender a passagem em dupla: uma figura ampara e a outra mantém a vanguarda'],ranger:['Por onde ainda dá','observação sem alarde','Fazemos perguntas a coisas que não respondem com palavras. Às vezes guardamos as conclusões demais e quem está conosco demora a entender a mudança de rumo.','comparar sinais do lugar: uma pessoa faz cobertura à distância, a outra reconhece o terreno perto'],rogue:['A pista fora de vista','atenção à margem','Aprendemos a reparar no que ninguém acha importante. Ainda estamos decidindo quando guardar uma informação é cuidado e quando é só medo.','trocar um sinal silencioso entre cobertura distante e intervenção próxima'],sorcerer:['A mão que acende','espanto disciplinado','Descobrimos partes de nós em horas impróprias. Estamos aprendendo a separar coragem de improvisação e a pedir espaço antes de acender as coisas.','entrelaçar uma manifestação espontânea com outra controlada'],warlock:['O preço na margem','ceticismo contratual','Sabemos que nem todo favor cabe na conta que nos mostram. Preferimos uma pergunta incômoda às respostas que exigem nosso silêncio.','dividir a atenção entre a força do pacto e a leitura cuidadosa de suas consequências'],wizard:['A prova a lápis','curiosidade argumentativa','Guardamos o primeiro erro junto da solução, se o orgulho deixar. Um mistério que outra pessoa resolveu vale mais do que uma resposta que ninguém consegue conferir.','colocar o estudo em prática com o grimório aberto e uma conjuração precisa'],
 };
 
+// Falas dirigidas ao grupo ou a outro personagem, na ordem de storyClassOrder.
+const classDialogue={
+ human:`Eu seguro a porta. Tirem todo mundo daqui!
+Me pediram uma canção discreta. Dei o nome do prefeito só no último verso.
+Cuido do ferimento. Me diz onde dói mais.
+Consigo fazer a nascente correr de novo. Me ajuda a tirar essas pedras?
+Eu fico na frente. Se me ouvirem chamar, troquem de posição.
+Consigo me concentrar com todo esse barulho. Quer tentar comigo?
+Ajudei o bandido a encontrar Deus. — Que bom. Onde ele está? — Com Deus. — Você o matou? Ele pediu perdão! — O perdão é com Deus. Eu só arranjei o encontro.
+Conheço essas marcas de roda. A carroça passou por aqui hoje.
+Devolvo o sinete. Só preciso que você me diga quem mandou roubá-lo.
+Consigo acender a sala com um gesto. Se quiser que eu apague o incêndio, aí já é outro especialista.
+Meu patrono disse que o acordo era simples. Também disse que eu podia pular a última página.
+O viajante disse que veio pelo Astral. Reconheci o desenho que ele trouxe. Você me acompanha até o arquivo pra conferir o resto?`,
+ humanVariant:`Eu levanto a viga. Você consegue soltar a dobradiça por baixo?
+Queriam pagar metade porque eu toquei sentado. Perguntei se o dinheiro deles também precisava descansar.
+Já cuidei de ferida pior numa oficina. Fica comigo.
+Planto a muda aqui. Você me ajuda a proteger as raízes?
+Treino com quem estiver disposto. Quer experimentar o escudo?
+Atravesso primeiro. Essa tábua cede bem no meio.
+Prometi proteger a guilda. — Então por que abriu a oficina aos aprendizes? — Protegi a guilda. Os mestres é que preferiam proteger a fechadura.
+Achei o selo da remessa. Quem conhece essa marca?
+Trouxe a gazua. Qual das portas você quer que eu abra?
+Disseram que a oficina precisava de mais luz. Na próxima vez, especifiquem de que lado da janela.
+Consegui um prazo maior com meu patrono. Agora só falta descobrir em que calendário.
+Errei o cálculo. Me mostra onde você viu a falha?`,
+ dwarf:`Eu levo o barril. Você abre espaço na mesa?
+Me pediram pra afinar o alaúde em silêncio. Pedi que o ferreiro afinasse a bigorna primeiro.
+Aprendi a prece de Moradin com a mulher que me ensinou a usar o martelo. Venha comigo. Vou pedir que ela abra a enfermaria.
+Posso fazer as raízes segurarem a terra. Me ajuda a tirar a carroça da encosta?
+Aguento a subida com o escudo. Cheguem mais perto de mim.
+Eu solto o ar a cada volta da roda. Tenta acompanhar meu ritmo.
+Dei minha palavra de que o cobrador chegaria inteiro. — E as famílias que ele deixou sem comida? — A elas, prometi que ele ficaria para ouvir cada nome.
+Achei pó de calcário nessas marcas. A ovelha subiu por aqui.
+O vigia ouviu minhas botas e esperou que eu fosse pela escada. Eu já estava do outro lado quando ele acendeu a luz.
+Meu tio diz que a chama é bênção de Moradin. Quando eu queimei o avental dele, virou falta de concentração.
+Meu patrono aceitou uma canção em pagamento. Devia ter desconfiado quando pediu a que minha mãe me ensinou em segredo.
+Gravei os nomes na pedra. Quando conjurei, ouvi alguém repeti-los lá de dentro. Quer escutar?`,
+ mountainDwarf:`Eu seguro a comporta. Chamem quem ainda está do lado de fora.
+Me pediram uma música pra levantar o moral. Cantei sobre a ponte. Agora querem saber se ela aguenta mesmo.
+Vou levar a maca pela passagem de cima. Você abre o caminho?
+Espero a neve parar de descer. Ninguém cruza comigo antes disso.
+Posso segurar o portão com vocês. Quem fica com o arco?
+O ferreiro guardou uma cota de malha pra mim. Agradeci e pedi que me emprestasse um bordão. Quer ver como eu uso?
+Eu abri o portão para os refugiados. — E se a fortaleza cair? — A muralha foi feita para proteger gente. Diga de novo quem eu devia deixar do lado de fora.
+O capitão soube que eu era da montanha e me mandou pros túneis. Pedi pra ver o mapa da superfície. Conheço cada trilha dali.
+Mexo nessa fechadura. Me avise antes que o guarda vire a esquina.
+Já me ensinaram a não medir magia pelo clarão. A guarnição lá embaixo, aparentemente, não teve essa aula.
+Meu patrono disse que me esperaria até o degelo. Só depois lembrei que ele mora no fundo de um vulcão.
+Meu clã guardou nomes e medidas nessas pedras. Deixa eu copiar a última runa antes que a água chegue nela.`,
+ elf:`Na corte ainda guardam um lugar pra mim na aula de esgrima. Deixei o florete lá. Se precisarem, meu machado está aqui.
+Posso cantar em élfico primeiro. Assim o conselho tem uma estrofe inteira pra decidir se vai se ofender.
+Eu trouxe as melhores toalhas para o ferimento. Você me ajuda?
+Preciso podar esse galho para a luz chegar à árvore.
+Quero ver como vocês defendem um corredor estreito. Quem começa?
+Me perguntaram por que larguei o mestre de espada. Eu queria aprender a me defender de mãos vazias. Vem treinar comigo.
+Prometi defender o direito de ela falar. — Mas a testemunha acusou sua família. — Ouvi a acusação. Qual parte do juramento você esperava que eu esquecesse?
+Vi as pegadas no azulejo. Alguém trouxe o veado por aqui.
+Vim pegar o papel com a assinatura do escrivão. Deixa a joia no cofre.
+Fiz o jardim florescer no inverno. A corte gostou tanto que me pediu para resolver o inverno também.
+A entidade jurou pela eternidade. Pedi uma data. Ela ficou mais ofendida do que quando pedi uma testemunha.
+Trouxe as duas cópias. A anotação do jardineiro muda tudo.`,
+ woodElf:`Eu seguro esse tronco. Atravessem a ponte enquanto dá.
+Me pediram uma canção que não assustasse os bichos. Pelos latidos, julgo que o cachorro queria outra.
+Cuido dos feridos lá em cima. Tragam os outros antes que o rio suba.
+Os gnomos me mostraram essa trilha. Me ajuda a falar com os lenhadores antes que marquem mais uma árvore?
+Eu cubro vocês daqui. Quem prefere descer com a lâmina?
+Vou mostrar como cair sem machucar o ombro. Primeiro, vou praticar aqui no musgo.
+Eu dei minha palavra de que defenderia a aldeia. — Eles voltaram a derrubar a mata. — Eu sei. Vou salvar quem está em perigo. Depois, quero o nome de quem mandou cortar.
+Vi a marca falsa. Pegada nenhuma sai tão limpa depois dessa chuva.
+Consigo trançar o cipó de volta antes que a patrulha note a passagem.
+Consigo apagar a luz para o bicho passar. Pra você parar de pisar em galho, conheço outro tipo de milagre.
+Na vila acharam que meu patrono era um espírito da mata. Eu o conheci no mar. Até hoje a única coisa que ele pediu foi terra.
+Quando pedi um lugar na academia, me ofereceram trabalho de guia. Trouxe meu caderno de feitiços dessa vez. Quer dar uma olhada?`,
+ drow:`Eu chamo a atenção da guarda. Atravessem sem olhar para trás.
+Queriam que eu tocasse mais alegre. Disse que a música era alegre. A letra é que falava do aluguel.
+O sacristão chamou a guarda quando me viu. Diga a ele que aprendi a cuidar de febre com uma sacerdotisa de Eilistraee. Se preferir, ele pode ficar e ver como eu faço.
+Consigo abrir espaço para os fungos crescerem de novo. Traga água.
+Eu cubro a saída do túnel. Demoro um pouco a enxergar lá fora.
+Vou sentir a borda antes de descer. Se eu parar, parem também.
+Defendi a ponte do capitão. — E ele ainda pergunta a quem você serve? — Pergunta. Na próxima vez, quero saber por que ele fez a mesma pergunta só a mim.
+Conheço esse corredor. Se está escuro assim, alguém retirou os fungos.
+Marquei outra saída no mapa. Se a guarda fechar a entrada, eu te levo por aqui.
+Consigo iluminar a galeria. Por favor, guardem o susto pra quando descobrirem o que está nela.
+Meu patrono me chamou de criatura das trevas. Fiquei esperando ele dizer algo que a guarda da superfície ainda não tivesse dito.
+Refiz as contas. A luz sempre se apaga no mesmo trecho.`,
+ halfling:`O cocheiro me levantou pra eu subir na carroça. Agora a roda dele atolou. Vem me ajudar a tirar antes que ele tente me carregar de novo.
+Canto a última estrofe se vocês dividirem o assado. Se tiver sobremesa, prometo rimar o nome de vocês com alguma coisa gentil.
+Vou trazer a cadeira para perto da porta. Você consegue respirar melhor aí?
+Abro espaço no jardim. Os ouriços passam e a cozinha fica sossegada.
+Fico com a entrada. Quem puder, leva a panela para fora do caminho.
+Conheço o degrau que range. Pise onde eu pisar.
+Jurei proteger quem a caravana acolhesse. — Ele roubou sua bolsa! — Eu sei. Se eu o expulsar para a estrada sem ouvir ninguém, a próxima pessoa vai saber que meu juramento custa uma bolsa.
+Achei as sementes que caíram do casaco dele. O rastro segue por aqui. Vem comigo.
+Escondi a carta no saleiro. Ainda bem que ninguém pediu mais sal.
+Fiz a luz flutuar sobre a mesa. O estalajadeiro quer descontar o óleo que deixou de gastar do meu pagamento.
+Perguntei se o pacto incluía hospedagem. Incluía café da manhã. Agora o patrono insiste que fui eu quem comeu a parte dele.
+Anotei o feitiço num cartão. Está debaixo da minha caneca.`,
+ stoutHalfling:`Eu seguro a engrenagem. Tire a mão daí antes que ela volte a girar.
+Pediram uma música curta pro fim do turno. Cantei a do patrão que pagava em atraso. Foi a primeira vez que o turno terminou na hora.
+Fico com o ferido. Você fecha a comporta?
+Posso salvar as raízes se a água baixar. Preciso que me ajudem na vala.
+Treinei com um vizinho anão no pátio do moinho. O armeiro me viu e trouxe uma espada de treino. Quer vir comigo pedir uma de verdade?
+Cruzo a passarela pelo meio. Tentem manter a mesma distância entre vocês.
+Prometi que ninguém perderia a casa. — E o homem que abriu a comporta? — Ele também tem uma casa. Depois que eu tirar a família dele de lá, quero ouvi-lo na frente das outras.
+Vi onde o rastro sai da água. Me empresta a lanterna?
+Eu consigo passar por trás da roda. Cubram meu lado enquanto eu abro o trinco.
+A roda moveu com um feitiço e a farinha subiu até o telhado. Quero que você me diga que ainda dá pra vender como pão.
+Compraram pão de mim a semana toda. Agora que ouviram falar do meu patrono, querem saber se o fermento veio dos Infernos. Cobro mais por esse.
+Medi o giro três vezes. A falha está no eixo.`,
+ gnome:`Me chamaram pra consertar a trava. A viga toda vinha abaixo. Eu segurei a viga. Agora você me ajuda com a trava?
+Afinei o sino e me cobraram por perturbar a ordem. Pelo menos desta vez a cidade toda ouviu o ensaio.
+Cuido da queimadura. Esquece a oficina por um minuto.
+Já vi raiz entortar grade de ferro. Me mostra onde essa começou a rachar o muro.
+Seguro o corredor enquanto você trava a mola. Me avisa quando eu puder largar a alavanca.
+Posso atravessar essas plataformas. Esperem eu testar a primeira.
+Eu subi na caixa e fiz meu juramento. — Eles deram a caixa de propósito pra rir de você. — Eu sei. E ainda assim prometi defendê-los. O que eles prometeram a mim?
+Vi limalha no chão. Quero descobrir pra onde levaram a peça.
+Consigo abrir a caixa. Dá para parar de girar a engrenagem?
+Posso tocar a campainha daqui. Não sabia que o prefeito saía correndo tão depressa quando era a dele.
+Meu patrono pediu uma pequena demonstração de lealdade. Eu levei uma régua. Ele se ofendeu com os dois primeiros centímetros.
+Aprendi essa ilusão com minha avó. Acenda a lamparina e me diga se ainda consegue ver a entrada.`,
+ forestGnome:`Eu tiro esse galho da trilha. Procurem os ninhos antes de puxar.
+Aprendi o refrão com os pássaros. O tordo tem a pior voz do bosque e, mesmo assim, faz questão de cantar mais alto.
+Consegui ervas para o curativo. Pode me ajudar a lavar a ferida?
+Perguntei ao esquilo por onde ele passou. Vou conferir ali.
+Os elfos me mostraram por onde entrar sem assustar ninguém. Quero falar com o lenhador antes de ter de pegar o escudo. Vem comigo?
+Eu vou passar entre as raízes. Vocês conseguem ver onde eu piso?
+Prometi devolver o animal. — E vai entregá-lo a quem pôs a armadilha? — Prometi devolvê-lo à mata. Quem pôs a armadilha foi que decidiu se incluir na conversa.
+Ouvi os pássaros darem o alarme. Vou olhar o que tem depois da curva.
+Posso imitar o barulho de uma noz caindo. Você passa quando ele olhar.
+Fiz a faísca parecer um vaga-lume. Os outros acharam que era cortejo. Você pode afastar os pretendentes antes que eu perca a concentração?
+Parei de conjurar e a voz continuou falando. Pela primeira vez alguém me culpou por uma ilusão que eu teria orgulho de ter feito.
+Já vi essa ilusão antes. Me empreste uma lanterna para testar.`,
+ halfElf:`Quando viram minhas orelhas, pediram que eu fosse negociar. Amanhã eu posso falar com eles. Agora me ajude a levantar essa trave.
+Minha mãe me ensinou o refrão em élfico. Na feira humana me ensinaram a passar o chapéu antes da última estrofe. A segunda lição paga a primeira.
+Consigo conversar com os dois feridos. Quem precisa de mim primeiro?
+Já plantei essa muda em terra parecida. Me ajuda a abrir uma cova ao lado da pedra?
+Eu cubro você mesmo que a guarda lá de dentro não queira ajuda.
+Aprendi esse passo com dois mestres. Quer ver a diferença?
+Prometi ouvir os dois lados. — E quando vai decidir quem tem razão? — Assim que eu ouvir quem os dois lados mandaram esperar lá fora.
+Conheço o nome élfico dessa passagem. Eu pergunto por ela quando chegar à aldeia.
+Ouvi as duas versões. Se vocês me derem um minuto, eu procuro a carta.
+Posso mudar a cor da luz. Se ninguém no conselho concordar nem sobre o azul, eu desisto e acendo uma vela.
+Li o pacto nas duas línguas. Numa eu devia um favor. Na outra, o favor já estava atrasado.
+Li as duas traduções. Me ajuda a decidir o que o autor quis dizer?`,
+ halfOrc:`Eu seguro o peso. Diga logo o que ainda precisa sair daqui.
+O dono da taverna anã me ofereceu trabalho de guarda. Pedi que me ouvisse tocar primeiro. Agora ele diz que eu assusto mais os concorrentes com o alaúde.
+A guarda me entregou uma lança quando cheguei. Deixei a lança com eles. Onde estão os feridos?
+Sei tirar a armadilha sem machucar o animal. Segure a corda para mim.
+Cubro sua esquerda. Depois você me mostra como fez aquele bloqueio.
+Meu tio contava histórias de Gruumsh quando queria me ensinar coragem. No mosteiro, aprendi a respirar até conseguir escolher quando dar o primeiro passo. Quer tentar comigo?
+O porteiro me mandou pela entrada dos mercenários. Eu prestei meu juramento na porta principal. — E ele pediu desculpas? — Pediu que eu o defendesse. A desculpa ainda está pendente.
+Sei onde o rastro sumiu. Vou dar a volta para pegar vocês do outro lado.
+O guarda ficou olhando pras minhas presas. Enquanto isso, tirei a chave do cinto dele.
+Devia ter avisado antes da faísca. Por outro lado, ninguém nunca tinha aberto espaço pra mim tão rápido.
+Olharam pras minhas presas e chamaram meu patrono de demônio. Eu levei três reuniões pra descobrir isso. Deviam cobrar consulta.
+Quando pedi um livro, me deram um machado. Abre o meu grimório na página marcada. Quero te mostrar o que aprendi.`,
+ tiefling:`Eu seguro a passagem. Depois você pode perguntar o que quiser sobre os chifres.
+Pediram que eu escondesse os chifres pra cantar. Pedi outro camarim. Era o espelho que precisava de mais espaço, não eu.
+O sacristão trancou a porta quando me viu. Bata lá por mim e diga que fui eu quem trouxe o remédio.
+Quando viram meus chifres, acharam que eu tinha matado o pomar. Me ajude a cavar aqui. Quero mostrar onde começou a doença.
+Cuido da porta. Se me olharem torto, ainda assim vão ter que passar por mim.
+Passei de lado por essa fresta e ainda prendi a cauda. Vira os ombros antes de tentar.
+Perguntaram se eu podia jurar diante do altar. Agora me pedem proteção. — E você vai dar? — Vou. Só quero saber se a próxima pessoa com chifres vai poder fazer o mesmo juramento.
+Conheço o caminho pelas lanternas. Se uma apagar, me segue pela voz.
+Já revistaram minha bolsa duas vezes. Fique comigo quando eu devolver o anel. Quero que alguém veja.
+Consigo fazer a chama subir sem queimar a cortina. Você pode avisar ao sacristão que ele não precisa me exorcizar por isso?
+Você perguntou se os chifres vieram com o pacto. Já estavam aqui quando eu assinei. Se o patrono disser que deu de brinde, peça o recibo.
+O examinador viu meus chifres e atribuiu o feitiço aos Nove Infernos. Quer ver as três versões que descartei antes de conseguir fazer a luz durar?`,
+ 'dragonborn-negro':`Eu seguro a comporta. Ainda tem gente no canal!
+O dono da casa me ofereceu trabalho na porta. Toquei uma música. Agora ele diz que a entrada tem couvert.
+Eu limpo o corte. Me traz água do poço. A desse canal vai piorar a ferida.
+Cresci cuidando desse canal. Me empresta a pá que eu mostro por onde a água pode voltar a correr.
+Eu aguento a passagem estreita. Recuem pelo outro lado.
+Posso ir pelo parapeito. Esperem meu sinal antes de pôr o pé na pedra.
+Prometi deixar a passagem livre até a última barcaça. — Ela carrega contrabandistas. — Eu ouvi. Também ouvi uma criança a bordo. Pode me dizer qual dos dois você quer que eu afogue?
+Conheço a maré. Consigo seguir aquele barco se você soltar a amarra agora.
+Espero a próxima onda bater. Quando ela encobrir o ruído, eu abro a trava.
+Posso iluminar o canal. Se a água comer a lanterna, agradeça por ela ser emprestada e não sua.
+Pedi à voz que vinha da água que me deixasse atravessar. Ela disse que muita gente já tinha passado por ali. Quando perguntei se alguém tinha voltado, ficou em silêncio. Eu devia ter perguntado o preço da volta primeiro.
+Medi a corrosão. Me diga se essa mancha mudou desde ontem.`,
+ 'dragonborn-azul':`Eu seguro a cobertura. Tirem os feirantes de baixo dela.
+Disseram que meu sopro ia assustar a plateia. Dei a primeira nota baixinho. A senhora da primeira fila reclamou que o trovão estava atrapalhando.
+Cuido da mão. Você me conta se ainda sente os dedos?
+Vejo por onde a água vai correr. Me ajuda a desviar antes que chegue às raízes?
+Fico junto ao poste. Se a lona ceder, vocês recuam.
+Espero o vento baixar antes de pisar na tábua. Quando eu estender a mão, passa.
+Prometi reabrir o mercado. — Mesmo depois de saber quem cortou as lonas? — Prometi aos feirantes. O homem que cortou tem outro compromisso comigo.
+Vi um clarão no terraço. Posso levar vocês por uma escada coberta.
+Abro a fechadura no próximo trovão. Me avise quando a guarda passar.
+O músico pediu uma faísca no quarto tempo. Acertei a banca no segundo. Ela entrou melhor no compasso do que eu.
+Vou pedir que a entidade repita a oferta. Curioso como o trovão só atrapalha quando ela diz o preço.
+O professor viu as escamas azuis e já esperava um raio. Eu queria aprender a fazer luz. Chega mais perto que eu te mostro.`,
+ 'dragonborn-latao':`Eu tiro o banco do caminho. Traga os viajantes para a sombra.
+Pedem sempre uma canção de dragão quando me veem. Sei uma ótima sobre quem pede música sem oferecer bebida.
+Posso cuidar dessas bolhas. Sente aqui e me dê o pé.
+O lavrador achou que eu vinha queimar a palha. Vim salvar as mudas. Você consegue afastar a brasa?
+Treino com vocês depois que o calor baixar. Agora me mostrem o que já sabem.
+Me concentro na respiração quando o calor aperta. Tente no meu ritmo.
+Prometi acolher quem batesse à porta. — Inclusive quem te expulsou da cidade dele? — Inclusive. Quero que ele saiba por experiência própria o que devia ter feito.
+Conheço a estrada. Se vocês estiverem de pé ao amanhecer, eu guio todo mundo pela sombra.
+Posso achar o hóspede que sumiu. Quem viu a hora em que ele chegou?
+Consigo manter a chama pequena. O mercador viu e perguntou se eu acendia lampiões por fora. Por dentro do contrato, nem pensar.
+Meu patrono apareceu depois da ceia e se queixou de que eu não o convidei. Eu não sabia que ele também comia às minhas custas.
+Trouxe duas versões do feitiço. Leia a sua em voz alta enquanto eu confiro a minha.`,
+ 'dragonborn-bronze':`Eu aguento a travessa. Levem a última família para o farol.
+O capitão me queria na proa pra intimidar piratas. Levei o alaúde. Eles pediram bis. O capitão ainda está decidindo se isso conta como vitória.
+Enfaixo seu braço. Você me diz quem ainda está no píer?
+Posso firmar a margem onde a ressaca arrancou a terra. Me passa a pá.
+Seguro a linha no cais. Façam a troca assim que eu chamar.
+Eu vou cruzar pela parte seca da viga. Esperem que eu prenda a corda.
+Jurei socorrer os dois barcos. — Um deles atirou contra o seu navio. — Eu sei. Se eu deixar a tripulação afundar agora, quero que você me diga como vai chamar isso depois.
+Reconheço o sino do farol. Consigo guiar vocês pelo som até a neblina abrir.
+Solto a amarra pelo lado de baixo. Me avise se o barco mudar de rumo.
+Posso avisar o barco menor com um clarão. Se responderem com outro, espero que também estejam tentando ajudar.
+Meu patrono ofereceu uma hora de mar calmo. Eu devia ter perguntado se valia pro navio inteiro.
+O capitão acha que eu acalmo o mar com o sopro. Segura meu grimório aberto. Quero testar o feitiço antes que ele mande o barco de volta pra tormenta.`,
+ 'dragonborn-cobre':`Eu levanto essa laje. Você vê de onde vem o vazamento?
+Prometi cantar sobre o conserto da ponte. Ainda estou ensaiando. O empreiteiro também.
+Vi você esconder a mão. Posso olhar o corte?
+O jardineiro viu minhas garras e escondeu as mudas. Dá pra pedir que ele traga de volta a menor? Quero começar por ela.
+Eu seguro a passagem na curva. Você fica com o lado aberto?
+Atravesso essa tábua se vocês pararem de balançá-la.
+Dei minha palavra sobre o conserto. — Vai entregar o nome de quem roubou as pedras? — Vou perguntar se prefere confessar antes ou depois de ajudar a pôr cada uma de volta.
+Lembro quais marcas a água deixa. O rastro de barro veio do outro lado.
+Abro a velha tranca. Se ouvirem a guarda, me avisem.
+Consigo separar as duas faíscas. O pedreiro acha que é uma só porque toda vez ele fecha os olhos.
+Perguntei quanto custava. Meu patrono respondeu que certas coisas não têm preço. Pedi que começasse por essas.
+O livreiro perguntou se minhas garras iam estragar as páginas. Pode trazer o meu caderno? Quero que ele veja como eu escrevo.`,
+ 'dragonborn-ouro':`Eu seguro o peso. Alguém leve os feridos pela escadaria.
+Dei o nome do clã primeiro e me tomaram por testemunha. Eu vim cantar no casamento. Posso depor sobre a afinação, se insistirem.
+Posso cuidar dos feridos antes da cerimônia. Onde estão as ataduras?
+Eu cuido da árvore enquanto vocês terminam a reunião. Depois eu explico as raízes.
+Posso treinar na escada com vocês. Começo com quem acabou de chegar.
+Subo no meu ritmo. Quer acompanhar sem olhar para o degrau de cima?
+Ouvi o juramento do conselheiro. — Mas foi há muitos anos. — A viúva lembra de cada palavra. Se o conselheiro esqueceu, eu posso repetir.
+Achei o rastro atrás do estandarte. Vou ver se continua fora do pátio.
+Posso recuperar o documento. Se alguém perguntar, eu vim buscar uma testemunha.
+Consigo deixar a chama acesa até o fim da discussão. Depois da reunião passada, aprendi a trazer uma reserva.
+Meu patrono pediu uma testemunha. Trouxe duas. Ele devia ter dito que queria alguém que ficasse calado.
+Quiseram saber de que dragão eu herdei o feitiço. Quando eu estava aprendendo, a professora me mandou copiar essa página doze vezes.`,
+ 'dragonborn-verde':`Eu seguro o vidro quebrado. Tire os vasos de perto da borda.
+Pedi uma moeda pra cantar a história dela. Ela ofereceu divulgação. Pedi que divulgasse também o preço.
+Sei estancar o sangue. Me digam primeiro se alguém respirou aquele vapor.
+A vizinha achou que eu tinha envenenado as plantas. Peça que venha ver as raízes comigo. Ela conhece esse jardim melhor do que eu.
+Fico na entrada da galeria. Quando o último sair, fechem a porta.
+Preciso sentir a pedra com o pé antes de passar. Esperem só um pouco.
+Levei a dúvida ao conselho. — Você prefere a palavra de um forasteiro à nossa? — Prefiro ouvir quem viu. Você estava lá?
+Eu reconheci o rastro pelas folhas viradas. Vou seguir até a próxima porta.
+Abro o armário e tiro o frasco. Você pode ler o rótulo para mim?
+Faço uma luz por cima. Se o vapor ficar verde, recuem. Se eu ficar verde, olhem de novo. Já cheguei assim.
+Meu patrono disse que a oferta era como uma semente. Perguntei o que crescia. Ele me perguntou de quem era o jardim.
+O boticário me vendeu um livro de venenos porque olhou minhas escamas antes de me ouvir. Eu pedi um tratado de ilusões.`,
+ 'dragonborn-vermelho':`Eu abro caminho na praça. Venham comigo e deixem a saída livre.
+Deixaram um balde d’água ao lado do palco quando me viram. Cantei uma canção de amor. No fim, usei o balde pra recolher as moedas.
+Cuido de quem caiu. Você pode pedir que o pessoal abra espaço?
+O povo viu minhas escamas e me perguntou se eu tinha começado a queimada. Vi de onde veio o fogo. Posso levar vocês até lá.
+Fico de frente para a multidão. Traga os outros por trás de mim.
+Conto até três e atravesso. Se eu parar, não me empurre.
+Prometi acompanhar a família até em casa. — Foi o filho deles que começou a queimada. — Eu sei. Quero que chegue vivo para ouvir quem perdeu a casa.
+Vi um rastro de cinza no beco. Quero seguir antes que o vento apague as marcas.
+Posso atravessar quando os tambores voltarem. Me avise se o ritmo mudar.
+Consigo manter a chama dentro do braseiro. Quem disse que eu não tinha controle pode largar o balde agora.
+Meu patrono mandou um sinal no fogo. Finalmente uma mensagem dele que dá pra ler sem assinar nada.
+Contei quantas chamas se apagaram. Você viu quem estava perto?`,
+ 'dragonborn-prata':`Eu seguro o parapeito até vocês atravessarem. Um de cada vez.
+Me pediram pra tocar algo que aquecesse a praça. Escolhi uma valsa. Quem criticou foi justamente quem ficou parado.
+Consigo aquecer suas mãos. Sente aqui fora do vento.
+Me chamaram pra tirar o gelo do caminho com o sopro. Antes, quero mostrar as sementes que estão brotando debaixo dele.
+Cubro a ponte enquanto vocês recuam. Avisem quando chegarem à torre.
+Passo devagar pelo gelo. Pise onde meu calcanhar deixar marca.
+Prometi acompanhar quem ficou para trás. — E se os outros precisarem de você na torre? — Já têm abrigo. Se eu escolher quem chegou primeiro, pra que servi na ponte?
+Conheço as marcas que a neve ainda não cobriu. Venham por aqui.
+Vou soltar o trinco do lado de dentro. Segure a porta contra o vento.
+Consigo levantar uma luz entre os flocos. Se você enxergar duas, me avise antes de seguir a mais bonita.
+Pedi ao patrono que segurasse a nevasca. Ele disse que confiava no meu bom senso. Deve ter se enganado de pessoa.
+Minha mestra falava de Bahamut no templo. Aprendi esse feitiço com ela copiando o mesmo desenho até acertar. Quer ver se ele aquece suas mãos?`,
+ 'dragonborn-branco':`Eu tiro essa trave. Passe antes que o gelo volte a prender.
+O marinheiro falou por mim a noite inteira. Pedi que ele aprendesse a letra, já que fazia tanta questão do solo.
+Consigo estancar o corte. Me deixe ver a mão antes que ela esfrie mais.
+Eu vou ver onde a água ainda corre debaixo do gelo. Me passe a vara.
+Fico na paliçada até todo mundo dobrar a esquina.
+Vou pisar perto da margem. O meio do canal ainda não aguenta.
+Prometi ficar até o último viajante passar. — Ele poderia ter saído mais cedo. — Podia. Eu também podia ter escolhido um juramento que só vale quando é conveniente.
+Reconheço a trilha pela inclinação da neve. Sigam perto de mim.
+Alcanço a janela pelo lado do canal. Preciso que você vigie a rua.
+Consigo iluminar a margem. Se alguém me pedir pra derreter o canal, eu vou cobrar por peixe.
+Perguntei ao patrono se o gelo aguentava. Ouvi meu nome no vento. É a primeira vez que ele me responde sem dizer absolutamente nada.
+Na escola me deram um casaco da guarda antes de me perguntar o nome. Tenho aqui a carta da arquivista do meu clã. Você me mostra onde fica a biblioteca?`,
+};
+
+const classOverviews={
+ barbarian:'O bárbaro é um combatente de vanguarda que usa força e fúria para enfrentar as maiores ameaças. Aguenta pressão no corpo a corpo, abre caminho para o grupo e se destaca quando a situação exige força física.',
+ bard:'O bardo transforma música, palavra e presença em magia. Inspira aliados, muda o rumo de negociações e cobre lacunas do grupo com suas perícias e feitiços. Sua versatilidade brilha quando o plano precisa mudar.',
+ cleric:'O clérigo canaliza poder divino para proteger, curar e enfrentar ameaças sobrenaturais. Pode sustentar a linha de frente ou amparar aliados à distância. Nesta ficha, o Domínio da Vida reforça seu papel de cura.',
+ druid:'O druida é um guardião da natureza que usa magia para moldar o terreno, curar e lidar com perigos do mundo selvagem. No grupo, abre rotas, dificulta o avanço inimigo e se adapta preparando magias para a próxima jornada.',
+ fighter:'O guerreiro é um especialista em armas que confia no treino e na escolha da posição. Pode defender aliados na linha de frente ou combater à distância. Nesta ficha, começa com espada longa, escudo e o estilo Duelismo.',
+ monk:'O monge disciplina corpo e mente para lutar com golpes precisos e pouca dependência de equipamento. Ajuda o grupo a alcançar alvos expostos e se defende sem armadura. Seu ponto forte é escolher bem a hora de se aproximar.',
+ paladin:'O paladino é um campeão que assume a linha de frente e ampara quem luta ao seu lado. Usa armas e armadura para manter a pressão longe dos aliados e pode socorrer feridos com a Cura pelas Mãos.',
+ ranger:'O patrulheiro é um explorador que reconhece trilhas, rastreia ameaças e orienta o grupo em terreno hostil. Em combate, costuma apoiar de longe. Nesta ficha, começa com arco longo e se especializa em um tipo de inimigo e de terreno.',
+ rogue:'O ladino é um especialista em infiltração, investigação e golpes de oportunidade. Resolve obstáculos com perícias e ferramentas, consegue informações e aproveita a abertura criada por um aliado para aplicar seu Ataque Furtivo.',
+ sorcerer:'O feiticeiro manifesta uma magia que vem de dentro. Usa presença e instinto para influenciar pessoas e escolhe um repertório compacto de feitiços para pressionar inimigos ou controlar o combate. A Linhagem Dracônica dá mais resistência nesta ficha.',
+ warlock:'O bruxo tira poder de um pacto com um patrono sobrenatural. Combina Carisma, magia ofensiva e efeitos de controle. Seus espaços de magia são poucos, mas voltam após um descanso curto ou longo, o que favorece quem escolhe bem quando lançar cada feitiço.',
+ wizard:'O mago é um estudioso do arcano que leva soluções diferentes no grimório. Usa magia para investigar, proteger o grupo e controlar o combate. Seu ponto forte é antecipar o problema e preparar os feitiços adequados.',
+};
+
 export function classStoryOriginId(raceId,dragon){
  if(raceId!=='dragonborn')return raceId;
  return dragon?'dragonborn-'+dragon.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,''):null;
@@ -86,6 +393,7 @@ export function getClassStory(raceId,classId,dragon){
  const distinctive=featuredClassStories[originId+'-'+classId];
  const builds=classBuilds[classId].map(([id,name,role,look,personality])=>({id,name,role,look,personality}));
  return {originId,artDirection:face,title:`${title}: ${place}`,voice:`${tone}, ${voice}`,
+  quote:classDialogue[originId].split('\n')[index],overview:classOverviews[classId],
   description:distinctive?.[0]??`${hook}. ${habit}`,
   personality:distinctive?.[1]??`${habit} ${reflection}`,
   scene:distinctive?.[2]??`Cenário: ${place}. A ação é ${direction}.`,format:builds.length===1?'square':'landscape',builds};

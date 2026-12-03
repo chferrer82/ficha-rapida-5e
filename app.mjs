@@ -1,6 +1,7 @@
 import {names,standard,races,raceFamily,raceProfile,extraLanguageSlots,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
 import {getClassStory,classStoryOriginId} from './class-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
+import {originLore} from './origin-lore.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 let pendingRace=null,selectedRace=null,selectedGender=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
@@ -74,7 +75,7 @@ function show(){
   if(s.racialCantrip)put(pane,'Truque racial',s.racialCantrip.name+' ('+s.racialCantrip.ability+')');
   if(s.spellcasting){
    const m=s.spellcasting;
-   put(pane,'Conjuração',m.ability+' · CD '+m.saveDC+' · Ataque '+signed(m.attack)+' · '+m.slots+' espaços de 1º círculo');
+   put(pane,'Conjuração',m.ability+' · CD '+m.saveDC+' · Ataque '+signed(m.attack)+' · '+firstCircleSlots(m.slots));
    put(pane,'Truques sugeridos',m.suggestedCantrips.join(' · '));
    put(pane,'Magias sugeridas ('+m.mode+')',m.suggestedSpells.join(' · '));
    if(m.suggestedPrepared.length)put(pane,'Preparo inicial sugerido',m.suggestedPrepared.join(' · '));
@@ -174,74 +175,56 @@ function finalizeRace(id,dragon=null){
  else if(ancestryChanged&&subclassDone)show();
  showClassCards();go(3);
 }
-const dragonScenes=[
- ["Negro","negro","O Portão das Águas não abre mais cedo para quem usa um brasão. Nós o mantemos aberto pelo tempo que prometemos, e só depois baixamos a comporta. Quando a água sobe, contamos barcaças, não sobrenomes. Por isso às vezes nos veem de cabeça inclinada, avaliando a corrente e a pressa de quem chega.\\n\\nJá nos chamaram de desconfiados. Preferimos dizer que uma palavra dada merece ser conferida dos dois lados. O ácido que reluz no canal de pedra escura é parte da nossa herança, não um aviso para visitantes. Se passarem por aqui com a maré baixa, talvez descubram que os mais calados são os que se lembraram de guardar lugar para vocês."],
- ["Azul","azul","Nas noites de tempestade subimos aos terraços. Firmamos as coberturas do mercado, soltamos o pano que poderia derrubar um poste e ouvimos pelo trovão quanto tempo ainda temos. No retrato, franzimos a testa porque uma ponta da lona escapou. Não é má cara: é que partiríamos o pulso de tanto puxar antes de deixá-la cair sobre os vizinhos.\\n\\nGanhamos confiança trabalhando lado a lado. Se combinamos que o mercado abre amanhã, não prometemos céu limpo. Prometemos aparecer. Nossa eletricidade tem o mesmo clarão azul das noites que nos ensinaram a prestar atenção."],
- ["Latão","latao","Ao cair da tarde, tiramos bancos de dentro das casas e abrimos espaço sob os pórticos. O primeiro copo é de quem chegou de longe. Rimos com gosto quando alguém tenta fingir que não está cansado: já fizemos a mesma viagem e sabemos o peso do passo no fim dela.\\n\\nEntre nós, receber alguém é um compromisso, não uma cerimônia para impressionar. Podemos discordar no dia seguinte e ainda assim dividimos a sombra hoje. O fogo é parte do nosso sopro, mas nesta praça nós o mostramos num braseiro pequeno, onde cabe uma conversa grande."],
- ["Bronze","bronze","No cais, conhecemos o som de uma corda prestes a ceder. Quando o céu fecha sobre o farol, chamamos quem está do outro lado do píer antes de cuidar da nossa própria carga. No retrato, estamos no meio desse chamado. Quem espera uma reverência vai ouvir primeiro um aviso para sair da beirada.\\n\\nJustiça, para nós, é o barco menor receber ajuda tanto quanto o navio do conselho. Quando a tempestade passa, conferimos quem voltou e quem ainda falta. Nossas escamas lembram metal antigo e pátina de maresia; o raio faz parte da nossa herança, não é ele que nos ensina a cuidar do porto."],
- ["Cobre","cobre","Nas passarelas do bairro, levantamos uma sobrancelha antes de aceitar a terceira desculpa para o mesmo vazamento. Não faltam histórias por aqui. Faltam pedras que não se soltem no próximo inverno. Gostamos da piada, mas gostamos ainda mais de conferir se todo mundo pode atravessar depois dela.\\n\\nAprendemos a fazer graça sem humilhar quem errou. Se uma solução é boa, não importa se veio de alguém jovem ou de um clã que mal conhecemos. Entre o barro vermelho e a luz no canal, o ácido do nosso sopro deixa claro de onde viemos, mas não tem nada a dizer sobre o que fazemos desse dom."],
- ["Ouro","dourado","Na escadaria, baixamos o olhar ao ouvir um juramento. Não sorrimos para o público porque não estamos sendo aplaudidos; estamos prestando atenção a quem terá de viver com aquela promessa. As chamas do braseiro fazem nossas escamas brilhar. Isso é mais fácil do que merecer confiança.\\n\\nEntre nós, uma testemunha também tem deveres. Se alguém poderoso mudar a história mais tarde, lembramos em voz alta o que foi dito, mesmo quando seria mais confortável ficar em silêncio. Nem todos escolhemos servir a um conselho: o ponto é honrar o acordo quando não há ninguém olhando."],
- ["Verde","verde","Na galeria de vidro, conversamos mais baixo. Uma vizinha indica uma folha que mudou de cor, e nos inclinamos para escutar sua explicação antes de oferecer a nossa. De perto, o olhar curioso parece um julgamento. É só o rosto que fazemos quando ainda não entendemos alguma coisa.\\n\\nNa nossa cidade, quem sabe mais plantou a obrigação de ensinar, não o direito de mandar. O vapor esmeralda atrás do vidro dá forma à ideia de veneno, mas não serve para julgar nosso caráter. Podemos proteger um jardim ou andar o mundo: só não gostamos de decidir sem ouvir quem viu de perto."],
- ["Vermelho","vermelho","Na festa do bairro, endireitamos a crista quando a passagem começa a apertar. O fogo dos braseiros espelha o vermelho das nossas escamas e a primeira reação de muita gente é procurar uma briga. Nós estamos procurando quem precisa atravessar. Falamos firme, às vezes alto, e abrimos um caminho até a outra ponta da praça.\\n\\nAprendemos que coragem também é pôr o próprio orgulho de lado em público. Nem todo fogo precisa crescer e nem todo desacordo precisa de plateia. Quando a festa acaba, preferimos que se lembrem de quem voltou para casa em segurança."],
- ["Prata","prateado","Na ponte alta, esperamos quem vem devagar. O vento bate nas torres e a geada cresce no parapeito, mas uma pausa de conversa vale mais do que uma chegada pontual. Nossos olhos baixam quando percebemos que alguém tem vergonha de pedir ajuda. Não é pena: é o cuidado de não fazer espetáculo da dificuldade alheia.\\n\\nAprendemos a oferecer companhia em vez de fazer um discurso sobre gentileza. Quando atravessamos juntos, o frio não some. Só deixa de ser a única coisa que se sente. As nossas escamas refletem essa luz quase prateada, como se guardassem um pedaço da manhã."],
- ["Branco","branco","Nos canais gelados, tentamos não desperdiçar palavras no vento. O viajante pergunta pelo caminho mais curto e nós apontamos para o mais seguro. De rosto fechado, ficamos ao lado da paliçada até vê-lo virar a última esquina. Depois voltamos para casa antes de alguém inventar que fizemos algo extraordinário.\\n\\nSabemos que nem todo silêncio é frieza. Quando uma nevasca apaga os marcos, vale mais escolher bem a direção do que prometer que tudo vai ficar bem. Nossas escamas claras somem contra a neve; o que queremos que fique visível é que ninguém precisa adivinhar sozinho onde pisar."]
+const dragonOrigins=[
+ ["Negro","negro"],
+ ["Azul","azul"],
+ ["Latão","latao"],
+ ["Bronze","bronze"],
+ ["Cobre","cobre"],
+ ["Ouro","dourado"],
+ ["Verde","verde"],
+ ["Vermelho","vermelho"],
+ ["Prata","prateado"],
+ ["Branco","branco"]
 ];
 const dragonDamage={Ácido:'ácido',Elétrico:'dano elétrico',Fogo:'fogo',Frio:'frio',Veneno:'veneno'};
-const dragonLore='Nós somos draconatos. Nossas histórias de origem não concordam em tudo: alguns clãs falam de deuses e outros dão o crédito aos próprios dragões. Carregamos focinhos, escamas e garras, mas não somos dragões em miniatura. Caminhamos eretos, sem asas nem cauda na descrição de 2014. Crescemos depressa: chegamos à vida adulta por volta dos quinze anos e podemos viver cerca de oitenta.\n\nEm muitas de nossas famílias, dizemos o nome do clã antes do nosso. Quebrar uma promessa fere mais que a reputação de quem a fez: a vergonha chega à casa inteira. Em alguns clãs, uma desonra pode até custar o direito de voltar para casa. Valorizamos a palavra dada, o empenho no que fazemos e a ajuda entre parentes e clãs; a justiça que buscamos nem sempre coincide com a de outro povo.\n\nNão temos um caráter ditado pela cor das escamas. Há quem guarde as tradições e quem escolha outro caminho. Nas nossas cenas, levamos esses valores a mercados, cais e praças: ambientes urbanos imaginados, não cidades exclusivas de cada ancestralidade.';
-const dragonCards=dragonScenes.map(([dragon,slug,scene])=>{
+const dragonCards=dragonOrigins.map(([dragon,slug])=>{
  const [damage,area,save]=dragons[dragon];
- return ['dragonborn','Draconato '+dragon,'draconato-'+slug,scene.replaceAll('\\n','\n'),
+ return ['dragonborn','Draconato '+dragon,'draconato-'+slug,
   'Nós resistimos a '+dragonDamage[damage]+'. No nível 1, gastamos uma ação para soltar um sopro de '+(damage==='Elétrico'?'eletricidade':damage.toLowerCase())+' em '+area+'. Cada criatura na área faz uma salvaguarda de '+save+': sofre 2d6 se falhar e metade se passar. A CD é 8 + nosso bônus de proficiência + nosso modificador de Constituição. Recuperamos o sopro após um descanso curto ou longo.\n\nFalamos Comum e Dracônico, temos deslocamento de 30 pés e seguimos sendo draconatos, qualquer que seja nossa ancestralidade. Na ficha com Tasha, continuamos escolhendo onde aplicar os aumentos de +2 e +1.',dragon];
 });
 const originCards={
  elf:[
-  ["elf","Alto Elfo","alto-elfo","Crescemos entre salões que parecem brotar das árvores. Ouvimos histórias antigas à mesa e aprendemos cedo que uma palavra bem escolhida pode sobreviver a quem a disse. Com tanta cerimônia, não surpreende que às vezes nos confundam com arrogantes. Alguns de nós até se empenham em merecer a fama.","Escolhemos um truque da lista de mago, lançado com Inteligência, e um idioma adicional. Aprendemos a usar espadas longas e curtas e arcos longos e curtos. A magia é parte da nossa origem: não precisamos escolher Mago para saber um truque, e nada nos obriga a viver de feitiços."],
-  ["woodElf","Elfo da Floresta","elfo-da-floresta","Na mata, aprendemos a ler uma trilha antes de perguntar por onde ela vai. Sabemos onde pousar o pé, quais galhos cedem e como reconhecer alguém pela pausa no canto dos pássaros. Preferimos observar primeiro; nosso silêncio nem sempre é desconfiança. Às vezes só queremos ver quanto tempo levam para nos notar.","Andamos 35 pés e podemos tentar nos esconder mesmo com cobertura leve de folhagem, chuva forte, neve, névoa ou outros fenômenos naturais. Temos proficiência com espadas longas e curtas e arcos longos e curtos. Nosso jeito de nos mover pela mata vem da origem, não da classe: podemos muito bem nos tornar magos."],
-  ["drow","Drow","drow","Em muitas de nossas cidades, a noite não termina: ela muda de cor conforme as lanternas e os caminhos de pedra. Nossos cabelos costumam ser brancos e nossas peles variam em tons acinzentados. Aprendemos a reparar no que não se diz, mas nossas cidades, crenças e famílias nunca foram todas iguais.","Enxergamos no escuro a até 120 pés, lançamos Luzes Dançantes com Carisma e sabemos usar rapieiras, espadas curtas e bestas de mão. Sob as condições da Sensibilidade à Luz Solar, temos desvantagem em ataques e em testes de Percepção visual. No nível 3 aprendemos Fogo das Fadas e, no 5, Escuridão. A ficha atual começa no nível 1."]
+  ["elf","Alto Elfo","alto-elfo","Escolhemos um truque da lista de mago, lançado com Inteligência, e um idioma adicional. Aprendemos a usar espadas longas e curtas e arcos longos e curtos. A magia é parte da nossa origem: não precisamos escolher Mago para saber um truque, e nada nos obriga a viver de feitiços."],
+  ["woodElf","Elfo da Floresta","elfo-da-floresta","Andamos 35 pés e podemos tentar nos esconder mesmo com cobertura leve de folhagem, chuva forte, neve, névoa ou outros fenômenos naturais. Temos proficiência com espadas longas e curtas e arcos longos e curtos. Nosso jeito de nos mover pela mata vem da origem, não da classe: podemos muito bem nos tornar magos."],
+  ["drow","Drow","drow","Enxergamos no escuro a até 120 pés, lançamos Luzes Dançantes com Carisma e sabemos usar rapieiras, espadas curtas e bestas de mão. Sob as condições da Sensibilidade à Luz Solar, temos desvantagem em ataques e em testes de Percepção visual. No nível 3 aprendemos Fogo das Fadas e, no 5, Escuridão. A ficha atual começa no nível 1."]
  ],
  dwarf:[
-  ["dwarf","Anão das Colinas","anao-das-colinas","Nas colinas, carregamos o nome do clã tão longe quanto nossas pernas aguentam. Temos fama de lembrar de um favor por décadas e de uma ofensa por um pouco mais. Gostamos de dizer que nosso jeito ranzinza é só prudência; a sobrancelha franzida talvez conte outra história.","Ganhamos 1 ponto de vida máximo extra no nível 1 e mais 1 ao ganhar cada nível. Como os outros anões, temos vantagem em salvaguardas contra veneno e resistência ao dano de veneno. É essa tenacidade que nos distingue na ficha, mesmo quando não escolhemos uma classe de linha de frente."],
-  ["mountainDwarf","Anão da Montanha","anao-da-montanha","Fazemos nossas casas onde a pedra parece não dar espaço para ninguém. Valorizamos quem mantém a palavra quando o inverno aperta e não entregamos confiança só porque alguém bateu à porta. Nossos salões são feitos para durar e, pelo jeito, nossa cara de poucos amigos também.","Temos proficiência com armaduras leves e médias, mesmo que nossa classe não ofereça esse treinamento. Também contamos com vantagem em salvaguardas contra veneno e resistência ao dano de veneno. A proficiência não acrescenta uma armadura ao inventário por si só, nem nos obriga a vestir uma."]
+  ["dwarf","Anão das Colinas","anao-das-colinas","Ganhamos 1 ponto de vida máximo extra no nível 1 e mais 1 ao ganhar cada nível. Como os outros anões, temos vantagem em salvaguardas contra veneno e resistência ao dano de veneno. É essa tenacidade que nos distingue na ficha, mesmo quando não escolhemos uma classe de linha de frente."],
+  ["mountainDwarf","Anão da Montanha","anao-da-montanha","Temos proficiência com armaduras leves e médias, mesmo que nossa classe não ofereça esse treinamento. Também contamos com vantagem em salvaguardas contra veneno e resistência ao dano de veneno. A proficiência não acrescenta uma armadura ao inventário por si só, nem nos obriga a vestir uma."]
  ],
  halfling:[
-  ["halfling","Halfling Pés Leves","halfling-pes-leves","Fazemos amizade depressa e gostamos de descobrir onde vai dar a próxima estrada. Em vilas ribeirinhas ou cidades cheias de gente grande, aprendemos a passar sem alarde. Quando alguém jura que estávamos aqui há um minuto, geralmente ainda estamos. Só mudamos de lugar.","Podemos tentar nos esconder atrás de uma criatura pelo menos um tamanho maior, mesmo que ela seja a única coisa que nos encobre. Nossa sorte também nos deixa repetir um 1 natural em ataques, testes de atributo ou salvaguardas; usamos o novo resultado."],
-  ["stoutHalfling","Halfling Robusto","halfling-robusto","Somos pequenos e difíceis de abalar. Gostamos de uma casa que tenha lugar para mais uma cadeira e de uma conversa que dure um pouco além da sobremesa. Isso não quer dizer que todos queiramos ficar no mesmo lugar: às vezes levamos o sentimento de casa conosco.","Temos vantagem em salvaguardas contra veneno e resistência ao dano de veneno. Mantemos a sorte dos halflings: repetimos um 1 natural em ataques, testes de atributo ou salvaguardas e usamos o novo resultado. Nossa resistência não significa que sejamos imunes."]
+  ["halfling","Halfling Pés Leves","halfling-pes-leves","Podemos tentar nos esconder atrás de uma criatura pelo menos um tamanho maior, mesmo que ela seja a única coisa que nos encobre. Nossa sorte também nos deixa repetir um 1 natural em ataques, testes de atributo ou salvaguardas; usamos o novo resultado."],
+  ["stoutHalfling","Halfling Robusto","halfling-robusto","Temos vantagem em salvaguardas contra veneno e resistência ao dano de veneno. Mantemos a sorte dos halflings: repetimos um 1 natural em ataques, testes de atributo ou salvaguardas e usamos o novo resultado. Nossa resistência não significa que sejamos imunes."]
  ],
  gnome:[
-  ["gnome","Gnomo das Rochas","gnomo-das-rochas","Queremos saber como as coisas funcionam. Uma dobradiça que range pode nos distrair por uma tarde inteira, e é bem possível que no dia seguinte ela já esteja tocando uma música. Gostamos das boas ideias e das que deram tão errado que renderam uma história melhor.","Temos proficiência com ferramentas de engenho e podemos montar pequenas engenhocas, como o passarinho de corda do retrato. Ao investigar a história de um item mágico, objeto alquímico ou aparelho tecnológico, aplicamos o dobro do bônus de proficiência ao teste de História. Nosso engenho vem da origem, não de uma profissão."],
-  ["forestGnome","Gnomo da Floresta","gnomo-da-floresta","Chamamos as raízes da mata de casa e não costumamos anunciar onde moramos. Preferimos que um visitante escute o canto do riacho antes de encontrar nossa porta. Um esquilo recebe mais confiança que um estranho; depende, claro, do esquilo.","Conhecemos Ilusão Menor, lançada com Inteligência. Por sons e gestos, conseguimos transmitir ideias simples a bestas Pequenas ou menores. Não estamos lançando Falar com Animais, nem garantindo que elas nos entendam como entenderiam uma conversa entre pessoas."]
+  ["gnome","Gnomo das Rochas","gnomo-das-rochas","Temos proficiência com ferramentas de engenho e podemos montar pequenas engenhocas, como um passarinho de corda. Ao investigar a história de um item mágico, objeto alquímico ou aparelho tecnológico, aplicamos o dobro do bônus de proficiência ao teste de História. Nosso engenho vem da origem, não de uma profissão."],
+  ["forestGnome","Gnomo da Floresta","gnomo-da-floresta","Conhecemos Ilusão Menor, lançada com Inteligência. Por sons e gestos, conseguimos transmitir ideias simples a bestas Pequenas ou menores. Não estamos lançando Falar com Animais, nem garantindo que elas nos entendam como entenderiam uma conversa entre pessoas."]
  ],
  human:[
-  ["human","Humano padrão","humano-padrao","Crescemos entre costumes diferentes e gostamos de ter mais de um caminho aberto. Mudamos de ideia, aprendemos um costume novo e seguimos viagem. No retrato, ficamos com o mapa, a sobrancelha erguida e a impressão de que alguém está prestes a sugerir um atalho ruim.","Recebemos +1 em cada um dos seis atributos. É uma largada equilibrada: não ganhamos a perícia nem o talento racial extras da variante. Seis +1 e nenhum talento? Pois é. Pelo menos não passamos meia hora escolhendo qual."],
-  ["humanVariant","Humano variante","humano-variante","Viemos das mesmas culturas humanas. Podemos passar a vida testando caminhos diferentes ou descobrir cedo algo que fazemos melhor que a média. Na cena, mostramos isso no equilíbrio, mas a nossa especialidade pode ser bem outra: a ilustração não escolhe por nós.","Com a permissão do mestre, escolhemos dois atributos diferentes para receber +1, uma perícia e um talento. Não recebemos o +1 nos seis atributos do humano padrão. Podemos escolher aptidões bem diferentes do equilíbrio mostrado na cena."]
+  ["human","Humano padrão","humano-padrao","Recebemos +1 em cada um dos seis atributos. É uma largada equilibrada: não ganhamos a perícia nem o talento racial extras da variante. Seis +1 e nenhum talento? Pois é. Pelo menos não passamos meia hora escolhendo qual."],
+  ["humanVariant","Humano variante","humano-variante","Com a permissão do mestre, escolhemos dois atributos diferentes para receber +1, uma perícia e um talento. Não recebemos o +1 nos seis atributos do humano padrão."]
  ],
  halfElf:[
-  ["halfElf","Meio-elfo","meio-elfo","Entre duas heranças, aprendemos que entrar numa sala e pertencer a ela nem sempre são a mesma coisa. Muitos de nós circulamos entre comunidades; outros chamamos um único lugar de casa. Com orelhas discretamente pontudas e um sorriso de canto, não precisamos explicar toda a nossa história de uma vez.","Escolhemos duas perícias e enxergamos no escuro até 60 pés. Temos vantagem nas salvaguardas contra ficar enfeitiçados, e a magia não consegue nos adormecer. Nossa versatilidade não determina a classe que escolhemos."]
+  ["halfElf","Meio-elfo","meio-elfo","Escolhemos duas perícias e enxergamos no escuro até 60 pés. Temos vantagem nas salvaguardas contra ficar enfeitiçados, e a magia não consegue nos adormecer. Nossa versatilidade não determina a classe que escolhemos."]
  ],
  halfOrc:[
-  ["halfOrc","Meio-orc","meio-orc","Temos porte forte e presas que aparecem no sorriso, mas isso não diz onde crescemos nem como recebemos uma visita. Podemos vir de comunidades muito diferentes. O humor seco do retrato é o nosso jeito, nessa cena, de mostrar que já ouvimos a mesma pergunta antes.","Temos proficiência em Intimidação. Uma vez por descanso longo, podemos ficar com 1 PV quando cairíamos a 0 sem morrer na hora. Num crítico com uma arma corpo a corpo, rolamos mais um dado de dano da arma."]
+  ["halfOrc","Meio-orc","meio-orc","Temos proficiência em Intimidação. Uma vez por descanso longo, podemos ficar com 1 PV quando cairíamos a 0 sem morrer na hora. Num crítico com uma arma corpo a corpo, rolamos mais um dado de dano da arma."]
  ],
  tiefling:[
-  ["tiefling","Tiefling","tiefling","Nossos chifres, caudas e olhos chamam atenção antes que cheguemos à mesa. Em algumas cidades, aprendemos a distinguir curiosidade de desconfiança e a responder a ambas com um sorriso de canto. Nossa herança se vê no rosto, mas não dá a ninguém o direito de adivinhar o que acreditamos.","Temos resistência ao fogo e conhecemos Taumaturgia, usando Carisma. Depois do nível 1, ganhamos Repreensão Infernal no nível 3 e Escuridão no 5. A herança infernal não é um pacto, nem nos obriga a ser Bruxos."]
+  ["tiefling","Tiefling","tiefling","Temos resistência ao fogo e conhecemos Taumaturgia, usando Carisma. Depois do nível 1, ganhamos Repreensão Infernal no nível 3 e Escuridão no 5. A herança infernal não é um pacto, nem nos obriga a ser Bruxos."]
  ],
  dragonborn:dragonCards
-};
-// Aprofundamento autoral para o close. A primeira frase continua no cartão.
-const originVignettes={
- elf:'Quando recebemos visitas, começamos pela varanda, não pela biblioteca. Queremos que vejam quanto tempo uma comunidade pode levar para crescer sem arrancar a árvore que já estava ali. Algum anfitrião faz brilhar um fio do próprio manto só para mostrar que sabe. Outro prefere segurar a porta. É nessas escolhas pequenas, e não no sobrenome, que dá para conhecer cada um de nós.',
- woodElf:'As nossas passarelas mudam com as estações. Um caminho que servia para todos no verão pode ficar reservado aos pássaros depois da primeira cheia. Quem cresce entre nós aprende a esperar a floresta responder antes de impor uma solução. Há quem leve esse hábito à escrita, à magia ou ao estudo, longe de qualquer patrulha. Quando estendemos uma mão de cima do galho, é um convite, não uma prova de que todo elfo da mata pensa igual.',
- drow:'Debaixo da pedra, reconhecemos nossa rua mais pelo eco dos passos que pela claridade. Uma festa em uma casa pode ser um assunto delicado para a casa vizinha. Não somos todos devotos das mesmas divindades, nem a superfície nos conhece tão bem quanto às vezes imagina. As luzes que flutuam no retrato servem para marcar esse contraste: não precisamos do dia para notar cor, cuidado ou beleza nas coisas ao nosso redor.',
- dwarf:'Num domingo de feira, algumas de nós atravessam a ladeira com o manto mais bonito e a mesma determinação com que o avô cruzava o vale. Uma trança cuidada, um brinco polido ou um vestido bordado podem contar de que casa viemos; nada disso diz quem será mais teimoso no conselho. Dividimos a memória do clã, não o jeito de senti-la. Entre nós há anãs reservadas, animadas, exigentes e generosas, como há anões de todos esses jeitos.',
- mountainDwarf:'Nos salões de pedra, a roupa de receber visitas não é necessariamente a de atravessar o desfiladeiro. Algumas de nós gostam de tranças elaboradas, lã escura e joias de metal batido; outras entram no salão com o que já estavam usando. A etiqueta é nosso terreno comum, não um temperamento separado para homens e mulheres. A anã no retrato parece severa porque considera antes de responder, não porque precise se parecer com um homem para ocupar espaço.',
- halfling:'Quando paramos numa vila ribeirinha, perguntamos primeiro quem conhece a margem que fica seca no inverno. Depois de meia hora, a pergunta já virou convite para conhecer parentes que nunca vimos. Ser discreto não é ser antipático. Às vezes ouvimos mais justamente porque ninguém presta muita atenção a quem colocou mais um banco perto da mesa. Também há quem nunca tenha saído do bairro: ainda assim sempre sobra um caminho novo entre duas pessoas.',
- stoutHalfling:'Nas casas junto aos pomares, cuidamos do que demora a amadurecer: árvores, amizades e aquele comentário que vale guardar para a hora exata. Quando saímos de viagem, não tentamos transformar a estrada inteira em sala de jantar. Levamos alguns costumes e deixamos que o resto mude. Se nos confundem com gente acomodada, é provável que ainda não tenham visto como defendemos quem aceitou sentar conosco.',
- gnome:'Quando uma engenhoca funciona de primeira, desconfiamos de que ela ainda não entendeu o combinado. Preferimos testar num pátio onde os vizinhos possam opinar e rir, sobretudo se a culpa for nossa. Na palma de uma mão, o passarinho de corda vale tanto pela surpresa que causa quanto pelo mecanismo. Temos quem colecione perguntas sem fabricar nada e quem passe o dia montando coisas sem explicar como chegou à ideia.',
- forestGnome:'Encontrar nossa porta exige mais paciência do que passo leve. Entre raízes, deixamos que os vizinhos pequenos nos avisem do que mudou no caminho. Um gesto serve para compartilhar uma ideia simples; outro talvez só convença um camundongo a não levar aquele botão. Gostamos de truques que passam por acontecimentos comuns, como um ruído no oco de uma árvore. É diferente de mandar na floresta: preferimos conversar com quem já mora nela.',
- human:'Nossas cidades mudam depressa. A rua que ontem era só passagem para o moinho hoje tem quem venda livros ou quem chegue com uma receita de outra costa. Alguns de nós se prendem aos velhos hábitos; outros vivem trocando de ideia. A versão padrão, na ficha, não representa uma cultura mais simples. É apenas o jeito de começar com alguma margem em todo tipo de desafio.',
- humanVariant:'Na mesma praça onde uns estendem um mapa, outros passam pela mureta como se fosse calçada. Não é uma linhagem diferente nem um talento obrigatório. A cena fala daquele momento em que alguém percebe que vale a pena investir numa coisa em vez de espalhar o esforço por todas. Podemos conhecer melhor uma tradição, ganhar uma habilidade prática ou não ter nada em comum com a pessoa do retrato.',
- halfElf:'Às vezes aprendemos a explicar um costume sem reduzi-lo a uma curiosidade. Em outras famílias, ninguém nos pede para servir de ponte e crescemos com um jeito de falar perfeitamente comum para a nossa rua. Não há uma resposta única para pertencer. Podemos guardar uma saudação de cada casa ou inventar a nossa. O sorriso do retrato é de quem sabe que quase toda pergunta sobre origem tem uma história maior por trás.',
- halfOrc:'Às vezes entram numa conversa conosco esperando que o porte conte a história toda. Nossas presas dizem menos sobre a infância, os amigos e os sonhos do que uma tarde no pátio ouvindo a nossa família. Alguns fazem da imponência uma ferramenta; outros acham graça quando alguém se espanta ao ouvi-los falar baixo. A resistência que levamos para a ficha não obriga ninguém a se comportar como se a vida fosse uma briga.',
- tiefling:'Na rua das lanternas, a aparência é a parte da apresentação que não podemos adiar. O resto fica a nosso critério. Alguns de nós aprendemos cedo a ler a reação de quem chega; outros preferimos não gastar a noite explicando parentesco. Se o sorriso parece irônico, pode ser porque já nos perguntaram pela terceira vez se carregar chifres significa dever alguma coisa a alguém. Não confundimos uma herança com um contrato.'
 };
 function originPortrait(art){
  const portrait=document.createElement('span');
@@ -259,13 +242,14 @@ function originPortrait(art){
 }
 const originPreview=get('origin-preview');
 let previewOrigin=null;
-function openOriginPreview(id,title,art,caption,aptitudes,dragon=null){
+function openOriginPreview(id,title,art,aptitudes,dragon=null){
  previewOrigin={id,dragon};
  get('origin-preview-heading').textContent=title;
- get('origin-preview-caption').textContent=caption+(originVignettes[id]?'\n\n'+originVignettes[id]:'');
  get('origin-preview-aptitudes').textContent=aptitudes;
- get('origin-preview-shared').hidden=!dragon;
- get('origin-preview-common').textContent=dragon?dragonLore:'';
+ const [habitat,relations,cosmology]=originLore[id];
+ get('origin-preview-habitat').textContent=habitat;
+ get('origin-preview-relations').textContent=relations;
+ get('origin-preview-cosmology').textContent=cosmology;
  get('origin-preview-art').replaceChildren(originPortrait(art));
  originPreview.showModal();
  get('origin-preview-body').scrollTop=0;
@@ -277,9 +261,8 @@ get('origin-preview-confirm').addEventListener('click',()=>{
  originPreview.close();
  finalizeRace(id,dragon);
 });
-function originCard(id,title,art,caption,aptitudes,dragon=null){
- const intro=caption.split(/\s+/).slice(0,12).join(' ').replace(/[.,;:!?]+$/,'')+'…';
- const button=tile('subrace-buttons','subrace',id,title,intro,()=>openOriginPreview(id,title,art,caption,aptitudes,dragon));
+function originCard(id,title,art,aptitudes,dragon=null){
+ const button=tile('subrace-buttons','subrace',id,title,'',()=>openOriginPreview(id,title,art,aptitudes,dragon));
  button.classList.add('origin-tile');
  if(dragon)button.dataset.dragon=dragon;
  button.setAttribute('aria-pressed',String(selectedRace===id&&(!dragon||dragon===selectedDragon)));
@@ -288,7 +271,7 @@ function originCard(id,title,art,caption,aptitudes,dragon=null){
  const distinction=dragon?'Resistência: '+dragons[dragon][0]:id==='human'?'+1 nos seis atributos':id==='humanVariant'?'Dois +1, uma perícia e um talento':'';
  if(distinction){
   const badge=document.createElement('span');badge.className='origin-distinction';badge.textContent=distinction;
-  button.insertBefore(badge,button.querySelector('small'));
+  button.append(badge);
  }
 }
 function showSubraceScreen(id){
@@ -355,6 +338,9 @@ for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare
 const classPreview=get('class-preview');
 let previewClass=null;
 const classOrder=Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'));
+function firstCircleSlots(count){
+ return count+(count===1?' espaço':' espaços')+' de 1º círculo';
+}
 function classArt(id,format,detail=false){
  const key=classStoryOriginId(selectedRace,selectedDragon)+'/'+id+'-'+selectedGender;
  if(!classArtKeys.includes(key))return null;
@@ -365,7 +351,7 @@ function classArt(id,format,detail=false){
  img.src='./assets/portraits/classes/'+key+'.webp';return img;
 }
 function classOriginLabel(){
- const card=originCards[pendingRace]?.find(([race,,,,,dragon])=>race===selectedRace&&(!dragon||dragon===selectedDragon));
+ const card=originCards[pendingRace]?.find(([race,,,,dragon])=>race===selectedRace&&(!dragon||dragon===selectedDragon));
  return card?.[1]??raceProfile(selectedRace).name;
 }
 function showClassCards(){
@@ -373,8 +359,7 @@ function showClassCards(){
  get('class-origin-label').textContent=classOriginLabel()+' · '+(genderLabels[selectedGender]??'');
  for(const [id,c] of classOrder){
   const story=getClassStory(selectedRace,id,selectedDragon);
-  const hint=story?story.title:c.priority.slice(0,2).map(i=>names[i]).join(' + ');
-  const b=tile('class-buttons','class',id,c.name,hint,()=>openClassPreview(id));
+  const b=tile('class-buttons','class',id,c.name,'',()=>openClassPreview(id));
   b.classList.add('class-tile');b.setAttribute('aria-haspopup','dialog');
   const img=story&&classArt(id,story.format);
   if(img)b.prepend(img);
@@ -385,23 +370,29 @@ function openClassPreview(id){
  const story=getClassStory(selectedRace,id,selectedDragon);
  if(!story)return;
  previewClass=id;
- get('class-preview-heading').textContent=classes[id].name+' · '+classOriginLabel();
- get('class-preview-title').textContent=story.title;
- get('class-preview-voice').textContent=story.voice;
- get('class-preview-description').textContent=story.description;
- get('class-preview-personality').textContent=story.personality;
- get('class-preview-scene').textContent=story.scene;
+ const c=classes[id], sub=subclasses[id];
+ get('class-preview-heading').textContent=c.name+' · '+classOriginLabel();
  const art=classArt(id,story.format,true), artBox=get('class-preview-art');
  artBox.replaceChildren();if(art)artBox.append(art);
  get('class-preview-art-status').hidden=Boolean(art);
  get('class-preview-body').dataset.format=story.format;
- const list=get('class-preview-builds'); list.replaceChildren();
- for(const build of story.builds){
-  const entry=document.createElement('li'), name=document.createElement('strong');
-  name.textContent=build.name+' · '+build.role;
-  const look=document.createElement('p'), character=document.createElement('p');
-  look.textContent=build.look;character.textContent=build.personality;
-  entry.append(name,look,character);list.append(entry);
+ get('class-preview-quote').textContent='“'+story.quote.replaceAll(' — ','\n— ')+'”';
+ get('class-preview-overview').textContent=story.overview;
+ get('class-preview-hp').textContent=c.hp+' + modificador de Constituição';
+ get('class-preview-saves').textContent=c.saves.map(i=>names[i]).join(' e ');
+ get('class-preview-skills').textContent=c.skillCount+' à escolha na ficha';
+ get('class-preview-subclass').textContent=sub.name+' · nível '+sub.level;
+ const features=get('class-preview-features');
+ features.replaceChildren();
+ for(const trait of c.traits){
+  const entry=document.createElement('li');
+  entry.textContent=trait;features.append(entry);
+ }
+ const magic=get('class-preview-magic'), spell=get('class-preview-spell');
+ magic.hidden=!c.spell;
+ if(c.spell){
+  const [ability,slots,cantrips]=c.spell;
+  spell.textContent=names[ability]+' · '+cantrips+' truques · '+firstCircleSlots(slots);
  }
  classPreview.showModal();get('class-preview-body').scrollTop=0;
 }

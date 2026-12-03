@@ -1,13 +1,13 @@
 # Direção de arte: raças e sub-raças
 
-Referência: D&D 5e de **2014**. Abrange as nove raças-base e as opções de origem disponíveis na Ficha Rápida, não todo suplemento publicado.
+As aptidões da ficha seguem D&D 5e de **2014**. A interpretação usa também materiais da 3ª edição e da 3.5. As comunidades descritas são pontos de partida para a mesa.
 
 ## Regra de criação
 
 - Tela de raça: retrato neutro e escolha de gênero. Tela de origem: ambiente e fisionomia; clicar abre o retrato escolhido em close, com **Voltar** e **Confirmar e ir para Classe**. Uma raça sem sub-raça mantém a mesma raça e ganha apenas um retrato contextual.
 - Mostrar cultura com materiais, arquitetura, tecidos e linguagem corporal. Mostrar também um traço de origem em ação quando fizer sentido: truque inato, engenhoca, comunicação com animais ou familiaridade com armaduras. Não usar equipamento de aventura ou uniforme para sugerir profissão, classe ou alinhamento.
-- No texto, o próprio povo narra com “nós”, em primeira pessoa do plural. Dar primeiro um retrato cultural, depois o efeito com as regras de 2014. O cartão só mostra o início, com reticências; no close, desenvolver o texto sem cortar. Uma cena pode exemplificar uma aptidão sem travar o personagem nela.
-- A cara é a piada. Direcionar o olhar à câmera; exagerar sobrancelhas, queixo, olhos e assimetria da boca, preservando a anatomia. Sem expressão prescrita, usar sarcasmo cúmplice, como quem está brincando com o usuário. Retratos adultos: mesmo os povos pequenos devem ter feições claramente maduras.
+- Na prévia, apresentar as aptidões de 2014 e oferecer “Cultura e mundo” com habitats, relações e crenças. A fala da classe é dita pelo personagem em primeira pessoa.
+- Preservar a anatomia e escolher expressões coerentes com o personagem. Usar feições adultas também nos povos pequenos.
 - Produção: dois enquadramentos ambientais autossuficientes por cena (masculino à esquerda, feminino à direita). Não cruzar a linha central. Manter olhos e sinais culturais legíveis em miniatura e no close. Nunca usar cor de pele como único marcador.
 
 ## Guia por origem
@@ -32,6 +32,13 @@ As referências descrevem tendências e exemplos, não mandatos. A última colun
 | Draconato | Focinho, escamas, ausência usual de asas e cauda nas regras de 2014; honra e clã são temas recorrentes. | Pátio coletivo e padrões do clã em roupa comum. Queixo alto e solenidade quase cômica. Tórax reptiliano em ambos os modelos é direção de arte, não regra de jogo. |
 
 ## Referências verificadas
+
+### Habitats, relações e cosmologia
+
+- *Player’s Handbook* (3.5, cap. 2) e *Races of Stone* (3.5, caps. 1–2) ajudam a desenvolver ofícios, aldeias, tradições anãs e gnômicas e relações de vizinhança. [Player’s Handbook](https://abcdocz.com/doc/159885/) · [Races of Stone](https://anyflip.com/hewsi/dwfj/basic/)
+- *Races of Faerûn* (3ª edição) oferece exemplos regionais para os gnomos da floresta, os tieflings e outros povos. Os exemplos identificados como Faerûn pertencem a esse cenário. [Races of Faerûn](https://studylib.net/doc/25590314/dandd-3.5---races-of-faerun--oef-)
+- *Manual of the Planes* (3ª edição) fornece a Grande Roda como referência geral para os planos. *Races of the Dragon* (3.5, cap. 1) descreve o renascimento de devotos de Bahamut, aproveitado aqui como crença ou tradição religiosa. [Manual of the Planes](https://net-clan.com/PDFS/DnD3.5e/D%26D3-HandBook-ManualOfThePlanes.pdf#page=16) · [Races of the Dragon](https://anyflip.com/myubd/htmn/basic/)
+- As regras e traços das origens continuam seguindo o catálogo de 2014. [Regras Básicas de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/races)
 
 ### Draconatos: dez ancestralidades, não dez povos
 

@@ -10,14 +10,14 @@ const origins=[
 ];
 
 test('todas as origens jogáveis oferecem todas as classes, sem textos duplicados',()=>{
- const descriptions=new Set(), personalities=new Set(), scenes=new Set();
+ const descriptions=new Set(), personalities=new Set(), scenes=new Set(), quotes=new Set();
  for(const [race,dragon] of origins){
   assert.ok(raceProfile(race),race);
   for(const id of Object.keys(classes)){
    const story=getClassStory(race,id,dragon);
    const key=classStoryOriginId(race,dragon)+'/'+id;
    assert.ok(story,key);
-   for(const field of ['originId','title','voice','description','personality','scene']){
+   for(const field of ['originId','title','voice','description','personality','scene','quote']){
     assert.equal(typeof story[field],'string',key+'/'+field);
     assert.ok(story[field].trim(),key+'/'+field);
     assert.doesNotMatch(story[field],/undefined|�/,key+'/'+field);
@@ -26,13 +26,15 @@ test('todas as origens jogáveis oferecem todas as classes, sem textos duplicado
    descriptions.add(story.description);
    personalities.add(story.personality);
    scenes.add(story.scene);
+   assert.match(story.quote,/[.!?]$/,key);
+   quotes.add(story.quote);
    assert.ok(story.builds.length>=1&&story.builds.length<=3,key);
    assert.equal(story.format,story.builds.length===1?'square':'landscape',key);
    assert.equal(new Set(story.builds.map(build=>build.id)).size,story.builds.length,key);
    for(const build of story.builds)for(const field of ['id','name','role','look','personality'])assert.ok(build[field].trim(),key+'/'+field);
   }
  }
- for(const field of [descriptions,personalities,scenes])assert.equal(field.size,origins.length*Object.keys(classes).length);
+ for(const field of [descriptions,personalities,scenes,quotes])assert.equal(field.size,origins.length*Object.keys(classes).length);
  assert.equal(origins.length,24);
 });
 

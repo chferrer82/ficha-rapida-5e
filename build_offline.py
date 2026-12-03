@@ -5,7 +5,7 @@ import re
 
 ROOT = Path(__file__).resolve().parent
 MARKER = '<script type="module" src="./app.mjs"></script>'
-MODULES = ("rules.mjs", "class-stories.mjs", "class-art.mjs", "app.mjs")
+MODULES = ("rules.mjs", "class-stories.mjs", "class-art.mjs", "origin-lore.mjs", "app.mjs")
 IMPORT = re.compile(r"""^import\s*\{[^}]+\}\s*from\s*['"]\./([^'"]+)['"]\s*;[ \t]*$""", re.M)
 EXPORT = re.compile(r"^export\s+(?=const |function )", re.M)
 
