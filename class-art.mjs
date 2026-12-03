@@ -1,5 +1,18 @@
 // Gerado por tools/index_class_art.py. A ausência de uma cena é explícita na interface.
 export const classArtKeys=Object.freeze([
+  "dragonborn-azul/barbarian-feminino",
+  "dragonborn-azul/barbarian-masculino",
+  "dragonborn-azul/bard-feminino",
+  "dragonborn-azul/bard-masculino",
+  "dragonborn-azul/cleric-feminino",
+  "dragonborn-azul/cleric-masculino",
+  "dragonborn-azul/druid-feminino",
+  "dragonborn-azul/druid-masculino",
+  "dragonborn-azul/fighter-feminino",
+  "dragonborn-azul/fighter-masculino",
+  "dragonborn-azul/monk-feminino",
+  "dragonborn-azul/monk-masculino",
+  "dragonborn-azul/paladin-masculino",
   "dragonborn-bronze/barbarian-feminino",
   "dragonborn-bronze/barbarian-masculino",
   "dragonborn-bronze/bard-feminino",
