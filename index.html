@@ -98,17 +98,24 @@ h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
 #class-preview::backdrop{background:#292421}
 body:has(#class-preview[open]){overflow:hidden}
 #class-preview .race-preview-shell{max-width:75rem}
+.class-preview-stage{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;padding-inline:clamp(.25rem,1vw,.6rem)}
+.class-preview-arrow{align-self:center;display:grid;place-items:center;width:clamp(2.75rem,5vw,3.5rem);aspect-ratio:1;padding:0;border:.27rem solid currentColor;border-radius:50%;color:#ffd994;background:#292421;animation:class-arrow-glow 1.8s ease-in-out infinite alternate}
+.class-preview-arrow::before{content:"";width:30%;aspect-ratio:1;border:solid currentColor;border-width:0 .28rem .28rem 0;transform:translateX(-12%) rotate(-45deg)}
+#class-preview-previous::before{transform:translateX(12%) rotate(135deg)}
+.class-preview-arrow:hover,.class-preview-arrow:focus-visible{color:#fff2d4}
+@keyframes class-arrow-glow{from{box-shadow:0 0 .2rem #ffba6166}to{box-shadow:0 0 .85rem #ffba61dd,inset 0 0 .45rem #ffba6166}}
+@media(prefers-reduced-motion:reduce){.class-preview-arrow{animation:none;box-shadow:0 0 .5rem #ffba6199}}
 #class-preview .race-preview-title h2,#step-3 h2{font-family:"Cinzel Decorative",Georgia,serif;font-size:clamp(1.25rem,3.4vw,2.1rem)}
 #class-buttons{grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}
 .class-tile{background:#142326;border-color:#5d675b;min-height:6.1rem}
 .class-tile>span{font:700 1.05rem/1.4 Georgia,serif;color:#ffe4b6}
 .class-scene{display:block;width:100%;height:auto;object-fit:contain;border-radius:.65rem;background:#1d201d}
 .class-tile .class-scene{height:clamp(6rem,15vw,10rem);object-fit:cover}
-#class-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.8rem);align-items:start;padding:.7rem clamp(.75rem,4vw,2rem)}
+#class-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.8rem);align-items:start;padding:.7rem clamp(.45rem,2vw,1.25rem)}
 #class-preview-body[data-format=landscape]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
-.class-visual{position:sticky;top:0;display:grid;gap:.6rem}
+.class-visual{position:sticky;top:0}
 .class-visual img{max-height:63dvh}
-.class-stage-note{border:1px solid #766858;padding:.9rem 1rem;border-radius:.65rem;background:#352d26;color:#ffcf86}
+.class-stage-note{display:block;border:1px solid #766858;padding:.9rem 1rem;border-radius:.65rem;background:#352d26;color:#ffcf86}
 .class-parchment{
  --rule:#ae8852;
  color:#302218;
@@ -191,7 +198,9 @@ body:has(#class-preview[open]){overflow:hidden}
 </dialog>
 <dialog id="class-preview" aria-labelledby="class-preview-heading">
  <div class="race-preview-shell">
-  <div class="race-preview-title"><h2 id="class-preview-heading"></h2></div>
+  <div class="race-preview-title"><h2 id="class-preview-heading" aria-live="polite"></h2></div>
+  <div class="class-preview-stage">
+   <button type="button" id="class-preview-previous" class="class-preview-arrow" aria-label="Classe anterior"></button>
   <div id="class-preview-body" tabindex="0">
    <div class="class-visual">
     <div id="class-preview-art"></div>
@@ -212,6 +221,8 @@ body:has(#class-preview[open]){overflow:hidden}
     <h3>Recursos iniciais</h3>
     <ul id="class-preview-features" class="class-features"></ul>
    </article>
+  </div>
+   <button type="button" id="class-preview-next" class="class-preview-arrow" aria-label="Próxima classe"></button>
   </div>
   <div class="race-preview-actions"><button type="button" id="class-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="class-preview-confirm">Confirmar e ir para Subclasse</button></div>
  </div>

@@ -347,7 +347,7 @@ function classArt(id,format,detail=false){
  const img=document.createElement('img');img.className='class-scene';img.dataset.format=format;
  img.alt=detail?'Cena de '+classes[id].name+' para a origem escolhida.':'';
  if(!detail)img.loading='lazy';img.decoding=detail?'sync':'async';
- img.addEventListener('error',()=>{img.hidden=true;if(detail)get('class-preview-art-status').hidden=false;},{once:true});
+ img.addEventListener('error',()=>{img.hidden=true;if(detail&&img.isConnected)get('class-preview-art-status').hidden=false;},{once:true});
  img.src='./assets/portraits/classes/'+key+'.webp';return img;
 }
 function classOriginLabel(){
@@ -394,8 +394,21 @@ function openClassPreview(id){
   const [ability,slots,cantrips]=c.spell;
   spell.textContent=names[ability]+' · '+cantrips+' truques · '+firstCircleSlots(slots);
  }
- classPreview.showModal();get('class-preview-body').scrollTop=0;
+ if(!classPreview.open)classPreview.showModal();
+ get('class-preview-body').scrollTop=0;
 }
+function browseClasses(direction){
+ const current=classOrder.findIndex(([id])=>id===previewClass);
+ const next=(current+direction+classOrder.length)%classOrder.length;
+ openClassPreview(classOrder[next][0]);
+}
+get('class-preview-previous').addEventListener('click',()=>browseClasses(-1));
+get('class-preview-next').addEventListener('click',()=>browseClasses(1));
+classPreview.addEventListener('keydown',event=>{
+ if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+ event.preventDefault();
+ browseClasses(event.key==='ArrowLeft'?-1:1);
+});
 get('class-preview-back').addEventListener('click',()=>classPreview.close());
 get('class-preview-confirm').addEventListener('click',()=>{
  if(!classPreview.open||!previewClass)return;
