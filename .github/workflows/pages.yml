@@ -57,6 +57,11 @@ jobs:
             tar -x -C _site --exclude=obsoletos
           cp -a cache/gallery _site/assets/gallery
           sed -i 's|<head>|<head><meta name="gallery-variants" content="1">|' _site/index.html
+          release="$(git rev-parse --short=12 HEAD)"
+          sed -i "s|src=\"./app.mjs\"|src=\"./app.mjs?v=$release\"|" _site/index.html
+          for module in "${modules[@]}"; do
+            sed -E -i "s@((from|^import) ['\"]\./[^'\"]+\.mjs)(['\"])@\1?v=$release\3@g" "_site/$module"
+          done
           test -f _site/index.html
           test -f _site/app.mjs
           test -d _site/assets/gallery/tiles
