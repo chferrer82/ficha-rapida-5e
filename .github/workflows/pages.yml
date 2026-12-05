@@ -25,6 +25,23 @@ jobs:
         with:
           persist-credentials: false
 
+      - name: Recuperar as variantes das galerias
+        id: gallery-cache
+        uses: actions/cache@v5
+        with:
+          path: cache/gallery
+          key: gallery-${{ runner.os }}-${{ hashFiles('assets/portraits/**', 'tools/build_gallery_art.py') }}
+
+      - name: Gerar miniaturas e prévias
+        if: steps.gallery-cache.outputs.cache-hit != 'true'
+        shell: bash
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y ffmpeg
+          fi
+          python3 tools/build_gallery_art.py assets/portraits cache/gallery
+
       - name: Preparar o site estático
         shell: bash
         run: |
@@ -38,8 +55,12 @@ jobs:
           mkdir _site
           git archive HEAD -- index.html README.md assets "${modules[@]}" |
             tar -x -C _site --exclude=obsoletos
+          cp -a cache/gallery _site/assets/gallery
+          sed -i 's|<head>|<head><meta name="gallery-variants" content="1">|' _site/index.html
           test -f _site/index.html
           test -f _site/app.mjs
+          test -d _site/assets/gallery/tiles
+          test -d _site/assets/gallery/previews
           test ! -e _site/obsoletos
 
       - name: Configurar GitHub Pages

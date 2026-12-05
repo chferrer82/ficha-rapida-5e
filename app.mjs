@@ -6,6 +6,46 @@ import {originLore} from './origin-lore.mjs';
 import {classProgression,fightingStyles,pactBoons,specialtyChoice,specialtyMagic} from './class-progression.mjs';
 import {fullFigurePortrait,preparePdfPortrait,writeCharacterPdf} from './character-pdf.mjs';
 const get=id=>document.getElementById(id);
+const optimizedGallery=Boolean(document.querySelector('meta[name="gallery-variants"]'));
+const warmedPreviews=new Map();
+function galleryArtUrl(original,variant){
+ return optimizedGallery?original.replace('./assets/portraits/','./assets/gallery/'+variant+'/').replace(/\.[^.]+$/,'.webp'):original;
+}
+function loadGalleryArt(img,original,variant,failed){
+ img.dataset.original=original;
+ img.onerror=()=>{
+  if(img.getAttribute('src')!==original)img.src=original;
+  else{img.onerror=null;failed?.();}
+ };
+ img.src=galleryArtUrl(original,variant);
+}
+function warmGalleryNeighbors(dialog,art,ordered,index,urlFor){
+ if(!optimizedGallery||!art||ordered.length<2||navigator.connection?.saveData)return;
+ const original=art.dataset.original;
+ const neighbors=[-1,1].map(step=>ordered[(index+step+ordered.length)%ordered.length]);
+ const warm=()=>{
+  if(!dialog.open||!art.isConnected||art.dataset.original!==original)return;
+  for(const neighbor of neighbors){
+   const source=urlFor(neighbor);
+   if(!source)continue;
+   const url=galleryArtUrl(source,'previews');
+   if(warmedPreviews.has(url))continue;
+   if(warmedPreviews.size>=32)warmedPreviews.delete(warmedPreviews.keys().next().value);
+   const preload=new Image();
+   warmedPreviews.set(url,preload);
+   preload.fetchPriority='low';
+   preload.onload=()=>{if(warmedPreviews.get(url)===preload)warmedPreviews.set(url,null);};
+   preload.onerror=()=>{if(warmedPreviews.get(url)===preload)warmedPreviews.delete(url);};
+   preload.src=url;
+  }
+ };
+ const schedule=()=>{
+  if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:600});
+  else setTimeout(warm,80);
+ };
+ if(art.complete&&art.naturalWidth)schedule();
+ else art.addEventListener('load',schedule,{once:true});
+}
 const form=get('builder');
 const levelControl=get('character-level');
 const characterLevel=()=>Number(levelControl.value);
@@ -349,7 +389,7 @@ const originCards={
  ],
  dragonborn:dragonCards
 };
-function originPortrait(art,onError){
+function originPortrait(art,detail=false,onError){
  const portrait=document.createElement('span');
  portrait.className='origin-portrait';
  portrait.dataset.gender=selectedGender;
@@ -357,9 +397,12 @@ function originPortrait(art,onError){
  const img=document.createElement('img');
  const wide=art==='humano-variante';
  img.width=wide?1536:1024;img.height=wide?1024:768;
- img.alt='';img.decoding='sync';
- img.onerror=()=>{portrait.hidden=true;onError?.();};
- img.src='./assets/portraits/subraces/'+art+'.webp';
+ img.alt='';img.decoding='async';
+ img.loading=detail?'eager':'lazy';
+ if(detail)img.fetchPriority='high';
+ loadGalleryArt(img,'./assets/portraits/subraces/'+art+'.webp',detail?'previews':'tiles',()=>{
+  portrait.hidden=true;onError?.();
+ });
  portrait.append(img);
  return portrait;
 }
@@ -375,7 +418,7 @@ function openOriginPreview(id,title,art,aptitudes,dragon=null){
  get('origin-preview-cosmology').textContent=cosmology;
  const select=get('origin-preview-select'),fallback=get('origin-preview-art-fallback');
  fallback.hidden=true;
- const portrait=originPortrait(art,()=>{if(portrait.isConnected)fallback.hidden=false;});
+ const portrait=originPortrait(art,true,()=>{if(portrait.isConnected)fallback.hidden=false;});
  select.setAttribute('aria-label','Escolher '+title+' e ir para Classe');
  select.replaceChildren(portrait,fallback);
  originPreview.showModal();
@@ -419,11 +462,14 @@ function showSubraceScreen(id){
 }
 const racePortraits={human:'humano',dwarf:'anao',elf:'elfo',halfling:'halfling',gnome:'gnomo',dragonborn:'draconato',halfElf:'meio-elfo',halfOrc:'meio-orc',tiefling:'tiefling'};
 const portraitUrl=(id,gender,hd=false)=>'./assets/portraits/'+(hd?'races-hd/':'races/')+racePortraits[id]+'-'+gender+(hd?'.webp':'.png');
-function addRacePortraits(button,id){
+function addRacePortraits(button,id,first){
  const art=document.createElement('span');art.className='race-art';art.setAttribute('aria-hidden','true');
  for(const suffix of ['masculino','feminino']){
   const img=document.createElement('img');img.width=512;img.height=512;img.alt='';img.decoding='async';
-  img.src=portraitUrl(id,suffix);art.append(img);
+  img.loading=first?'eager':'lazy';
+  if(first&&suffix==='masculino')img.fetchPriority='high';
+  loadGalleryArt(img,portraitUrl(id,suffix),'tiles');
+  art.append(img);
  }
  button.prepend(art);
 }
@@ -435,8 +481,8 @@ function openRacePreview(id){
  get('race-preview-heading').textContent=races[id].name;
  for(const option of genderOptions){
   const img=option.querySelector('img'),gender=option.dataset.gender;
-  img.onerror=()=>{img.onerror=null;img.src=portraitUrl(id,gender);};
-  img.src=portraitUrl(id,gender,true);
+  img.decoding='async';
+  loadGalleryArt(img,portraitUrl(id,gender,true),'previews',()=>{img.src=portraitUrl(id,gender);});
  }
  racePreview.showModal();
 }
@@ -456,7 +502,7 @@ for(const option of genderOptions)option.addEventListener('click',()=>{
 for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'))){
  const button=tile('race-buttons','race',id,r.name,'',()=>openRacePreview(id));
  button.setAttribute('aria-haspopup','dialog');
- addRacePortraits(button,id);
+ addRacePortraits(button,id,button===button.parentElement.firstElementChild);
 }
 const classPreview=get('class-preview');
 const classArtPreview=get('class-art-preview');
@@ -476,15 +522,16 @@ function classArt(id,format,detail=false){
  if(!url)return null;
  const img=document.createElement('img');img.className='class-scene';img.dataset.format=format;
  img.alt=detail?'Cena de '+classes[id].name+' para a origem escolhida.':'';
- if(!detail)img.loading='lazy';img.decoding=detail?'sync':'async';
- img.addEventListener('error',()=>{
+ img.loading=detail?'eager':'lazy';img.decoding='async';
+ if(detail)img.fetchPriority='high';
+ loadGalleryArt(img,url,detail?'previews':'tiles',()=>{
   img.hidden=true;
   if(detail&&img.isConnected){
    classArtTrigger.hidden=true;
    get('class-preview-art-status').hidden=false;
   }
- },{once:true});
- img.src=url;return img;
+ });
+ return img;
 }
 function classOriginLabel(){
  const card=originCards[pendingRace]?.find(([race,,,,dragon])=>race===selectedRace&&(!dragon||dragon===selectedDragon));
@@ -546,6 +593,7 @@ function openClassPreview(id){
  }
  if(!classPreview.open)classPreview.showModal();
  get('class-preview-body').scrollTop=0;
+ warmGalleryNeighbors(classPreview,art,classOrder,classOrder.findIndex(([classId])=>classId===id),([classId])=>classPortraitUrl(classId));
 }
 function browseClasses(direction){
  const current=classOrder.findIndex(([id])=>id===previewClass);
@@ -559,7 +607,7 @@ function openEnlargedArt(art){
  const ratio=art.naturalHeight?art.naturalWidth/art.naturalHeight:art.dataset.format==='square'?1:1.5;
  enlargedClassArt.style.setProperty('--art-ratio',ratio);
  enlargedClassArt.alt=art.alt;
- enlargedClassArt.src=art.src;
+ enlargedClassArt.src=art.dataset.original??art.src;
  classArtPreview.showModal();
 }
 classArtTrigger.addEventListener('click',()=>{
@@ -624,11 +672,13 @@ function openSubclassPreview(sub){
  const status=get('patron-preview-art-status');
  patronArtTrigger.hidden=false;status.hidden=true;
  if(url){
-  patronArt.onerror=()=>{patronArtTrigger.hidden=true;status.hidden=false;};
+  patronArt.decoding='async';
+  patronArt.fetchPriority='high';
   patronArt.alt=sub.name+' · '+origin;
-  patronArt.src=url;
+  loadGalleryArt(patronArt,url,'previews',()=>{patronArtTrigger.hidden=true;status.hidden=false;});
  }else{
   patronArt.onerror=null;
+  delete patronArt.dataset.original;
   patronArt.removeAttribute('src');
  }
  get('patron-preview-quote').hidden=!(story||classStory);
@@ -667,6 +717,10 @@ function openSubclassPreview(sub){
  get('patron-preview-confirm').textContent=isWarlock?'Firmar pacto e ir para Atributos':characterLevel()<sub.level?'Planejar subclasse e ir para Atributos':'Escolher subclasse e ir para Atributos';
  if(!patronPreview.open)patronPreview.showModal();
  body.scrollTop=0;
+ if(url){
+  const choices=subclassOptions(selectedClass);
+  warmGalleryNeighbors(patronPreview,patronArt,choices,choices.findIndex(option=>option.id===sub.id),subclassArtUrl);
+ }
 }
 function browseSubclasses(direction){
  const choices=subclassOptions(selectedClass);
@@ -708,8 +762,7 @@ function showSubclassButtons(){
    button.classList.add('class-tile','patron-tile');
    const img=document.createElement('img');
    img.className='class-scene';img.alt='';img.loading='lazy';img.decoding='async';
-   img.addEventListener('error',()=>img.remove(),{once:true});
-   img.src=url;
+   loadGalleryArt(img,url,'tiles',()=>img.remove());
    button.prepend(img);
   }
  }

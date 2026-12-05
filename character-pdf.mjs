@@ -69,6 +69,7 @@ export async function preparePdfPortrait(source, bounds=[0,1]){
  try{
   if(!uploaded&&location.protocol==='file:')url=await cachedPdfPortrait(source);
   const img=new Image();
+  if(!uploaded)img.fetchPriority='low';
   img.src=url;
   const timer=setTimeout(()=>img.removeAttribute('src'),15000);
   try{await img.decode();}finally{clearTimeout(timer);}
