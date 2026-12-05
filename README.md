@@ -1,5 +1,5 @@
 # Ficha Rápida 5e
-Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. A ficha cobre os níveis 1 a 5, nove raças-base, 13 classes e 118 subclasses. Atributos, perícias e idiomas são ajustáveis. O resumo pode ser impresso ou exportado em JSON. O antecedente é Acólito, e os kits e magias são sugestões.
+Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. A ficha cobre os níveis 1 a 5, nove raças-base, 13 classes e 118 subclasses. Atributos, perícias e idiomas são ajustáveis. A ficha pode ser baixada em PDF. O antecedente é Acólito, e os kits e magias são sugestões.
 
 [Blueprint e mapa do projeto](Blueprint%20Ficha%20R%C3%A1pida%205e.md)
 

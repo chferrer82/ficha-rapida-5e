@@ -4,6 +4,7 @@ import {getWarlockPatronStory} from './warlock-patron-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
 import {originLore} from './origin-lore.mjs';
 import {classProgression,fightingStyles,pactBoons,specialtyChoice,specialtyMagic} from './class-progression.mjs';
+import {writeCharacterPdf} from './character-pdf.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 const levelControl=get('character-level');
@@ -127,10 +128,10 @@ function show(){
    if(m.expandedSpells.length)put(pane,'Opções adicionais ao aprender magias',m.expandedSpells.join(' · '));
   }
  }catch(e){sheet=null;get('error').textContent=e.message;}
- if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de exportar.';
+ if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de baixar a ficha.';
  if(sheet?.racial.complete&&sheet.feat&&!sheet.feat.ready)get('error').textContent=sheet.feat.mode==='srd'?'Agarrador exige Força 13.':'Informe um talento para o personagem.';
- if(sheet?.racial.complete&&(!sheet.feat||sheet.feat.ready)&&!sheet.advancementComplete)get('error').textContent=useFeat?'Informe o talento do nível 4 antes de exportar.':'Distribua os dois pontos de atributo do nível 4 antes de exportar.';
- for(const id of ['export','print'])get(id).disabled=!ready(sheet);
+ if(sheet?.racial.complete&&(!sheet.feat||sheet.feat.ready)&&!sheet.advancementComplete)get('error').textContent=useFeat?'Informe o talento do nível 4 antes de baixar a ficha.':'Distribua os dois pontos de atributo do nível 4 antes de baixar a ficha.';
+ get('download-pdf').disabled=!ready(sheet);
 }
 function showSuggestion(){
  const box=get('racial-suggestion');box.replaceChildren();
@@ -175,13 +176,19 @@ get('generate-name').addEventListener('click',()=>{
  lastGeneratedName=input.value;
  show();
 });
-get('export').addEventListener('click',()=>{
+get('download-pdf').addEventListener('click',()=>{
  if(!ready(sheet))return;
- const u=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:'application/json'}));
- const a=document.createElement('a');a.href=u;a.download='ficha-rapida-5e.json';a.click();
- setTimeout(()=>URL.revokeObjectURL(u),1000);
+ try{
+  const pdf=new globalThis.jspdf.jsPDF({format:'a4',compress:true});
+  const [, ...rows]=get('sheet').children;
+  const sections=rows.map(row=>[row.firstElementChild.textContent.replace(/: $/,''),row.lastChild.textContent]);
+  const subtitle=[sheet.race,sheet.subrace,sheet.class,sheet.subclass,sheet.background,'Nível '+sheet.level].filter(Boolean).join(' · ');
+  writeCharacterPdf(pdf,sheet.name||'Personagem',subtitle,sections).save('ficha-rapida-5e.pdf');
+  get('error').textContent='';
+ }catch{
+  get('error').textContent='Não foi possível baixar a ficha. Tente novamente.';
+ }
 });
-get('print').addEventListener('click',()=>{if(ready(sheet))window.print()});
 function go(step,moveFocus=true){
  if(step===4)showSubclassButtons();
  document.body.dataset.screen=step===1?'race':step===2?'subrace':'builder';

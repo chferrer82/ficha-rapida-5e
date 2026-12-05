@@ -181,7 +181,7 @@ body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
 <div id="variant-human" hidden><h3>Talento do Humano</h3><div class="grid"><label>Talento<select id="feat-choice"><option value="">Escolher talento</option><option value="grappler">Agarrador (requer Força 13)</option><option value="manual">Registrar um talento aprovado pela mesa</option></select></label><label id="feat-manual-wrap" hidden>Nome do talento<input id="feat-name" maxlength="80"></label></div><p class="note">Talentos registrados manualmente não alteram os cálculos. A perícia adicional fica nas opções abaixo.</p></div>
 <details><summary>Personalizar perícias, idiomas e escolhas de classe</summary><div id="choices" class="grid"></div></details>
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
-<div class="actions"><button id="export" type="button" disabled>Baixar JSON</button><button id="print" type="button" class="secondary" disabled>Imprimir / salvar PDF</button></div>
+<div class="actions"><button id="download-pdf" type="button" disabled>Baixar PDF</button></div>
 <p class="note">Antecedente: Acólito. Kit de combate e magias sugeridos. A ficha usa PV fixos nos níveis adicionais.</p></section>
 </div><footer>Sem conta, anúncios ou envio da ficha.</footer></main>
 <dialog id="race-preview" aria-labelledby="race-preview-heading" aria-describedby="race-preview-hint">
@@ -280,4 +280,5 @@ body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
   <div class="race-preview-actions"><button type="button" id="patron-preview-back" class="secondary" autofocus>Voltar aos patronos</button><button type="button" id="patron-preview-confirm">Firmar pacto e ir para Atributos</button></div>
  </div>
 </dialog>
+<script src="./assets/vendor/jspdf-4.2.1.min.js"></script>
 <script type="module" src="./app.mjs"></script></body></html>

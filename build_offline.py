@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parent
 MARKER = '<script type="module" src="./app.mjs"></script>'
-MODULES = ("subclass-catalog.mjs", "class-progression.mjs", "rules.mjs", "class-stories.mjs", "warlock-patron-stories.mjs", "class-art.mjs", "origin-lore.mjs", "app.mjs")
+MODULES = ("subclass-catalog.mjs", "class-progression.mjs", "rules.mjs", "class-stories.mjs", "warlock-patron-stories.mjs", "class-art.mjs", "origin-lore.mjs", "character-pdf.mjs", "app.mjs")
 IMPORT = re.compile(r"""^import\s*\{[^}]+\}\s*from\s*['"]\./([^'"]+)['"]\s*;[ \t]*$""", re.M)
 EXPORT = re.compile(r"^export\s+(?=const |function )", re.M)
 
