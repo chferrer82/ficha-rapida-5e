@@ -55,7 +55,9 @@ def write_html(out, html):
 def cache_pdf_portraits(project, directory):
     portraits = project / "assets" / "portraits"
     sources = (
-        ("image/webp", (portraits / "classes").glob("*/*.webp")),
+        ("image/webp", (portraits / "classes").glob("*/monk-*.webp")),
+        ("image/webp", (portraits / "races-hd").glob("*.webp")),
+        ("image/webp", (portraits / "subraces").glob("elfo-da-floresta.webp")),
         ("image/png", (portraits / "races").glob("*.png")),
     )
     for mime, images in sources:

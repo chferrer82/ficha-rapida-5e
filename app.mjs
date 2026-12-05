@@ -4,7 +4,7 @@ import {getWarlockPatronStory} from './warlock-patron-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
 import {originLore} from './origin-lore.mjs';
 import {classProgression,fightingStyles,pactBoons,specialtyChoice,specialtyMagic} from './class-progression.mjs';
-import {preparePdfPortrait,writeCharacterPdf} from './character-pdf.mjs';
+import {fullFigurePortrait,preparePdfPortrait,writeCharacterPdf} from './character-pdf.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 const levelControl=get('character-level');
@@ -80,18 +80,23 @@ function updatePdfButton(){
   available&&pdfDefaultKey&&!pdfUploadedPortrait&&!pdfDefaultPortrait?'A ilustração não carregou. Você pode escolher outra imagem ou baixar a ficha assim.':'';
 }
 async function refreshDefaultPortrait(){
- if(!selectedRace||!selectedClass||!selectedGender)return;
- const classSource=classPortraitUrl(selectedClass);
- const fallback=portraitUrl(raceFamily(selectedRace),selectedGender);
- const key=classSource??fallback;
+ if(!selectedRace||!selectedGender)return;
+ const family=raceFamily(selectedRace);
+ const figure=fullFigurePortrait(classStoryOriginId(selectedRace,selectedDragon),family,selectedGender);
+ const neutral=fullFigurePortrait(family,family,selectedGender);
+ const fullBody=portraitUrl(family,selectedGender,true);
+ const fallback=portraitUrl(family,selectedGender);
+ const preferred=figure.source??fullBody;
+ const key=preferred+'|'+selectedGender;
  if(key===pdfDefaultKey)return;
  pdfDefaultKey=key;
  pdfDefaultPending=true;
  pdfDefaultPortrait=null;
  updatePdfButton();
- for(const source of new Set([key,fallback])){
+ const sources=figure.source?[[preferred,figure.bounds],[fullBody,neutral.bounds],[fallback]]:[[fullBody,figure.bounds],[fallback]];
+ for(const [source,bounds] of sources){
   try{
-   const portrait=await preparePdfPortrait(source);
+   const portrait=await preparePdfPortrait(source,bounds);
    if(key!==pdfDefaultKey)return;
    pdfDefaultPortrait=portrait;
    break;
@@ -291,6 +296,7 @@ function finalizeRace(id,dragon=null){
  selectedDragon=dragon;
  if(selectedRace!==id){selectedRace=id;racialAssignments=[];get('feat-choice').value='';get('feat-name').value='';if(subclassDone){options(true);showBonuses();show();}}
  else if(ancestryChanged&&subclassDone)show();
+ refreshDefaultPortrait();
  showClassCards();go(3);
 }
 const dragonOrigins=[

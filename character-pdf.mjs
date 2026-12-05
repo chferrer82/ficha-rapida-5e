@@ -8,6 +8,40 @@ const edge='#D0BE9A';
 const pdfAttributes=['FOR','DES','CON','INT','SAB','CAR'];
 const pdfSign=value=>(value>=0?'+':'')+value;
 
+// Left and right bounds of the full figure, with room for outstretched limbs.
+const originPortraitBounds={
+ 'dragonborn-azul':[[.07,.86],[.025,.98]],
+ 'dragonborn-branco':[[.09,.94],[.08,.91]],
+ 'dragonborn-bronze':[[.10,.84],[.015,.99]],
+ 'dragonborn-cobre':[[.11,.92],[.03,.94]],
+ 'dragonborn-latao':[[.08,.95],[.09,.99]],
+ 'dragonborn-negro':[[.035,.97],[.025,.97]],
+ 'dragonborn-ouro':[[.09,.91],[.09,.90]],
+ 'dragonborn-prata':[[.03,.92],[.06,.94]],
+ 'dragonborn-verde':[[.01,.99],[.01,.99]],
+ 'dragonborn-vermelho':[[.01,.99],[.025,.98]],
+ drow:[[.05,.95],[.04,.97]]
+};
+const ancestryPortraitBounds={
+ dwarf:[[.18,.81],[.13,.87]],
+ dragonborn:[[.20,.78],[.17,.83]],
+ elf:[[.23,.75],[.22,.77]],
+ gnome:[[.18,.83],[.18,.82]],
+ halfling:[[.20,.80],[.20,.79]],
+ human:[[.18,.82],[.20,.82]],
+ halfElf:[[.20,.78],[.21,.78]],
+ halfOrc:[[.19,.79],[.13,.89]],
+ tiefling:[[.06,.80],[.07,.81]]
+};
+
+export function fullFigurePortrait(origin,family,gender){
+ const index=gender==='feminino'?0:1;
+ const bounds=originPortraitBounds[origin]?.[index];
+ if(bounds)return {source:'./assets/portraits/classes/'+origin+'/monk-'+gender+'.webp',bounds};
+ if(origin==='woodElf')return {source:'./assets/portraits/subraces/elfo-da-floresta.webp',bounds:index===0?[.50,1]:[0,.50]};
+ return {bounds:ancestryPortraitBounds[family]?.[index]};
+}
+
 // Local HTML can display file:// art, but browsers forbid reading its pixels.
 // The Windows bundle supplies the same art in a local script for PDF rendering.
 function cachedPdfPortrait(source){
@@ -29,7 +63,7 @@ function cachedPdfPortrait(source){
  });
 }
 
-export async function preparePdfPortrait(source){
+export async function preparePdfPortrait(source, bounds=[0,1]){
  const uploaded=source instanceof Blob;
  let url=uploaded?URL.createObjectURL(source):source;
  try{
@@ -38,14 +72,44 @@ export async function preparePdfPortrait(source){
   img.src=url;
   const timer=setTimeout(()=>img.removeAttribute('src'),15000);
   try{await img.decode();}finally{clearTimeout(timer);}
-  const scale=Math.min(1,1080/Math.max(img.naturalWidth,img.naturalHeight));
+  const sourceX=Math.floor(img.naturalWidth*bounds[0]);
+  const sourceWidth=Math.ceil(img.naturalWidth*bounds[1])-sourceX;
+  const sourceHeight=img.naturalHeight;
   const canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
-  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  canvas.width=660;
+  canvas.height=1200;
   const context=canvas.getContext('2d');
   context.fillStyle=paper;
   context.fillRect(0,0,canvas.width,canvas.height);
-  context.drawImage(img,0,0,canvas.width,canvas.height);
+  const contain=Math.min(canvas.width/sourceWidth,canvas.height/sourceHeight);
+  const w=sourceWidth*contain,h=sourceHeight*contain;
+  const x=(canvas.width-w)/2,y=(canvas.height-h)/2;
+  // Extend only the outer edges to fill the vertical frame. The figure keeps its original proportions.
+  function extend(sx,sy,sw,sh,dx,dy,dw,dh,side){
+   const horizontal=side==='left'||side==='right';
+   context.save();
+   context.translate(dx+(horizontal?dw:0),dy+(horizontal?0:dh));
+   context.scale(horizontal?-1:1,horizontal?1:-1);
+   context.drawImage(img,sx,sy,sw,sh,0,0,dw,dh);
+   context.restore();
+   const gradient=horizontal
+    ?context.createLinearGradient(dx+(side==='right'?dw:0),dy,dx+(side==='right'?0:dw),dy)
+    :context.createLinearGradient(dx,dy+(side==='bottom'?dh:0),dx,dy+(side==='bottom'?0:dh));
+   gradient.addColorStop(0,'rgba(247,238,219,0.72)');
+   gradient.addColorStop(1,'rgba(247,238,219,0)');
+   context.fillStyle=gradient;
+   context.fillRect(dx,dy,dw,dh);
+  }
+  if(y>=1){
+   const strip=Math.max(1,Math.round(sourceHeight*.035));
+   extend(sourceX,0,sourceWidth,strip,0,0,canvas.width,y,'top');
+   extend(sourceX,sourceHeight-strip,sourceWidth,strip,0,y+h,canvas.width,y,'bottom');
+  }else if(x>=1){
+   const strip=Math.max(1,Math.round(sourceWidth*.035));
+   extend(sourceX,0,strip,sourceHeight,0,0,x,canvas.height,'left');
+   extend(sourceX+sourceWidth-strip,0,strip,sourceHeight,x+w,0,x,canvas.height,'right');
+  }
+  context.drawImage(img,sourceX,0,sourceWidth,sourceHeight,x,y,w,h);
   return {data:canvas.toDataURL('image/jpeg',.86),ratio:canvas.width/canvas.height};
  }finally{
   if(uploaded)URL.revokeObjectURL(url);
@@ -214,7 +278,7 @@ export function writeCharacterPdf(pdf, {sheet,classId,subclassId,origin,story,po
  }
  function portraitPanel(x,y,w){
   if(!portrait)return y;
-  const iw=Math.min(w-4,100*portrait.ratio);
+  const iw=w-4;
   const ih=iw/portrait.ratio;
   rectangle(x,y,w,ih+4);
   pdf.addImage(portrait.data,'JPEG',x+(w-iw)/2,y+2,iw,ih);
@@ -223,7 +287,7 @@ export function writeCharacterPdf(pdf, {sheet,classId,subclassId,origin,story,po
 
  pdf.setProperties({title:'Ficha Rápida 5e',subject:'Ficha de personagem de D&D 5e'});
  const top=header();
- const leftWidth=53,centerWidth=73,rightWidth=inner-leftWidth-centerWidth-2*gap;
+ const leftWidth=65,centerWidth=69,rightWidth=inner-leftWidth-centerWidth-2*gap;
  const center=left+leftWidth+gap,right=center+centerWidth+gap;
  const about=[
   ['Antecedente',sheet.background],
@@ -233,8 +297,7 @@ export function writeCharacterPdf(pdf, {sheet,classId,subclassId,origin,story,po
  const levels=sections.filter(([label])=>/^Nível \d$/.test(label));
  const leftPanels=[
   ['Sobre o personagem',about],
-  ['Equipamento',sheet.equipment.map(value=>['',value])],
-  ['Recursos por nível',levels]
+  ['Equipamento',sheet.equipment.map(value=>['',value])]
  ];
  const infoNames=new Set(['Gênero','Subclasse planejada','Talento','Talento do nível 4','Salvaguardas','Perícias treinadas','Percepção passiva','Especializações','Idiomas','Resistência dracônica','Truque racial']);
  const represented=new Set(['Combate','Progressão','Atributos','Ataque','Kit de combate','Traços','Sopro']);
@@ -247,7 +310,7 @@ export function writeCharacterPdf(pdf, {sheet,classId,subclassId,origin,story,po
   ]],
   ['Traços',sheet.traits.map(value=>['',value])]
  ];
- const rightPanels=[...combatPanels(sheet,classId,subclassId),['Magias e outros recursos',other]];
+ const rightPanels=[...combatPanels(sheet,classId,subclassId),['Magias e outros recursos',other],['Recursos por nível',levels]];
  let overflow=[
   ...drawColumn(leftPanels,left,portraitPanel(left,top,leftWidth),leftWidth),
   ...drawColumn(centerPanels,center,coreStats(center,top,centerWidth),centerWidth),
