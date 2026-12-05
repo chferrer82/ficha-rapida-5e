@@ -73,7 +73,11 @@ let pdfDefaultKey='',pdfDefaultPortrait=null,pdfDefaultPending=false,pdfUploaded
 let portraitPending=false;
 
 function updatePdfButton(){
- get('download-pdf').disabled=!ready(sheet)||portraitPending||(!pdfUploadedPortrait&&pdfDefaultPending);
+ const pending=portraitPending||(!pdfUploadedPortrait&&pdfDefaultPending);
+ const available=ready(sheet);
+ get('download-pdf').disabled=!available||pending;
+ get('pdf-download-status').textContent=available&&pending?'Preparando o retrato do PDF…':
+  available&&pdfDefaultKey&&!pdfUploadedPortrait&&!pdfDefaultPortrait?'A ilustração não carregou. Você pode escolher outra imagem ou baixar a ficha assim.':'';
 }
 async function refreshDefaultPortrait(){
  if(!selectedRace||!selectedClass||!selectedGender)return;
@@ -569,6 +573,7 @@ get('class-preview-confirm').addEventListener('click',()=>{
  if(!classPreview.open||!previewClass)return;
  const id=previewClass;classPreview.close();
  if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
+ refreshDefaultPortrait();
  go(4);
 });
 function pickSubclass(id){

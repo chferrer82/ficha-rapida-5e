@@ -36,7 +36,8 @@ export async function preparePdfPortrait(source){
   if(!uploaded&&location.protocol==='file:')url=await cachedPdfPortrait(source);
   const img=new Image();
   img.src=url;
-  await img.decode();
+  const timer=setTimeout(()=>img.removeAttribute('src'),15000);
+  try{await img.decode();}finally{clearTimeout(timer);}
   const scale=Math.min(1,1080/Math.max(img.naturalWidth,img.naturalHeight));
   const canvas=document.createElement('canvas');
   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
