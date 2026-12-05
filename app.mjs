@@ -4,7 +4,7 @@ import {getWarlockPatronStory} from './warlock-patron-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
 import {originLore} from './origin-lore.mjs';
 import {classProgression,fightingStyles,pactBoons,specialtyChoice,specialtyMagic} from './class-progression.mjs';
-import {writeCharacterPdf} from './character-pdf.mjs';
+import {preparePdfPortrait,writeCharacterPdf} from './character-pdf.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
 const levelControl=get('character-level');
@@ -65,6 +65,70 @@ function options(reset=true){
 const signed=n=>n>=0?'+'+n:String(n);
 function put(where,label,value){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,value);where.append(p);}
 const ready=s=>Boolean(s?.racial.complete&&s.advancementComplete&&(!s.feat||s.feat.ready));
+const portraitInput=get('pdf-portrait');
+const portraitStatus=get('pdf-portrait-status');
+const portraitPreview=get('pdf-portrait-preview');
+const portraitReset=get('pdf-portrait-reset');
+let pdfDefaultKey='',pdfDefaultPortrait=null,pdfDefaultPending=false,pdfUploadedPortrait=null;
+let portraitPending=false;
+
+function updatePdfButton(){
+ get('download-pdf').disabled=!ready(sheet)||portraitPending||(!pdfUploadedPortrait&&pdfDefaultPending);
+}
+async function refreshDefaultPortrait(){
+ if(!selectedRace||!selectedClass||!selectedGender)return;
+ const classSource=classPortraitUrl(selectedClass);
+ const fallback=portraitUrl(raceFamily(selectedRace),selectedGender);
+ const key=classSource??fallback;
+ if(key===pdfDefaultKey)return;
+ pdfDefaultKey=key;
+ pdfDefaultPending=true;
+ pdfDefaultPortrait=null;
+ updatePdfButton();
+ for(const source of new Set([key,fallback])){
+  try{
+   const portrait=await preparePdfPortrait(source);
+   if(key!==pdfDefaultKey)return;
+   pdfDefaultPortrait=portrait;
+   break;
+  }catch{
+   if(key!==pdfDefaultKey)return;
+  }
+ }
+ pdfDefaultPending=false;
+ updatePdfButton();
+}
+
+portraitInput.addEventListener('change',async()=>{
+ const file=portraitInput.files[0];
+ if(!file)return;
+ portraitPending=true;pdfUploadedPortrait=null;
+ portraitPreview.hidden=true;portraitPreview.removeAttribute('src');portraitReset.hidden=true;
+ portraitStatus.textContent='Preparando o retrato…';
+ updatePdfButton();
+ try{
+  const portrait=await preparePdfPortrait(file);
+  if(portraitInput.files[0]!==file)return;
+  pdfUploadedPortrait=portrait;
+  portraitPreview.src=portrait.data;
+  portraitPreview.hidden=false;
+  portraitReset.hidden=false;
+  portraitStatus.textContent='O PDF usará a sua imagem.';
+ }catch{
+  if(portraitInput.files[0]!==file)return;
+  portraitInput.value='';
+  portraitStatus.textContent='Não foi possível abrir a imagem. O PDF usará a ilustração da ficha.';
+ }
+ portraitPending=false;
+ updatePdfButton();
+});
+portraitReset.addEventListener('click',()=>{
+ portraitInput.value='';pdfUploadedPortrait=null;
+ portraitPreview.hidden=true;portraitPreview.removeAttribute('src');portraitReset.hidden=true;
+ portraitStatus.textContent='O PDF usará a ilustração da ficha.';
+ updatePdfButton();
+});
+
 function show(){
  showSuggestion();
  const level=characterLevel();
@@ -131,7 +195,8 @@ function show(){
  if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de baixar a ficha.';
  if(sheet?.racial.complete&&sheet.feat&&!sheet.feat.ready)get('error').textContent=sheet.feat.mode==='srd'?'Agarrador exige Força 13.':'Informe um talento para o personagem.';
  if(sheet?.racial.complete&&(!sheet.feat||sheet.feat.ready)&&!sheet.advancementComplete)get('error').textContent=useFeat?'Informe o talento do nível 4 antes de baixar a ficha.':'Distribua os dois pontos de atributo do nível 4 antes de baixar a ficha.';
- get('download-pdf').disabled=!ready(sheet);
+ refreshDefaultPortrait();
+ updatePdfButton();
 }
 function showSuggestion(){
  const box=get('racial-suggestion');box.replaceChildren();
@@ -177,13 +242,15 @@ get('generate-name').addEventListener('click',()=>{
  show();
 });
 get('download-pdf').addEventListener('click',()=>{
- if(!ready(sheet))return;
+ if(get('download-pdf').disabled)return;
  try{
   const pdf=new globalThis.jspdf.jsPDF({format:'a4',compress:true});
   const [, ...rows]=get('sheet').children;
   const sections=rows.map(row=>[row.firstElementChild.textContent.replace(/: $/,''),row.lastChild.textContent]);
-  const subtitle=[sheet.race,sheet.subrace,sheet.class,sheet.subclass,sheet.background,'Nível '+sheet.level].filter(Boolean).join(' · ');
-  writeCharacterPdf(pdf,sheet.name||'Personagem',subtitle,sections).save('ficha-rapida-5e.pdf');
+  writeCharacterPdf(pdf,{
+   sheet,classId:selectedClass,subclassId:selectedSubclass,origin:classOriginLabel(),
+   story:getClassStory(selectedRace,selectedClass,selectedDragon),portrait:pdfUploadedPortrait??pdfDefaultPortrait,sections
+  }).save('ficha-rapida-5e.pdf');
   get('error').textContent='';
  }catch{
   get('error').textContent='Não foi possível baixar a ficha. Tente novamente.';
@@ -390,9 +457,13 @@ const classOrder=Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(
 function firstCircleSlots(count){
  return count+(count===1?' espaço':' espaços')+' de 1º círculo';
 }
-function classArt(id,format,detail=false){
+function classPortraitUrl(id){
  const key=classStoryOriginId(selectedRace,selectedDragon)+'/'+id+'-'+selectedGender;
- if(!classArtKeys.includes(key))return null;
+ return classArtKeys.includes(key)?'./assets/portraits/classes/'+key+'.webp':null;
+}
+function classArt(id,format,detail=false){
+ const url=classPortraitUrl(id);
+ if(!url)return null;
  const img=document.createElement('img');img.className='class-scene';img.dataset.format=format;
  img.alt=detail?'Cena de '+classes[id].name+' para a origem escolhida.':'';
  if(!detail)img.loading='lazy';img.decoding=detail?'sync':'async';
@@ -403,7 +474,7 @@ function classArt(id,format,detail=false){
    get('class-preview-art-status').hidden=false;
   }
  },{once:true});
- img.src='./assets/portraits/classes/'+key+'.webp';return img;
+ img.src=url;return img;
 }
 function classOriginLabel(){
  const card=originCards[pendingRace]?.find(([race,,,,dragon])=>race===selectedRace&&(!dragon||dragon===selectedDragon));
