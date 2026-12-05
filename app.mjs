@@ -109,6 +109,7 @@ function put(where,label,value){const p=document.createElement('p');const b=docu
 const ready=s=>Boolean(s?.racial.complete&&s.advancementComplete&&(!s.feat||s.feat.ready));
 const portraitInput=get('pdf-portrait');
 const portraitPicker=get('pdf-portrait-options');
+const portraitCards=get('pdf-portrait-cards');
 const portraitStatus=get('pdf-portrait-status');
 const portraitPreview=get('pdf-portrait-preview');
 const portraitControls=['pdf-crop-x','pdf-crop-y','pdf-crop-size'].map(get);
@@ -122,25 +123,73 @@ function updatePdfButton(){
  get('generate-sheet').disabled=!ready(sheet)||portraitPending||!portraitImage||creatingPdf;
  get('pdf-download-status').textContent=creatingPdf?'Gerando a ficha…':'';
 }
+function chosenPortrait(){
+ const id=portraitPicker.querySelector('input:checked')?.value;
+ return portraitChoices.find(choice=>choice.id===id);
+}
+function originalPortrait(choice){
+ choice.original??=loadPdfPortrait(choice.source).catch(error=>{choice.original=null;throw error;});
+ return choice.original;
+}
+function showPortraitThumbnail(choice,data){
+ choice.thumbnail=data;
+ choice.thumbImage.src=data;
+ choice.thumbImage.hidden=false;
+ choice.thumbStatus.hidden=true;
+}
+async function loadPortraitThumbnail(choice){
+ try{
+  const variant=typeof choice.source==='string'&&galleryArtUrl(choice.source,choice.kind==='origin'?'tiles':'previews');
+  const img=variant&&variant!==choice.source
+   ?await loadPdfPortrait(variant).catch(()=>originalPortrait(choice))
+   :await originalPortrait(choice);
+  if(!choice.thumbnail)showPortraitThumbnail(choice,framePdfPortrait(img,choice.crop,270).data);
+ }catch{
+  if(!choice.thumbnail)choice.thumbStatus.textContent='Retrato indisponível';
+  choice.thumbnailTask=null;
+ }
+}
+function renderPortraitOptions(selected){
+ const origin=classStoryOriginId(selectedRace,selectedDragon),family=raceFamily(selectedRace);
+ portraitCards.replaceChildren(...portraitChoices.map(choice=>{
+  choice.crop??=faceCrop(choice.kind,origin,family,selectedGender);
+  const card=document.createElement('label');
+  card.className='pdf-portrait-card';
+  const radio=document.createElement('input');
+  radio.type='radio';radio.name='pdf-portrait-choice';radio.value=choice.id;radio.checked=choice.id===selected;
+  const frame=document.createElement('span'),caption=document.createElement('span');
+  frame.className='pdf-portrait-frame';caption.className='pdf-portrait-label';caption.textContent=choice.label;
+  const img=document.createElement('img'),status=document.createElement('small');
+  img.alt='';img.hidden=true;status.setAttribute('aria-hidden','true');status.textContent='Carregando…';
+  choice.thumbImage=img;choice.thumbStatus=status;
+  frame.append(img,status);card.append(radio,frame,caption);
+  if(choice.thumbnail)showPortraitThumbnail(choice,choice.thumbnail);
+  else choice.thumbnailTask??=loadPortraitThumbnail(choice);
+  return card;
+ }));
+}
 function renderPortraitChoice(){
  if(!portraitImage)return;
- portraitPreview.src=framePdfPortrait(portraitImage,cropSettings(),270).data;
+ const choice=chosenPortrait();
+ if(!choice)return;
+ choice.crop=cropSettings();
+ const data=framePdfPortrait(portraitImage,choice.crop,270).data;
+ portraitPreview.src=data;
  portraitPreview.hidden=false;
+ showPortraitThumbnail(choice,data);
 }
 async function showPortraitChoice(){
- const choice=portraitChoices.find(entry=>entry.id===portraitPicker.value);
+ const choice=chosenPortrait();
  if(!choice)return;
  const revision=++portraitRevision;
- const origin=classStoryOriginId(selectedRace,selectedDragon),family=raceFamily(selectedRace);
- const settings=faceCrop(choice.kind,origin,family,selectedGender);
- portraitControls.forEach((control,i)=>{control.value=Math.round(settings[i]*100);});
+ portraitControls.forEach((control,i)=>{control.value=Math.round(choice.crop[i]*100);});
  portraitImage=null;portraitPending=true;
  portraitPreview.hidden=true;portraitPreview.removeAttribute('src');
  get('pdf-crop-controls').hidden=true;
  portraitStatus.textContent='Preparando o retrato…';
  updatePdfButton();
  try{
-  const img=await loadPdfPortrait(choice.source);
+  const img=await originalPortrait(choice);
   if(revision!==portraitRevision)return;
   portraitImage=img;
   renderPortraitChoice();
@@ -151,7 +200,7 @@ async function showPortraitChoice(){
   if(choice.id==='upload'){
    portraitInput.value='';
    portraitChoices=portraitChoices.filter(entry=>entry.id!=='upload');
-   setOptions(portraitPicker,portraitChoices.map(({id,label})=>[id,label]),portraitChoices[0]?.id);
+   renderPortraitOptions(portraitChoices[0]?.id);
    showPortraitChoice();
    return;
   }
@@ -179,7 +228,7 @@ function refreshPdfPortraits(){
   portraitInput.files[0]&&{id:'upload',kind:'upload',label:'Imagem do meu aparelho',source:portraitInput.files[0]}
  ];
  portraitChoices=choices.filter(Boolean);
- setOptions(portraitPicker,portraitChoices.map(({id,label})=>[id,label]),portraitInput.files[0]?'upload':portraitChoices[0].id);
+ renderPortraitOptions(portraitInput.files[0]?'upload':portraitChoices[0].id);
  showPortraitChoice();
 }
 portraitPicker.addEventListener('change',showPortraitChoice);
@@ -188,10 +237,12 @@ portraitInput.addEventListener('change',()=>{
  if(!file)return;
  portraitChoices=portraitChoices.filter(entry=>entry.id!=='upload');
  portraitChoices.push({id:'upload',kind:'upload',label:'Imagem do meu aparelho',source:file});
- setOptions(portraitPicker,portraitChoices.map(({id,label})=>[id,label]),'upload');
+ renderPortraitOptions('upload');
  showPortraitChoice();
 });
 for(const control of portraitControls)control.addEventListener('input',()=>{
+ const choice=chosenPortrait();
+ if(choice&&portraitImage)choice.crop=cropSettings();
  if(portraitFrameRequest)cancelAnimationFrame(portraitFrameRequest);
  portraitFrameRequest=requestAnimationFrame(renderPortraitChoice);
 });

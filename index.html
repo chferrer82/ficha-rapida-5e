@@ -157,8 +157,20 @@ body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
 @media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape],#patron-preview-body{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
 .pdf-portrait{margin-block:1rem}
 .pdf-portrait input{max-width:100%;min-width:0}
-.pdf-portrait img{display:block;width:min(100%,17rem);height:auto;aspect-ratio:1.14;margin-block:.6rem;border:1px solid #b58c47;border-radius:.35rem}
+#pdf-portrait-preview{display:block;width:min(100%,17rem);height:auto;aspect-ratio:1.14;margin-block:.6rem;border:1px solid #b58c47;border-radius:.35rem}
 .pdf-portrait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.65rem}
+#pdf-portrait-options{border:0;margin:0 0 .8rem;padding:0;min-width:0}
+#pdf-portrait-options legend{padding:0;margin-bottom:.5rem;font-weight:700}
+.pdf-portrait-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr));gap:.55rem}
+.pdf-portrait-card{position:relative;display:grid;grid-template-rows:auto 1fr;gap:.3rem;padding:.28rem;cursor:pointer;border:1px solid #64766d;border-radius:.45rem;background:#132d2b;color:#f8ebd0;min-width:0}
+.pdf-portrait-card input[type="radio"]{position:absolute;width:1px;height:1px;margin:0;opacity:0}
+.pdf-portrait-card:has(input:checked){border-color:#e1b66c;box-shadow:inset 0 0 0 1px #e1b66c;background:#29483c}
+.pdf-portrait-card:has(input:focus-visible){outline:2px solid #ffd994;outline-offset:2px}
+.pdf-portrait-frame{display:grid;place-items:center;aspect-ratio:1.14;overflow:hidden;border-radius:.25rem;background:#0a211e}
+.pdf-portrait-frame img{display:block;width:100%;height:100%;object-fit:contain}
+.pdf-portrait-frame small{padding:.25rem;text-align:center}
+.pdf-portrait-label{text-align:center;font-size:.82rem;line-height:1.25;padding:.2rem}
+.pdf-portrait-card:has(input:checked) .pdf-portrait-label{font-weight:700;color:#ffe2a1}
 #pdf-preview{inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#132d2b;color:#fcf0d8}
 #pdf-preview[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
 #pdf-preview::backdrop{background:#132d2b}
@@ -196,14 +208,17 @@ body:has(#pdf-preview[open]){overflow:hidden}
 <details><summary>Personalizar perícias, idiomas e escolhas de classe</summary><div id="choices" class="grid"></div></details>
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
 <div class="pdf-portrait">
+ <fieldset id="pdf-portrait-options">
+  <legend>Retrato da ficha</legend>
+  <div id="pdf-portrait-cards" class="pdf-portrait-cards"></div>
+ </fieldset>
  <div class="pdf-portrait-grid">
-  <label>Retrato da ficha<select id="pdf-portrait-options"></select></label>
   <label>Imagem do seu aparelho (opcional)<input id="pdf-portrait" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pdf-portrait-status"></label>
  </div>
  <p class="note" id="pdf-portrait-status" aria-live="polite"></p>
- <img id="pdf-portrait-preview" width="270" alt="Enquadramento do rosto para a ficha" hidden>
  <details id="pdf-crop-controls" hidden>
   <summary>Ajustar o rosto</summary>
+  <img id="pdf-portrait-preview" width="270" alt="Enquadramento do rosto para a ficha" hidden>
   <div class="pdf-portrait-grid">
    <label>Posição horizontal<input type="range" id="pdf-crop-x" min="0" max="100" value="50"></label>
    <label>Posição vertical<input type="range" id="pdf-crop-y" min="0" max="100" value="48"></label>
