@@ -6,7 +6,7 @@ import {getClassStory,classStoryOriginId} from './class-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
 
 const options=new Map();
-for(const race of [...Object.keys(races).filter(id=>id!=='dragonborn'),'woodElf','drow','mountainDwarf','stoutHalfling','forestGnome','humanVariant']){
+for(const race of [...Object.keys(races).filter(id=>id!=='dragonborn'&&id!=='human'),'woodElf','drow','mountainDwarf','stoutHalfling','forestGnome','humanVariant']){
  options.set(classStoryOriginId(race),[race,undefined]);
 }
 for(const dragon of Object.keys(dragons)){

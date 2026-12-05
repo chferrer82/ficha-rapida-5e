@@ -1,15 +1,49 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateCharacterName,genderLabels,raceFamily,raceProfile} from './rules.mjs';
-import {races,classes,buildSheet as buildNew,subclasses,racialIncreases,suggestRacialAssignments,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
-test('9 raças por 12 classes: 108 fichas válidas e exportáveis',()=>{
- assert.equal(Object.keys(races).length,9); assert.equal(Object.keys(classes).length,12);
+import {races,classes,buildSheet as buildNew,subclasses,subclassOptions,racialIncreases,suggestRacialAssignments,assignRacialIncreases,initial,mod,suggested,skillOptions,dragons} from './rules.mjs';
+test('9 raças por 13 classes: 117 fichas válidas e exportáveis',()=>{
+ assert.equal(Object.keys(races).length,9); assert.equal(Object.keys(classes).length,13);
  for(const raceId of Object.keys(races)) for(const classId of Object.keys(classes)){
   const s=buildSheet({raceId,classId});
   assert.equal(s.edition,2014);assert.equal(s.level,1);assert.ok(s.hp>=1);assert.ok(s.armorClass>=8);
   assert.equal(new Set(s.proficient).size,s.proficient.length);assert.equal(new Set(s.languages).size,s.languages.length);
   assert.equal(JSON.parse(JSON.stringify(s)).class,classes[classId].name);
  }
+});
+test('artífice funciona nas 24 origens e só planeja a especialidade no nível 1',()=>{
+ const origins=[...Object.keys(races).filter(id=>id!=='dragonborn'), 'humanVariant','woodElf','drow','mountainDwarf','stoutHalfling','forestGnome'].map(raceId=>({raceId}));
+ origins.push(...Object.keys(dragons).map(dragon=>({raceId:'dragonborn',dragon})));
+ assert.equal(origins.length,24);
+ for(const origin of origins){
+  for(const specialty of subclassOptions('artificer')){
+   const sheet=buildNew({...origin,classId:'artificer',subclassId:specialty.id});
+   assert.equal(sheet.spellcasting.prepared,2);
+   assert.equal(sheet.spellcasting.slots,2);
+   assert.equal(sheet.spellcasting.cantrips,2);
+   assert.equal(sheet.spellcasting.ability,'Inteligência');
+   assert.deepEqual(sheet.saveProficiencies,['Constituição','Inteligência']);
+   assert.equal(sheet.subclass,'');
+   assert.deepEqual(sheet.plannedSubclass,{name:specialty.name,level:3});
+   assert.ok(sheet.equipment.includes('Ferramentas de ladrão'));
+  }
+ }
+ assert.equal(buildNew({classId:'artificer',base:[15,14,13,8,12,10]}).spellcasting.prepared,1);
+ assert.throws(()=>buildNew({classId:'artificer',subclassId:'champion'}),/não pertence/);
+});
+test('os nove patronos do Warlock entram em vigor no nível 1',()=>{
+ const patrons=subclassOptions('warlock');
+ assert.equal(patrons.length,9);
+ assert.equal(new Set(patrons.map(p=>p.id)).size,9);
+ for(const patron of patrons){
+  const sheet=buildNew({classId:'warlock',subclassId:patron.id});
+  assert.equal(sheet.subclass,patron.name);
+  assert.equal(sheet.plannedSubclass,null);
+  assert.ok(sheet.traits.includes(patron.trait));
+  assert.equal(sheet.traits.some(t=>t.startsWith('Bênção do Obscuro')),patron.id==='fiend');
+  assert.deepEqual(sheet.spellcasting.bonusCantrips,patron.bonusCantrips);
+ }
+ assert.throws(()=>buildNew({classId:'warlock'}),/Escolha a subclasse/);
 });
 test('nomes completos têm 64 combinações por gênero para cada raça',()=>{
  for(const raceId of Object.keys(races)){
@@ -136,7 +170,7 @@ test('Tasha: não há alocação automática; cada aumento tem um destino difere
  assert.throws(()=>assignRacialIncreases('elf',[20,10,10,10,10,10],[0,1]),/20/);
 });
 test('subclasses do catálogo: escolha atual e planejamento futuro separados',()=>{
- assert.equal(Object.keys(subclasses).length,12);
+ assert.equal(Object.keys(subclasses).length,13);
  for(const [id,sub] of Object.entries(subclasses)){
   const s=buildNew({classId:id,subclassId:sub.id});
   assert.equal(s.subclass,sub.level===1?sub.name:'');
@@ -146,6 +180,56 @@ test('subclasses do catálogo: escolha atual e planejamento futuro separados',()
  }
  assert.throws(()=>buildNew({classId:'wizard',subclassId:'champion'}),/não pertence/);
  assert.equal(buildNew({classId:'cleric',subclassId:'life'}).spellcasting.domainSpells.length,2);
+});
+
+test('as 118 subclasses estão vinculadas à classe e ao nível de entrada entre 1 e 5',()=>{
+ let total=0;
+ for(const id of Object.keys(classes)){
+  const choices=subclassOptions(id);
+  total+=choices.length;
+  assert.equal(new Set(choices.map(s=>s.id)).size,choices.length);
+  for(const sub of choices){
+   assert.ok(sub.trait);
+   for(let level=1;level<=5;level++){
+    const sheet=buildNew({classId:id,subclassId:sub.id,level,abilityIncreases:level>=4?[classes[id].priority[0],classes[id].priority[0]]:[]});
+    assert.equal(sheet.level,level);
+    assert.equal(sheet.proficiency,level===5?3:2);
+    assert.equal(sheet.subclass,level>=sub.level?sub.name:'');
+    assert.equal(sheet.plannedSubclass?.name,level<sub.level?sub.name:undefined);
+    assert.equal(sheet.subclassFeatures.length>0,level>=sub.level);
+    assert.ok(sheet.advancementComplete);
+   }
+  }
+ }
+ assert.equal(total,118);
+ assert.throws(()=>buildNew({classId:'fighter',level:3}),/subclasse/);
+ assert.throws(()=>buildNew({classId:'fighter',subclassId:'champion',level:6}),/1 a 5/);
+});
+
+test('progressão calcula PV fixos, proficiência, ganhos de nível e tipos de conjuração',()=>{
+ const fighter=buildNew({classId:'fighter',subclassId:'eldritch-knight',level:5,abilityIncreases:[2,2]});
+ assert.equal(fighter.hp,49);
+ assert.equal(fighter.hitDice,'5d10');
+ assert.equal(fighter.xp,6500);
+ assert.equal(fighter.saves.Constituição,6);
+ assert.deepEqual(fighter.spellcasting.slotsByCircle,[3]);
+ assert.ok(fighter.progress[3].features.some(text=>text.includes('Ataque Extra')));
+ const warlock=buildNew({classId:'warlock',subclassId:'genie',level:5,pactBoon:'Tomo',specialtyValue:'Efreeti'});
+ assert.deepEqual(warlock.spellcasting.slotsByCircle,[0,0,2]);
+ assert.equal(warlock.spellcasting.pactCircle,3);
+ assert.ok(warlock.spellcasting.expandedSpells.includes('Bola de Fogo'));
+ assert.equal(warlock.pactBoon,'Tomo');
+ assert.equal(warlock.advancementComplete,false);
+ const cleric=buildNew({classId:'cleric',subclassId:'light',level:5,abilityIncreases:[4,4]});
+ assert.deepEqual(cleric.spellcasting.slotsByCircle,[4,3,2]);
+ assert.ok(cleric.spellcasting.domainSpells.includes('Bola de Fogo'));
+ assert.ok(cleric.equipment.includes('Brunea'));
+ assert.equal(cleric.subclassFeatures[1].level,2);
+ const druid=buildNew({classId:'druid',subclassId:'land',level:5,specialtyValue:'Costa'});
+ assert.ok(druid.spellcasting.specialtySpells.includes('Respirar na Água'));
+ const paladin=buildNew({classId:'paladin',subclassId:'glory',level:5});
+ assert.deepEqual(paladin.spellcasting.slotsByCircle,[4,2]);
+ assert.ok(paladin.spellcasting.specialtySpells.includes('Arma Mágica'));
 });
 
 test('melhora modificadores da classe, sem aplicar a sugestão por conta própria',()=>{

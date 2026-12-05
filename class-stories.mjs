@@ -5,8 +5,6 @@ const storyClassOrder='barbarian bard cleric druid fighter monk paladin ranger r
 // Cada célula é um conflito ou ato próprio daquela combinação. O narrador é o
 // grupo de personagens da classe; cenário racial indica procedência, não destino.
 const classStoryRows={
- human:["a praça do sino rachado","franqueza calorosa",
-  "Já seguramos a trave de um celeiro enquanto o vizinho discutia de quem era a carroça|Cantamos os nomes de padeiros, vigias e parteiras nas canções em que antes só cabiam reis|Curamos uma feirante que nos devia dinheiro e riscamos a dívida com a mesma mão|Tiramos os paralelepípedos de uma rua para devolver à cidade a nascente que ela tinha esquecido|Trocamos o desfile da guarda por um treino aberto com quem varre a praça|Meditamos ouvindo pregões: se a paz só existe no silêncio, ela não serve para a nossa rua|Guardamos a porta de um júri que julgava alguém da nossa própria família|Lemos as marcas das rodas para trazer de volta um filho que a patrulha já tinha dado por perdido|Devolvemos o sinete que roubamos; o problema foi convencer o dono de que não queríamos recompensa|Estouramos as lamparinas no primeiro dia de trabalho; no segundo voltamos com vidro novo|Assinamos pelo amanhecer de uma pessoa querida e passamos a exigir que o contrato seja lido em voz alta|Medimos o tempo com o forno do padeiro porque o relógio da torre só atrasa nos dias importantes"],
  humanVariant:["o pátio das oficinas itinerantes","irreverência inventiva",
   "Montamos o ringue com as portas que a guilda fechou para nós|Trocamos a última rima por um truque de mãos; a plateia ainda não percebeu de quem era o anel|Aprendemos primeiros socorros com quem amarra andaimes, não esperando cadeira numa academia|Enxertamos uma árvore no cabo de uma ferramenta que ninguém quis aprender a usar|Transformamos a competição de ofícios num exercício em que ninguém ganha sozinho|Treinamos equilíbrio sobre uma viga que a carpinteira jurava estar perfeitamente nivelada|Defendemos o direito de um aprendiz contestar o mestre em plena formatura|Rastreamos uma remessa desviada pelo verso dos recados que o correio jogou fora|Trouxemos a ferramenta certa para a porta errada e descobrimos o roubo antes do guarda|Refazemos nosso primeiro feitiço em cada ofício que aprendemos: nem toda oficina tem as mesmas saídas|Negociamos prazo para aprender um talento, não para receber um pronto|Mostramos nossa hipótese a uma criança que desmontou o modelo e explicou o erro"],
  dwarf:["as casas de pedra nas colinas","teimosia afetuosa",
@@ -51,6 +49,7 @@ const dragonStoryRows={
 
 // Cada papel é inspiração visual/narrativa, não preset de equipamento ou poder.
 const classBuilds={
+ artificer:[['oficina','Inventor de campo','Suporte e utilidade','Avental de trabalho sobre roupa de viagem, ferramentas manuais, bolsa de componentes e uma pequena lanterna de latão em reparo.','Testa cada invenção no lugar em que ela vai ser usada.']],
  barbarian:[['vanguarda','Vanguarda','Corpo a corpo','Corpo robusto e pesado, mãos calejadas, postura de quem firma os dois pés, proteção leve ou sem armadura.','Lealdade feroz; às vezes confunde pedir ajuda com desistir.']],
  bard:[['duelo','Duelista teatral','Corpo a corpo','Corpo esguio, pulso firme, rapieira equilibrada e roupa leve de movimento.','Adora chamar atenção; precisa aprender a dividi-la.'],['inspiracao','Voz da retaguarda','Suporte a distância','Corpo de porte moderado, respiração ampla, roupa flexível e instrumento de viagem.','Conhece o peso de um silêncio; às vezes deixa para falar o que importa tarde demais.']],
  cleric:[['escudo','Guardião da linha','Corpo a corpo e suporte','Porte firme, malha de serviço, escudo gasto e símbolo sagrado à mão.','Protege sem exigir reverência; quer salvar todo mundo, mesmo a custo do descanso.'],['socorro','Socorro no campo','Suporte a distância','Porte mais ágil, bolsa de ataduras ao alcance, símbolo erguido e armadura ajustada.','Mantém o tom sereno em crise; detesta pedir que cuidem de si.']],
@@ -66,23 +65,12 @@ const classBuilds={
 };
 
 const storyClassVoices={
+ artificer:['A luz que volta','engenho paciente','Uma boa invenção começa com uma necessidade concreta.','reparar uma lanterna de latão e testar a luz com um toque de magia'],
  barbarian:['Fôlego na frente','vigor sem ostentação','Quando chega a hora, temos o hábito de entrar primeiro. Nem sempre sabemos admitir que outra pessoa também aguenta o peso.','agir diante de um obstáculo com o corpo inteiro'],bard:['Uma voz entre outras','brincadeira que escuta','Buscamos quem ainda não teve vez. Nosso risco é gostar tanto de uma boa história que o enfeite toma o lugar de quem a viveu.','tocar ou falar em contraponto a quem ocupa a dianteira'],cleric:['O que podemos carregar','acolhimento exigente','Gostamos de oferecer ajuda concreta antes da homilia. Precisamos aprender a não confundir quem mais chama com quem mais precisa.','assistir uma pessoa em dificuldade enquanto outra protege o acesso'],druid:['O lugar também responde','paciência desconfiada','Damos atenção ao que cresce sem pedir licença. Extraímos pouco de uma paisagem até entender o que ela faz para continuar de pé.','proteger o lugar por meio de gesto preciso e posição escolhida'],fighter:['A prática vale mais','disciplina aberta a correção','Confiamos no treino que acaba com alguém nos corrigindo. Respeitamos quem muda de plano sem transformar isso em derrota.','cooperar de três posições: impacto próximo, escudo entre o perigo e o grupo, arco em linha separada'],monk:['Antes do próximo passo','autocontrole com limites','Temos apreço por saber onde pôr os pés. Quando a situação foge do treino, nossa primeira tarefa é não fingir que o corpo já sabe.','demonstrar equilíbrio e economia de esforço numa dificuldade concreta'],paladin:['Quem pode cobrar de nós','responsabilidade assumida','Tratamos a palavra dada como algo que as outras pessoas podem cobrar de nós. O difícil é reconhecer qual dever vem primeiro quando dois entram em conflito.','defender a passagem em dupla: uma figura ampara e a outra mantém a vanguarda'],ranger:['Por onde ainda dá','observação sem alarde','Fazemos perguntas a coisas que não respondem com palavras. Às vezes guardamos as conclusões demais e quem está conosco demora a entender a mudança de rumo.','comparar sinais do lugar: uma pessoa faz cobertura à distância, a outra reconhece o terreno perto'],rogue:['A pista fora de vista','atenção à margem','Aprendemos a reparar no que ninguém acha importante. Ainda estamos decidindo quando guardar uma informação é cuidado e quando é só medo.','trocar um sinal silencioso entre cobertura distante e intervenção próxima'],sorcerer:['A mão que acende','espanto disciplinado','Descobrimos partes de nós em horas impróprias. Estamos aprendendo a separar coragem de improvisação e a pedir espaço antes de acender as coisas.','entrelaçar uma manifestação espontânea com outra controlada'],warlock:['O preço na margem','ceticismo contratual','Sabemos que nem todo favor cabe na conta que nos mostram. Preferimos uma pergunta incômoda às respostas que exigem nosso silêncio.','dividir a atenção entre a força do pacto e a leitura cuidadosa de suas consequências'],wizard:['A prova a lápis','curiosidade argumentativa','Guardamos o primeiro erro junto da solução, se o orgulho deixar. Um mistério que outra pessoa resolveu vale mais do que uma resposta que ninguém consegue conferir.','colocar o estudo em prática com o grimório aberto e uma conjuração precisa'],
 };
 
 // Falas dirigidas ao grupo ou a outro personagem, na ordem de storyClassOrder.
 const classDialogue={
- human:`Eu seguro a porta. Tirem todo mundo daqui!
-Me pediram uma canção discreta. Dei o nome do prefeito só no último verso.
-Cuido do ferimento. Me diz onde dói mais.
-Consigo fazer a nascente correr de novo. Me ajuda a tirar essas pedras?
-Eu fico na frente. Se me ouvirem chamar, troquem de posição.
-Consigo me concentrar com todo esse barulho. Quer tentar comigo?
-Ajudei o bandido a encontrar Deus. — Que bom. Onde ele está? — Com Deus. — Você o matou? Ele pediu perdão! — O perdão é com Deus. Eu só arranjei o encontro.
-Conheço essas marcas de roda. A carroça passou por aqui hoje.
-Devolvo o sinete. Só preciso que você me diga quem mandou roubá-lo.
-Consigo acender a sala com um gesto. Se quiser que eu apague o incêndio, aí já é outro especialista.
-Meu patrono disse que o acordo era simples. Também disse que eu podia pular a última página.
-O viajante disse que veio pelo Astral. Reconheci o desenho que ele trouxe. Você me acompanha até o arquivo pra conferir o resto?`,
  humanVariant:`Eu levanto a viga. Você consegue soltar a dobradiça por baixo?
 Queriam pagar metade porque eu toquei sentado. Perguntei se o dinheiro deles também precisava descansar.
 Já cuidei de ferida pior numa oficina. Fica comigo.
@@ -362,17 +350,18 @@ Na escola me deram um casaco da guarda antes de me perguntar o nome. Tenho aqui 
 };
 
 const classOverviews={
+ artificer:'O artífice combina ferramentas e magia para resolver problemas práticos. No nível 1, prepara feitiços com Inteligência e pode dar a objetos pequenos efeitos como luz ou som. As infusões começam no nível 2 e a especialidade, no nível 3.',
  barbarian:'O bárbaro é um combatente de vanguarda que usa força e fúria para enfrentar as maiores ameaças. Aguenta pressão no corpo a corpo, abre caminho para o grupo e se destaca quando a situação exige força física.',
  bard:'O bardo transforma música, palavra e presença em magia. Inspira aliados, muda o rumo de negociações e cobre lacunas do grupo com suas perícias e feitiços. Sua versatilidade brilha quando o plano precisa mudar.',
- cleric:'O clérigo canaliza poder divino para proteger, curar e enfrentar ameaças sobrenaturais. Pode sustentar a linha de frente ou amparar aliados à distância. Nesta ficha, o Domínio da Vida reforça seu papel de cura.',
+ cleric:'O clérigo canaliza poder divino para proteger, curar e enfrentar ameaças sobrenaturais. Pode sustentar a linha de frente ou amparar aliados à distância. O domínio escolhido define como a fé se manifesta, da proteção de vidas à guerra ou à revelação de segredos.',
  druid:'O druida é um guardião da natureza que usa magia para moldar o terreno, curar e lidar com perigos do mundo selvagem. No grupo, abre rotas, dificulta o avanço inimigo e se adapta preparando magias para a próxima jornada.',
  fighter:'O guerreiro é um especialista em armas que confia no treino e na escolha da posição. Pode defender aliados na linha de frente ou combater à distância. Nesta ficha, começa com espada longa, escudo e o estilo Duelismo.',
  monk:'O monge disciplina corpo e mente para lutar com golpes precisos e pouca dependência de equipamento. Ajuda o grupo a alcançar alvos expostos e se defende sem armadura. Seu ponto forte é escolher bem a hora de se aproximar.',
  paladin:'O paladino é um campeão que assume a linha de frente e ampara quem luta ao seu lado. Usa armas e armadura para manter a pressão longe dos aliados e pode socorrer feridos com a Cura pelas Mãos.',
  ranger:'O patrulheiro é um explorador que reconhece trilhas, rastreia ameaças e orienta o grupo em terreno hostil. Em combate, costuma apoiar de longe. Nesta ficha, começa com arco longo e se especializa em um tipo de inimigo e de terreno.',
  rogue:'O ladino é um especialista em infiltração, investigação e golpes de oportunidade. Resolve obstáculos com perícias e ferramentas, consegue informações e aproveita a abertura criada por um aliado para aplicar seu Ataque Furtivo.',
- sorcerer:'O feiticeiro manifesta uma magia que vem de dentro. Usa presença e instinto para influenciar pessoas e escolhe um repertório compacto de feitiços para pressionar inimigos ou controlar o combate. A Linhagem Dracônica dá mais resistência nesta ficha.',
- warlock:'O bruxo tira poder de um pacto com um patrono sobrenatural. Combina Carisma, magia ofensiva e efeitos de controle. Seus espaços de magia são poucos, mas voltam após um descanso curto ou longo, o que favorece quem escolhe bem quando lançar cada feitiço.',
+ sorcerer:'O feiticeiro manifesta uma magia que vem de dentro. Usa presença e instinto para influenciar pessoas e escolhe um repertório compacto de feitiços para pressionar inimigos ou controlar o combate. A origem do dom molda seus primeiros poderes, e a Metamagia começa no nível 3.',
+ warlock:'O Warlock tira poder de um pacto com um patrono sobrenatural. Combina Carisma, magia ofensiva e efeitos de controle. Seus espaços de magia são poucos, mas voltam após um descanso curto ou longo, o que favorece quem escolhe bem quando lançar cada feitiço.',
  wizard:'O mago é um estudioso do arcano que leva soluções diferentes no grimório. Usa magia para investigar, proteger o grupo e controlar o combate. Seu ponto forte é antecipar o problema e preparar os feitiços adequados.',
 };
 
@@ -387,13 +376,14 @@ export function getClassStory(raceId,classId,dragon){
  if(!Object.hasOwn(storyClassVoices,classId))return null;
  const [place,tone,lines]=Object.hasOwn(classStoryRows,originId)?classStoryRows[originId]:dragonStoryRows[originId];
  const index=storyClassOrder.indexOf(classId);
- const hook=lines.split('|')[index];
+ const artificer=classId==='artificer';
+ const hook=artificer?`Um artífice conserta uma lanterna para iluminar o caminho em ${place}`:lines.split('|')[index];
  const [title,voice,reflection,direction]=storyClassVoices[classId];
  const [habit,face]=classStoryProfiles[originId];
  const distinctive=featuredClassStories[originId+'-'+classId];
  const builds=classBuilds[classId].map(([id,name,role,look,personality])=>({id,name,role,look,personality}));
- return {originId,artDirection:face,title:`${title}: ${place}`,voice:`${tone}, ${voice}`,
-  quote:classDialogue[originId].split('\n')[index],overview:classOverviews[classId],
+ return {originId,place,artDirection:face,title:`${title}: ${place}`,voice:`${tone}, ${voice}`,
+  quote:artificer?`Se essa chama aguentar a viagem até ${place}, valeu a tarde na bancada.`:classDialogue[originId].split('\n')[index],overview:classOverviews[classId],
   description:distinctive?.[0]??`${hook}. ${habit}`,
   personality:distinctive?.[1]??`${habit} ${reflection}`,
   scene:distinctive?.[2]??`Cenário: ${place}. A ação é ${direction}.`,format:builds.length===1?'square':'landscape',builds};
@@ -401,7 +391,6 @@ export function getClassStory(raceId,classId,dragon){
 
 // Hábito dramatizável e continuidade do ator, não regra de comportamento racial.
 const classStoryProfiles={
- human:['Dizemos o que pensamos enquanto puxamos outra cadeira para a mesa.','Preservar cabelo, traços faciais e tom de pele do retrato humano escolhido.'],
  humanVariant:['Quando nos dizem que a tarefa não é da nossa alçada, costumamos voltar com um protótipo.','Preservar cabelo, traços faciais e tom de pele do retrato da oficina.'],
  dwarf:['Arranjamos tenra desculpa para deixar mantimentos à porta de alguém sem assinar o embrulho.','Estatura baixa, estrutura compacta e ossos largos; intensidade do treino muda a musculatura, não a altura ou o rosto.'],
  mountainDwarf:['Medimos o valor de uma promessa no primeiro inverno, não no dia em que ela é feita.','Estrutura anã curta e compacta; preservar traços, penteado e identidade do retrato da fortaleza.'],

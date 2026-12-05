@@ -5,14 +5,14 @@ import {classArtKeys} from '../class-art.mjs';
 import {pathToFileURL} from 'node:url';
 
 const originArt={
- human:'humano-padrao',humanVariant:'humano-variante',elf:'alto-elfo',woodElf:'elfo-da-floresta',drow:'drow',
+ humanVariant:'humano-variante',elf:'alto-elfo',woodElf:'elfo-da-floresta',drow:'drow',
  dwarf:'anao-das-colinas',mountainDwarf:'anao-da-montanha',halfling:'halfling-pes-leves',stoutHalfling:'halfling-robusto',
  gnome:'gnomo-das-rochas',forestGnome:'gnomo-da-floresta',halfElf:'meio-elfo',halfOrc:'meio-orc',tiefling:'tiefling',
 };
 const dragonArt={'Ouro':'dourado','Prata':'prateado'};
 const normalized=s=>s.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
 const options=[
- ...Object.keys(races).filter(s=>s!=='dragonborn').map(s=>[s,null]),
+ ...Object.keys(races).filter(s=>s!=='dragonborn'&&s!=='human').map(s=>[s,null]),
  ...['humanVariant','woodElf','drow','mountainDwarf','stoutHalfling','forestGnome'].map(s=>[s,null]),
  ...Object.keys(dragons).map(d=>['dragonborn',d])
 ];

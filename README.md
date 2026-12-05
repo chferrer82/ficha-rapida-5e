@@ -1,5 +1,5 @@
 # Ficha Rápida 5e
-Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove raças-base e doze classes do SRD 5.1, com opções adicionais de sub-raça no catálogo local e subclasses apresentadas de acordo com seu nível inicial. Atributos, perícias e idiomas são ajustáveis; o resumo pode ser impresso ou exportado em JSON. Antecedente fixo Acólito, kits e magias sugeridos: não é ainda um criador completo como o AideDD.
+Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. A ficha cobre os níveis 1 a 5, nove raças-base, 13 classes e 118 subclasses. Atributos, perícias e idiomas são ajustáveis. O resumo pode ser impresso ou exportado em JSON. O antecedente é Acólito, e os kits e magias são sugestões.
 
 [Blueprint e mapa do projeto](Blueprint%20Ficha%20R%C3%A1pida%205e.md)
 
@@ -14,7 +14,7 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 - Em **Atributos**, **Gerar nome completo** sugere nome e sobrenome conforme raça e gênero. O nome continua opcional e editável.
 
 ## Galeria local de sub-raças
-- A primeira tela continua com retratos neutros. A segunda tem cenas culturais para todas as opções disponíveis, incluindo as raças sem sub-raça e as duas opções humanas. Cada cartão mostra apenas o retrato do gênero confirmado. Clique para ver de perto, voltar ou confirmar antes de escolher a classe.
+- A primeira tela mostra retratos de raça. A segunda tem cenas culturais para todas as origens disponíveis. Cada cartão mostra apenas o retrato do gênero confirmado. Clique para ver de perto, voltar ou confirmar antes de escolher a classe.
 - [Direção de arte e referências de cultura e fisionomia](DIRECAO-DE-ARTE-ORIGENS.md).
 - Os cartões mostram o nome e, quando pertinente, uma distinção de regras. A prévia apresenta o retrato e as aptidões de 2014. Em **Cultura e mundo**, a 3ª edição, a 3.5 e a 5e inspiram habitats, relações e crenças para interpretação.
 - Ao confirmar Draconato, escolha uma das dez ancestralidades de 2014. A escolha define sopro e resistência e fica no resumo; para mudar, volte à mesma etapa. As cidades e a ligação de cada cena com o elemento são direção de arte, não locais ou costumes exclusivos de uma cor.
@@ -23,7 +23,7 @@ Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. Nível 1: nove 
 
 ## Próximos marcos
 1. Completar a ficha: antecedentes, inventário integral, mais escolhas de classe, edição de magias e detalhes de traços.
-2. Implementar progressão de nível e preservar o fluxo rápido.
+2. Ampliar as opções configuráveis de progressão e preservar o fluxo rápido.
 3. Lançar e medir iniciações, conclusões e exportações de forma agregada; nenhum conteúdo de ficha na telemetria.
 4. Avaliar anúncios laterais no desktop após validar o uso. Crônica e catálogo privado com login são trabalhos posteriores. Não incluir cache, fichas, bancos e credenciais em nenhum remoto.
 
@@ -34,11 +34,15 @@ Rótulos traduzidos e regras adaptadas para o protótipo. Projeto independente, 
 Guia de referência: [PDF do SRD 5.1](https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf). No Windows com o atalho existente, basta abri-lo novamente para gerar a página local atualizada.
 ### Classe e origem
 
-A etapa de classe combina 24 origens (incluindo as dez ancestralidades dracônicas) com 12 classes: 288 combinações narrativas. Todas as classes continuam disponíveis. Os textos e perfis são exemplos autorais de interpretação, não novos requisitos, personalidades raciais obrigatórias ou alterações às regras da ficha.
+A etapa de classe oferece 13 classes para cada uma das 23 origens, incluindo as dez ancestralidades dracônicas. Os textos e perfis das 299 combinações são exemplos autorais para interpretação.
 
 Os cartões mostram a ilustração e o nome da classe. Na prévia, uma fala da combinação de classe e origem abre a descrição do papel no grupo. O painel resume as proficiências e os recursos iniciais da ficha de 2014. Quando a subclasse começa depois do nível 1, o nível de entrada aparece ao lado do nome.
 
-As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para ver a fila completa de 576 ilustrações (duas por combinação), rode `node tools/class-art-queue.mjs`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. As artes continuam referenciadas na pasta do projeto.
+Na etapa de subclasse, defina o nível do personagem e navegue pela prévia com os botões laterais ou as teclas esquerda e direita. Antes do nível de entrada, uma subclasse pode ser planejada. A partir do nível de entrada, é preciso confirmar a escolha. No nível 4, a opção de talento é um registro manual. A ficha calcula os valores principais e descreve recursos situacionais para uso à mesa.
+
+O catálogo segue as publicações oficiais da linha de 2014, com versões republicadas consolidadas. Plane Shift, Unearthed Arcana, a revisão de 2024 e material de terceiros ficam fora da seleção. Referências de conferência [catálogo de 2014 do 5etools](https://2014.5e.tools/) e [regras de progressão de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/step-by-step-characters).
+
+As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para consultar o catálogo de 598 ilustrações (duas por combinação), rode `node tools/class-art-queue.mjs`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. O HTML referencia as artes na pasta do projeto.
 
 ### Rotina de ilustração no Codex
 

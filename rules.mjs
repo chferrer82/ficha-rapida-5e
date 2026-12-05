@@ -1,4 +1,7 @@
-// Motor do nível 1: dados públicos SRD 5.1, sem consulta a bases locais.
+import {subclassCatalog} from './subclass-catalog.mjs';
+import {classProgression,castingProgression,fightingStyles,pactBoons,pactBenefit,specialtyChoice,specialtyFeature,specialtyMagic,bonusSkillChoice} from './class-progression.mjs';
+
+// Motor de personagens da edição de 2014, do nível 1 ao 5.
 export const names=['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'];
 export const standard=[15,14,13,12,10,8];
 export const initial=[15,13,14,10,12,8];
@@ -16,7 +19,7 @@ export const races={
  tiefling:race('Tiefling','',[0,0,0,1,0,2],30,'Médio','Visão no escuro 60 pés|Resistência a fogo|Legado infernal: Taumaturgia (Carisma)','Comum|Infernal')
 };
 // Variante opcional das Regras Básicas de 2014, separada das 9 raças do SRD.
-const variantHumanProfile=race('Humano variante','',[1,1,0,0,0,0],30,'Médio','Variante humana: perícia e talento, com permissão do mestre','Comum');
+const variantHumanProfile=race('Humano','',[1,1,0,0,0,0],30,'Médio','Perícia e talento, com permissão do mestre','Comum');
 const alternateOrigins={
  woodElf:{family:'elf',profile:race('Elfo','Elfo da Floresta',[0,2,0,0,1,0],35,'Médio','Visão no escuro 60 pés|Sentidos aguçados: Percepção|Ancestralidade feérica|Transe|Treino com espadas longa e curta e arcos longo e curto|Máscara da Natureza: pode tentar se esconder com obscurecimento leve causado por fenômenos naturais','Comum|Élfico')},
  drow:{family:'elf',profile:race('Elfo','Drow',[0,2,0,0,0,1],30,'Médio','Visão no escuro 120 pés|Sentidos aguçados: Percepção|Ancestralidade feérica|Transe|Treino com rapieira, espada curta e besta de mão|Sensibilidade à luz solar direta: desvantagem em ataques e em Percepção visual sob as condições do traço|Magia drow: Luzes Dançantes no nível 1; Fogo das Fadas no 3 e Escuridão no 5 (essa ficha é só nível 1)','Comum|Élfico')},
@@ -66,21 +69,23 @@ export const highCantrips=['Mãos Mágicas','Raio de Fogo','Luz','Ilusão Menor'
 // Equipamento abaixo é uma seleção inicial de combate, não o inventário integral.
 const cls=(name,hp,saves,priority,armor,shield,weapon,die,skillList,skillCount,traits,subclass='',spell=null)=>({name,hp,saves,priority,armor,shield,weapon,die,skills:skillList==='*'?skills:skillList.split('|'),skillCount,traits:traits.split('|'),subclass,spell});
 export const classes={
+ artificer:cls('Artífice',8,[2,3],[3,2,1,4,5,0],'scale',false,'Besta leve','1d8','Arcanismo|História|Investigação|Medicina|Natureza|Percepção|Prestidigitação',2,'Engenharia mágica: imbui objetos minúsculos com efeitos simples, até o modificador de Inteligência (mínimo 1)|Conjuração com ferramentas como foco; rituais entre as magias preparadas|Proficiência com armas simples, armaduras leves e médias e escudos|Proficiência com ferramentas de ladrão, de funileiro e um tipo de ferramentas de artesão à escolha','',[3,2,2,0,'preparadas']),
  barbarian:cls('Bárbaro',12,[0,2],[0,2,1,4,5,3],'unarmored',false,'Machado grande','1d12','Atletismo|Sobrevivência|Adestrar Animais|Intimidação|Natureza|Percepção',2,'Fúria: 2 usos por descanso longo; +2 dano corpo a corpo com Força enquanto em fúria|Defesa sem armadura'),
  bard:cls('Bardo',8,[1,5],[5,1,2,4,3,0],'leather',false,'Rapieira','1d8','*',3,'Inspiração de bardo d6|Conjuração','',[5,2,2,4,'conhecidas']),
- cleric:cls('Clérigo',8,[4,5],[4,2,0,1,5,3],'chain',true,'Maça','1d6','Medicina|Persuasão|História|Intuição|Religião',2,'Conjuração|Proficiência com armadura pesada|Discípulo da Vida','Domínio da Vida',[4,2,3,0,'preparadas']),
+ cleric:cls('Clérigo',8,[4,5],[4,2,0,1,5,3],'scale',true,'Maça','1d6','Medicina|Persuasão|História|Intuição|Religião',2,'Conjuração divina e rituais com magias preparadas','',[4,2,3,0,'preparadas']),
  druid:cls('Druida',8,[3,4],[4,2,1,3,5,0],'leather',true,'Cimitarra','1d6','Natureza|Sobrevivência|Arcanismo|Adestrar Animais|Intuição|Medicina|Percepção|Religião',2,'Conjuração|Idioma druídico|Escudo de madeira','',[4,2,2,0,'preparadas']),
  fighter:cls('Guerreiro',10,[0,2],[0,2,1,4,3,5],'chain',true,'Espada longa','1d8','Atletismo|Percepção|Acrobacia|Adestrar Animais|História|Intuição|Intimidação|Sobrevivência',2,'Estilo de luta: Duelismo|Retomar o Fôlego'),
  monk:cls('Monge',8,[0,1],[1,4,2,0,3,5],'unarmored',false,'Bordão','1d8','Acrobacia|Furtividade|Atletismo|História|Intuição|Religião',2,'Defesa sem armadura|Artes marciais: ataque desarmado d4'),
  paladin:cls('Paladino',10,[4,5],[0,5,2,4,1,3],'chain',true,'Espada longa','1d8','Atletismo|Persuasão|Intuição|Intimidação|Medicina|Religião',2,'Sentido Divino|Cura pelas Mãos: reserva de 5 PV'),
  ranger:cls('Patrulheiro',10,[0,1],[1,4,2,0,3,5],'scale',false,'Arco longo','1d8','Percepção|Sobrevivência|Furtividade|Adestrar Animais|Atletismo|Intuição|Investigação|Natureza',3,'Inimigo Favorito|Explorador Natural'),
  rogue:cls('Ladino',8,[1,3],[1,2,4,3,5,0],'leather',false,'Rapieira','1d8','Furtividade|Percepção|Acrobacia|Prestidigitação|Atletismo|Enganação|Intimidação|Intuição|Investigação|Atuação|Persuasão',4,'Especialização (Expertise)|Ataque Furtivo 1d6|Gíria de ladrão'),
- sorcerer:cls('Feiticeiro',6,[2,5],[5,2,1,4,3,0],'unarmored',false,'Besta leve','1d8','Arcanismo|Persuasão|Enganação|Intuição|Intimidação|Religião',2,'Conjuração|Resiliência Dracônica: +1 PV e CA base 13 sem armadura','Linhagem Dracônica',[5,2,4,2,'conhecidas']),
- warlock:cls('Bruxo',8,[4,5],[5,2,1,4,3,0],'leather',false,'Besta leve','1d8','Arcanismo|Intimidação|Enganação|História|Investigação|Natureza|Religião',2,'Magia de Pacto: recupera espaço em descanso curto ou longo|Bênção do Obscuro','O Corruptor',[5,1,2,2,'conhecidas']),
+ sorcerer:cls('Feiticeiro',6,[2,5],[5,2,1,4,3,0],'unarmored',false,'Besta leve','1d8','Arcanismo|Persuasão|Enganação|Intuição|Intimidação|Religião',2,'Conjuração inata com Carisma','',[5,2,4,2,'conhecidas']),
+ warlock:cls('Warlock',8,[4,5],[5,2,1,4,3,0],'leather',false,'Besta leve','1d8','Arcanismo|Intimidação|Enganação|História|Investigação|Natureza|Religião',2,'Magia de Pacto: recupera espaço em descanso curto ou longo','',[5,1,2,2,'conhecidas']),
  wizard:cls('Mago',6,[3,4],[3,2,1,4,5,0],'unarmored',false,'Adaga','1d4','Arcanismo|Investigação|História|Intuição|Medicina|Religião',2,'Conjuração|Grimório|Recuperação Arcana','',[3,2,3,6,'grimório'])
 };
-// Catálogo aberto do SRD 5.1. O nível inicial da subclasse não altera o nível da ficha.
+// O nível inicial da subclasse não altera o nível da ficha.
 export const subclasses={
+ artificer:{id:'alchemist',name:'Alquimista',level:3},
  barbarian:{id:'berserker',name:'Caminho do Berserker',level:3},
  bard:{id:'lore',name:'Colégio do Conhecimento',level:3},
  cleric:{id:'life',name:'Domínio da Vida',level:1},
@@ -91,9 +96,24 @@ export const subclasses={
  ranger:{id:'hunter',name:'Caçador',level:3},
  rogue:{id:'thief',name:'Ladrão',level:3},
  sorcerer:{id:'draconic',name:'Linhagem Dracônica',level:1},
- warlock:{id:'fiend',name:'O Corruptor',level:1},
+ warlock:{id:'fiend',name:'The Fiend',level:1},
  wizard:{id:'evocation',name:'Escola de Evocação',level:2}
 };
+const warlockPatrons=[
+ {id:'archfey',name:'The Archfey',level:1,trait:'Presença Feérica: pode enfeitiçar ou amedrontar criaturas próximas por um turno.'},
+ {...subclasses.warlock,trait:'Bênção do Obscuro: ao reduzir uma criatura hostil a 0 PV, ganha PV temporários iguais ao nível de Warlock + modificador de Carisma (mínimo 1).'},
+ {id:'great-old-one',name:'The Great Old One',level:1,trait:'Mente Desperta: pode falar telepaticamente com uma criatura visível a até 30 pés que compreenda algum idioma.'},
+ {id:'undying',name:'The Undying',level:1,trait:'Entre os Mortos: tem vantagem em salvaguardas contra doenças. Mortos-vivos podem precisar passar em uma salvaguarda para atacá-lo diretamente.',bonusCantrips:['Poupar os Moribundos']},
+ {id:'celestial',name:'The Celestial',level:1,trait:'Luz Curativa: reserva de 2d6 de cura no nível 1, usada com ação bônus e recuperada em descanso longo.',traitForLevel:level=>'Luz Curativa: reserva de '+(1+level)+'d6 de cura, usada com ação bônus e recuperada em descanso longo.',bonusCantrips:['Luz','Chama Sagrada']},
+ {id:'hexblade',name:'The Hexblade',level:1,trait:'Maldição da Lâmina: amaldiçoa um alvo. Guerreiro da Lâmina: proficiência com armaduras médias, escudos e armas marciais. Pode usar Carisma com uma arma elegível escolhida.'},
+ {id:'fathomless',name:'The Fathomless',level:1,trait:'Tentáculo das Profundezas: conjura um tentáculo espectral. Dádiva do Mar: natação de 40 pés e respiração subaquática.'},
+ {id:'genie',name:'The Genie',level:1,trait:'Receptáculo do Gênio: concede um refúgio portátil e dano adicional de um tipo definido pelo patrono elemental.'},
+ {id:'undead',name:'The Undead',level:1,trait:'Forma do Pavor: transformação com PV temporários, imunidade a amedrontado e chance de amedrontar um alvo atingido.'}
+];
+export function subclassOptions(classId){
+ if(classId==='warlock')return warlockPatrons;
+ return Object.hasOwn(subclassCatalog,classId)?subclassCatalog[classId]:[];
+}
 // Preserve cada aumento como uma unidade: o +2 não pode virar dois +1.
 export function racialIncreases(raceId){
  const profile=raceProfile(raceId);
@@ -145,31 +165,73 @@ export function skillOptions(raceId,classId){
  if(!classes[classId]) return [];
  return classes[classId].skills.filter(s=>!blocked.includes(s));
 }
+export function subclassSkillOptions(classId,subclassId,level,trained){
+ const subclass=subclassOptions(classId).find(sub=>sub.id===subclassId);
+ const choice=level>=subclass?.level?bonusSkillChoice(classId,subclassId):null;
+ if(!choice)return null;
+ const remaining=(choice.skills??skills).filter(skill=>!trained.includes(skill));
+ const pool=remaining.length>=choice.count?remaining:[...remaining,...skills.filter(skill=>!trained.includes(skill)&&!remaining.includes(skill))];
+ return {...choice,pool};
+}
 const uniqueList=(items,allowed,count)=>Array.isArray(items)&&items.length===count&&new Set(items).size===count&&items.every(x=>allowed.includes(x));
 const baseSorcererTrait=(traits,dragon)=>traits.push('Ancestral dracônico: '+dragon+'; aprende Dracônico');
 const spellPresets={
+ artificer:[['Consertar','Orientação'],['Absorver Elementos','Curar Ferimentos','Fogo das Fadas','Detectar Magia','Graxa']],
  bard:[['Mãos Mágicas','Ilusão Menor'],['Palavra Curativa','Curar Ferimentos','Onda Trovejante','Enfeitiçar Pessoa']],
  cleric:[['Orientação','Luz','Chama Sagrada'],['Palavra Curativa','Escudo da Fé','Raio Guiador','Santuário']],
  druid:[['Bordão Místico','Orientação'],['Constrição','Palavra Curativa','Curar Ferimentos','Névoa Obscurecente']],
+ paladin:[[],['Bênção','Curar Ferimentos','Comando','Escudo da Fé']],
+ ranger:[[],['Marca do Caçador','Curar Ferimentos','Absorver Elementos','Bom Fruto']],
  sorcerer:[['Raio de Fogo','Mãos Mágicas','Ilusão Menor','Prestidigitação Arcana'],['Escudo Arcano','Mísseis Mágicos']],
  warlock:[['Rajada Mística','Ilusão Menor'],['Armadura de Agathys','Repreensão Infernal']],
  wizard:[['Raio de Fogo','Mãos Mágicas','Ilusão Menor'],['Armadura Arcana','Mísseis Mágicos','Escudo Arcano','Detectar Magia','Sono','Encontrar Familiar']]
 };
+const laterSpellPresets={
+ artificer:[['Auxílio','Teia','Invisibilidade']],
+ bard:[['Sugestão','Invisibilidade','Despedaçar'],['Padrão Hipnótico','Dissipar Magia']],
+ cleric:[['Arma Espiritual','Auxílio','Restauração Menor'],['Guardiões Espirituais','Revivificar']],
+ druid:[['Passos sem Pegadas','Raio Lunar','Crescer Espinhos'],['Convocar Relâmpagos','Dissipar Magia']],
+ paladin:[['Auxílio','Encontrar Montaria','Restauração Menor']],
+ ranger:[['Passos sem Pegadas','Crescer Espinhos','Silêncio']],
+ sorcerer:[['Passo Nebuloso','Sugestão','Raio Ardente'],['Contramágica','Bola de Fogo']],
+ warlock:[['Passo Nebuloso','Invisibilidade','Despedaçar'],['Contramágica','Medo','Voo']],
+ wizard:[['Passo Nebuloso','Teia','Imagem Espelhada','Sugestão'],['Contramágica','Bola de Fogo','Voo','Padrão Hipnótico']]
+};
 const armorNames={chain:'Cota de malha',scale:'Brunea',leather:'Armadura de couro'};
 export function buildSheet(options={}){
- const {raceId='human',classId='fighter',base=suggested(classId),name='',racialAssignments=[],subclassId=null,dragon='Vermelho',highCantrip='Mãos Mágicas',sorceryDragon='Vermelho'}=options;
+ const {raceId='human',classId='fighter',base=suggested(classId),name='',racialAssignments=[],subclassId=null,level=1,abilityIncreases=[],dragon='Vermelho',highCantrip='Mãos Mágicas',sorceryDragon='Vermelho'}=options;
  const r=raceProfile(raceId);
  const c=Object.hasOwn(classes,classId)?classes[classId]:null;
  if(!r||!c) throw Error('Selecione raça e classe válidas.');
  if(!uniqueList(base,standard,6)) throw Error('Use cada valor da distribuição padrão uma vez.');
- const subclass=subclasses[classId];
- if(subclassId!==null&&subclass.id!==subclassId)throw Error('A subclasse não pertence à classe escolhida.');
- if(subclass.level===1&&subclassId===null)throw Error('Escolha a subclasse para esta classe de nível 1.');
- const activeSubclass=subclass.level===1?subclass.name:'';
- const plannedSubclass=subclassId&&subclass.level>1?{name:subclass.name,level:subclass.level}:null;
+ if(!Number.isInteger(level)||level<1||level>5)throw Error('Escolha um nível de 1 a 5.');
+ const proficiency=level===5?3:2;
+ const optionsForClass=subclassOptions(classId);
+ const subclass=subclassId===null?optionsForClass[0]:optionsForClass.find(option=>option.id===subclassId);
+ if(!subclass)throw Error('A subclasse não pertence à classe escolhida.');
+ if(subclass.level<=level&&subclassId===null)throw Error('Escolha a subclasse para este nível.');
+ const activeSubclass=subclassId&&subclass.level<=level?subclass:null;
+ const plannedSubclass=subclassId&&!activeSubclass?{name:subclass.name,level:subclass.level}:null;
+ const draconic=classId==='sorcerer'&&activeSubclass?.id==='draconic';
+ const specialty=specialtyChoice(classId,activeSubclass?.id,level);
+ const specialtyValue=specialty?(options.specialtyValue??specialty.values[0]):null;
+ if(specialty&&!specialty.values.includes(specialtyValue))throw Error('Selecione uma opção válida de subclasse.');
+ const pactBoon=classId==='warlock'&&level>=3?(options.pactBoon??pactBoons[0]):null;
+ if(pactBoon!==null&&!pactBoons.includes(pactBoon))throw Error('Selecione uma dádiva do pacto válida.');
+ const styles=classId==='fighter'||level>=2?fightingStyles[classId]:null;
+ const fightingStyle=styles?(options.fightingStyle??styles[0]):null;
+ if(styles&&!styles.includes(fightingStyle))throw Error('Selecione um estilo de luta válido.');
  const racial=assignRacialIncreases(raceId,base,racialAssignments);
  const bonus=racial.bonus;
  const attributes=base.map((n,i)=>n+bonus[i]);
+ const advancementFeat=String(options.advancementFeat??'').trim().slice(0,80);
+ if(advancementFeat&&level<4)throw Error('O talento de progressão só pode ser escolhido no nível 4 ou 5.');
+ const availableIncreases=level>=4&&!advancementFeat?2:0;
+ if(!Array.isArray(abilityIncreases)||abilityIncreases.length>availableIncreases||abilityIncreases.some(i=>!Number.isInteger(i)||i<0||i>=names.length))throw Error('Escolha até dois pontos de atributo no nível 4.');
+ for(const i of abilityIncreases){
+  if(attributes[i]>=20)throw Error('Um aumento de nível não pode elevar um atributo acima de 20.');
+  attributes[i]++;
+ }
  const modifiers=attributes.map(mod);
  const [str,dex,con,,wis]=modifiers;
  const optionsSkills=skillOptions(raceId,classId);
@@ -180,43 +242,99 @@ export function buildSheet(options={}){
  const extraCount=raceId==='halfElf'?2:raceId==='humanVariant'?1:0;
  const extraSkills=extraCount?(options.extraSkills??extraOptions.slice(0,extraCount)):[];
  if(extraCount&&!uniqueList(extraSkills,extraOptions,extraCount)) throw Error('Escolha perícias raciais ainda não treinadas, sem repetir.');
- const proficient=[...fixedSkills,...extraSkills];
- const expertise=classId==='rogue'?(options.expertise??classSkills.slice(0,2)):[];
- if(classId==='rogue'&&!uniqueList(expertise,[...proficient,'Ferramentas de ladrão'],2)) throw Error('Selecione duas especializações diferentes.');
- const skillValues=Object.fromEntries(skills.map(s=>[s,modifiers[skillMap[s]]+(expertise.includes(s)?4:proficient.includes(s)?2:0)]));
+ const additionalSkills=classId==='rogue'&&activeSubclass?.id==='scout'?['Natureza','Sobrevivência']:
+  classId==='monk'&&activeSubclass?.id==='mercy'?['Medicina','Intuição']:
+  classId==='cleric'&&activeSubclass?.id==='arcana'?['Arcanismo']:[];
+ const training=[...new Set([...fixedSkills,...extraSkills,...additionalSkills])];
+ const bonusSkillSelection=subclassSkillOptions(classId,activeSubclass?.id,level,training);
+ const bonusSkills=bonusSkillSelection?(options.bonusSkills??bonusSkillSelection.pool.slice(0,bonusSkillSelection.count)):[];
+ if(bonusSkillSelection&&!uniqueList(bonusSkills,bonusSkillSelection.pool,bonusSkillSelection.count))throw Error('Escolha perícias de subclasse válidas e distintas.');
+ const proficient=[...training,...bonusSkills];
+ const canSpecialize=classId==='rogue'||(classId==='bard'&&level>=3);
+ const chosenExpertise=canSpecialize?(options.expertise??classSkills.slice(0,2)):[];
+ if(canSpecialize&&!uniqueList(chosenExpertise,[...proficient,...(classId==='rogue'?['Ferramentas de ladrão']:[])],2))throw Error('Selecione duas especializações diferentes.');
+ const expertise=[...new Set([...chosenExpertise,...(classId==='rogue'&&activeSubclass?.id==='scout'?additionalSkills:[]),...(bonusSkillSelection?.expertise?bonusSkills:[])])];
+ const skillValues=Object.fromEntries(skills.map(s=>[s,modifiers[skillMap[s]]+(expertise.includes(s)?2*proficiency:proficient.includes(s)?proficiency:classId==='bard'&&level>=2?Math.floor(proficiency/2):0)]));
+ const heavyDomains=['life','nature','tempest','war','forge','order','twilight'];
+ const armor=classId==='cleric'&&heavyDomains.includes(activeSubclass?.id)?'chain':c.armor;
  let ac=10+dex;
- if(c.armor==='chain') ac=16;
- if(c.armor==='scale') ac=14+Math.min(dex,2);
- if(c.armor==='leather') ac=11+dex;
+ if(armor==='chain') ac=16;
+ if(armor==='scale') ac=14+Math.min(dex,2);
+ if(armor==='leather') ac=11+dex;
  if(classId==='barbarian') ac+=con;
  if(classId==='monk') ac+=wis;
- if(classId==='sorcerer') ac+=3;
+ if(draconic) ac+=3;
  if(c.shield) ac+=2;
+ if(fightingStyle==='Defesa'&&armor!=='unarmored')ac++;
  const featChoice=options.variantFeat??'';
  const manualName=String(options.variantFeatName??'').trim().slice(0,80);
  const feat=raceId!=='humanVariant'?null:featChoice==='grappler'?{name:'Agarrador (Grappler)',mode:'srd',ready:attributes[0]>=13}:featChoice==='manual'&&manualName?{name:manualName,mode:'manual',ready:true}:{name:'',mode:'pending',ready:false};
  const attackMod=rangedWeapons.has(c.weapon)?dex:agileWeapons.has(c.weapon)||classId==='monk'?Math.max(str,dex):str;
- const damageBonus=attackMod+(classId==='fighter'?2:0);
- const traits=[...r.traits,...c.traits];
+ const damageBonus=attackMod+(fightingStyle==='Duelismo'&&!rangedWeapons.has(c.weapon)?2:0);
+ const baseTraits=c.traits.map(trait=>{
+  if(fightingStyle&&trait.startsWith('Estilo de luta:'))return 'Estilo de luta: '+fightingStyle;
+  if(classId==='barbarian'&&trait.startsWith('Fúria:'))return 'Fúria: '+(level>=3?3:2)+' usos por descanso longo; +2 dano corpo a corpo com Força enquanto em fúria';
+  if(classId==='bard'&&trait.startsWith('Inspiração'))return 'Inspiração de bardo d'+(level===5?8:6);
+  if(classId==='monk'&&trait.startsWith('Artes marciais'))return 'Artes marciais: ataque desarmado d'+(level===5?6:4);
+  if(classId==='paladin'&&trait.startsWith('Cura pelas Mãos'))return 'Cura pelas Mãos: reserva de '+level*5+' PV';
+  if(classId==='rogue'&&trait.startsWith('Ataque Furtivo'))return 'Ataque Furtivo '+Math.ceil(level/2)+'d6';
+  return trait;
+ });
+ const traits=[...r.traits,...baseTraits];
+ const unlockedSubclassFeatures=activeSubclass?(activeSubclass.features??[{level:activeSubclass.level,text:(level>1?activeSubclass.traitForLevel?.(level):null)??activeSubclass.trait}]).filter(feature=>feature.level<=level):[];
+ traits.push(...unlockedSubclassFeatures.map(feature=>feature.text));
+ if(specialty){
+  const feature=specialtyFeature(classId,activeSubclass.id,specialtyValue);
+  traits.push(specialty.label+': '+specialtyValue+'.'+(feature?' '+feature:''));
+ }
  if(r.size==='Pequeno'&&['Arco longo','Machado grande'].includes(c.weapon)) traits.push('A arma pesada deste kit tem desvantagem no ataque para personagens Pequenos.');
- if(classId==='sorcerer') baseSorcererTrait(traits,sorceryDragon);
- const equipment=[armorNames[c.armor],c.shield?(classId==='druid'?'Escudo de madeira':'Escudo'):null,c.weapon].filter(Boolean);
- const baseLang=[...r.languages,...(classId==='druid'?['Druídico']:[]),...(classId==='sorcerer'&&!r.languages.includes('Dracônico')?['Dracônico']:[])];
+ if(draconic)baseSorcererTrait(traits,sorceryDragon);
+ const equipment=[armorNames[armor],c.shield?(classId==='druid'?'Escudo de madeira':'Escudo'):null,c.weapon].filter(Boolean);
+ if(classId==='artificer')equipment.push('20 virotes','Adaga','Bordão','Ferramentas de ladrão','Pacote de explorador de masmorras');
+ const baseLang=[...new Set([...r.languages,...(classId==='druid'?['Druídico']:[]),...(draconic||activeSubclass?.id==='drakewarden'?['Dracônico']:[]),...(classId==='sorcerer'&&activeSubclass?.id==='storm'?['Primordial']:[])])];
  const extraLanguageCount=extraLanguageSlots(raceId); // inclui os 2 idiomas do Acólito
  const languageOptions=languages.filter(l=>!baseLang.includes(l));
  const extraLanguages=options.extraLanguages??languageOptions.slice(0,extraLanguageCount);
  if(!uniqueList(extraLanguages,languageOptions,extraLanguageCount)) throw Error('Selecione idiomas adicionais distintos.');
  const ancestry=raceId==='dragonborn'?dragons[dragon]:null;
  if(raceId==='dragonborn'&&!Object.hasOwn(dragons,dragon)) throw Error('Selecione uma ancestralidade dracônica.');
- if(classId==='sorcerer'&&!Object.hasOwn(dragons,sorceryDragon)) throw Error('Selecione um ancestral da linhagem dracônica.');
+ if(draconic&&!Object.hasOwn(dragons,sorceryDragon)) throw Error('Selecione um ancestral da linhagem dracônica.');
  if(raceId==='elf'&&!highCantrips.includes(highCantrip)) throw Error('Selecione um truque válido de alto elfo.');
- const speedFeet=c.armor==='chain'&&attributes[0]<13&&raceFamily(raceId)!=='dwarf'?r.speed-10:r.speed;
- const spellcasting=c.spell?(()=>{const [ability,slots,cantrips,known,mode]=c.spell,m=modifiers[ability],preset=spellPresets[classId],prepared=['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0;return {suggestedCantrips:preset[0],suggestedSpells:mode==='preparadas'?preset[1].slice(0,prepared):preset[1],suggestedPrepared:classId==='wizard'?preset[1].slice(0,prepared):[],ability:names[ability],slots,cantrips,mode,known,prepared:['cleric','druid','wizard'].includes(classId)?Math.max(1,1+m):0,saveDC:10+m,attack:2+m,domainSpells:classId==='cleric'?['Bênção','Curar Ferimentos']:[]};})():null;
- return {edition:2014,level:1,name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:activeSubclass,plannedSubclass,background:'Acólito',
- base:[...base],attributes,modifiers,racial,feat,proficiency:2,hp:Math.max(1,c.hp+con+(raceId==='dwarf'?1:0)+(classId==='sorcerer'?1:0)),
- initiative:dex,armorClass:ac,speedFeet,size:r.size,passivePerception:10+skillValues['Percepção'],
- saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?2:0)])),saveProficiencies:c.saves.map(i=>names[i]),
- skills:skillValues,proficient,expertise,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:2+attackMod,damageBonus,spellcasting,
- ancestry:ancestry?{dragon,damage:ancestry[0],resistance:ancestry[0],area:ancestry[1],save:ancestry[2],dc:10+con,dice:'2d6'}:null,
- sorceryDragon:classId==='sorcerer'?sorceryDragon:null,racialCantrip:raceId==='elf'?{name:highCantrip,ability:'Inteligência'}:raceId==='drow'?{name:'Luzes Dançantes',ability:'Carisma'}:raceId==='forestGnome'?{name:'Ilusão Menor',ability:'Inteligência'}:raceId==='tiefling'?{name:'Taumaturgia',ability:'Carisma'}:null};
+ const speedFeet=r.speed-(armor==='chain'&&attributes[0]<13&&raceFamily(raceId)!=='dwarf'?10:0)
+  +(classId==='monk'&&level>=2||classId==='barbarian'&&level===5?10:0);
+ const casting=c.spell||['ranger','paladin','fighter','rogue'].includes(classId)?castingProgression(classId,activeSubclass?.id,level):null;
+ const spellcasting=casting?(()=>{
+  const [ability,,,,mode]=c.spell??({paladin:[5,0,0,0,'preparadas'],ranger:[4,0,0,0,'conhecidas']}[classId]??[3,0,0,0,'conhecidas']);
+  const m=modifiers[ability];
+  const [starterCantrips,starterSpells]=spellPresets[classId]??(classId==='rogue'?[['Mãos Mágicas','Ilusão Menor','Prestidigitação Arcana'],['Disfarçar-se','Sono','Encontrar Familiar','Imagem Silenciosa']]:[['Raio de Fogo','Proteção contra Lâminas'],['Escudo Arcano','Mísseis Mágicos','Encontrar Familiar','Absorver Elementos']]);
+  const prepared=mode==='preparadas'||classId==='wizard'?Math.max(1,m+(['artificer','paladin'].includes(classId)?Math.floor(level/2):level)):0;
+  const extensions=(laterSpellPresets[classId]??[]).slice(0,casting.slotsByCircle.length-1).flat();
+  const spellList=[...starterSpells,...extensions];
+  const alwaysPrepared=['cleric','paladin','druid','artificer'].includes(classId);
+  const {granted,expanded,cantrips}=specialtyMagic(classId,activeSubclass?.id,level,specialtyValue);
+  const bonusCantrips=[...(activeSubclass?.bonusCantrips??[]),...cantrips];
+  const suggestedCount=classId==='wizard'?casting.known:prepared||casting.known;
+  return {...casting,suggestedCantrips:starterCantrips,suggestedSpells:spellList.slice(0,suggestedCount),
+   suggestedPrepared:classId==='wizard'?spellList.slice(0,prepared):[],ability:names[ability],
+   slots:casting.slotsByCircle[(casting.pactCircle||1)-1],mode,prepared,saveDC:8+proficiency+m,attack:proficiency+m,
+   domainSpells:classId==='cleric'?granted:[],specialtySpells:classId!=='cleric'&&alwaysPrepared?granted:[],bonusSpells:alwaysPrepared?[]:granted,
+   expandedSpells:expanded,...(bonusCantrips.length?{bonusCantrips}:{})};
+ })():null;
+ const progress=Array.from({length:level-1},(_,i)=>i+2).map(lvl=>({
+  level:lvl,features:[...(classProgression[classId][lvl]??[]),...(lvl===4?[advancementFeat?'Talento escolhido: '+advancementFeat+'.':'Aumento de Atributo: +2 pontos distribuídos em um ou dois atributos.']:[])]
+ }));
+ if(fightingStyle&&classId!=='fighter')progress[0].features.push('Estilo escolhido: '+fightingStyle+'.');
+ if(pactBoon)progress[1].features.push('Dádiva escolhida: '+pactBoon+'. '+pactBenefit(pactBoon));
+ const extraHP=(raceId==='dwarf'?1:0)+(draconic?1:0);
+ const hp=(Math.max(1,c.hp+con)+(level-1)*Math.max(1,c.hp/2+1+con))+level*extraHP;
+ const initiative=dex+(classId==='rogue'&&activeSubclass?.id==='swashbuckler'?modifiers[5]:classId==='wizard'&&['chronurgy','war-magic'].includes(activeSubclass?.id)?modifiers[3]:classId==='ranger'&&activeSubclass?.id==='gloom-stalker'?wis:0);
+ const attacksPerAction=level===5&&(['barbarian','fighter','monk','paladin','ranger'].includes(classId)||(classId==='artificer'&&['armorer','battle-smith'].includes(activeSubclass?.id)))?2:1;
+ const criticalRange=classId==='fighter'&&activeSubclass?.id==='champion'?19:20;
+ return {edition:2014,level,xp:[0,300,900,2700,6500][level-1],name:String(name).trim().slice(0,80),race:r.name,subrace:r.branch,class:c.name,subclass:activeSubclass?.name??'',plannedSubclass,background:'Acólito',
+ base:[...base],attributes,modifiers,racial,feat,advancementFeat,abilityIncreases:[...abilityIncreases],advancementComplete:abilityIncreases.length===availableIncreases,proficiency,hp,hitDice:level+'d'+c.hp,fightingStyle,pactBoon,specialty:specialty?{label:specialty.label,value:specialtyValue}:null,
+ initiative,armorClass:ac,speedFeet,size:r.size,passivePerception:10+skillValues['Percepção'],
+ saves:Object.fromEntries(names.map((n,i)=>[n,modifiers[i]+(c.saves.includes(i)?proficiency:0)])),saveProficiencies:c.saves.map(i=>names[i]),
+ skills:skillValues,proficient,expertise,bonusSkills,languages:[...baseLang,...extraLanguages],traits,equipment,weapon:c.weapon,damageDie:c.die,attackBonus:proficiency+attackMod+(fightingStyle==='Arquearia'&&rangedWeapons.has(c.weapon)?2:0),damageBonus,attacksPerAction,criticalRange,spellcasting,progress,subclassFeatures:unlockedSubclassFeatures,
+ ancestry:ancestry?{dragon,damage:ancestry[0],resistance:ancestry[0],area:ancestry[1],save:ancestry[2],dc:8+proficiency+con,dice:'2d6'}:null,
+ sorceryDragon:draconic?sorceryDragon:null,racialCantrip:raceId==='elf'?{name:highCantrip,ability:'Inteligência'}:raceId==='drow'?{name:'Luzes Dançantes',ability:'Carisma'}:raceId==='forestGnome'?{name:'Ilusão Menor',ability:'Inteligência'}:raceId==='tiefling'?{name:'Taumaturgia',ability:'Carisma'}:null};
 }

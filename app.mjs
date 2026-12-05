@@ -1,9 +1,13 @@
-import {names,standard,races,raceFamily,raceProfile,extraLanguageSlots,classes,subclasses,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
+import {names,standard,races,raceFamily,raceProfile,extraLanguageSlots,classes,subclassOptions,racialIncreases,suggestRacialAssignments,skills,languages,dragons,highCantrips,suggested,skillOptions,subclassSkillOptions,buildSheet,generateCharacterName,genderLabels} from './rules.mjs';
 import {getClassStory,classStoryOriginId} from './class-stories.mjs';
+import {getWarlockPatronStory} from './warlock-patron-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
 import {originLore} from './origin-lore.mjs';
+import {classProgression,fightingStyles,pactBoons,specialtyChoice,specialtyMagic} from './class-progression.mjs';
 const get=id=>document.getElementById(id);
 const form=get('builder');
+const levelControl=get('character-level');
+const characterLevel=()=>Number(levelControl.value);
 let pendingRace=null,selectedRace=null,selectedGender=null,selectedClass=null,selectedSubclass=null,subclassDone=false,bonusControls=[],racialAssignments=[];
 let selectedDragon=null;
 let lastGeneratedName=null;
@@ -11,16 +15,17 @@ const setOptions=(select,entries,picked)=>{select.replaceChildren();for(const [v
 const pairs=list=>list.map(v=>[v,v]);
 function choice(where,title,items,picked){const l=document.createElement('label');l.append(title);const s=document.createElement('select');setOptions(s,items,picked);l.append(s);where.append(l);return s;}
 const attributes=names.map((n,i)=>choice(get('attributes'),n,pairs(standard),suggested('fighter')[i]));
+const advancementControls=[1,2].map(i=>choice(get('advancement-attributes'),'Ponto '+i,[['','Escolher atributo'],...names.map((n,j)=>[j,n])],''));
 const attributeTotals=attributes.map(select=>{
  const o=document.createElement('small');o.className='score-detail';o.textContent='Base '+select.value+' · bônus +0';select.parentElement.append(o);return o;
 });
 let previousAttributes=attributes.map(x=>x.value);
-let extras={},classSkills=[],racialSkills=[],expertise=[],extraLanguages=[],sheet;
+let extras={},classSkills=[],racialSkills=[],subclassSkills=[],expertise=[],extraLanguages=[],sheet;
 function options(reset=true){
  const race=selectedRace, cls=selectedClass, c=classes[cls];
  const box=get('choices');
- const old=extras;const oldClass=classSkills.map(x=>x.value),oldRace=racialSkills.map(x=>x.value),oldExpertise=expertise.map(x=>x.value),oldLang=extraLanguages.map(x=>x.value);
- box.replaceChildren();extras={};classSkills=[];racialSkills=[];expertise=[];extraLanguages=[];
+ const old=extras;const oldClass=classSkills.map(x=>x.value),oldRace=racialSkills.map(x=>x.value),oldSubclass=subclassSkills.map(x=>x.value),oldExpertise=expertise.map(x=>x.value),oldLang=extraLanguages.map(x=>x.value);
+ box.replaceChildren();extras={};classSkills=[];racialSkills=[];subclassSkills=[];expertise=[];extraLanguages=[];
  const keep=(items,oldValue,index)=>!reset&&items.includes(oldValue)?oldValue:items[index];
  const dest=skillOptions(race,cls);
  for(let i=0;i<c.skillCount;i++)classSkills.push(choice(box,'Perícia de classe '+(i+1),pairs(dest),keep(dest,oldClass[i],i)));
@@ -30,37 +35,68 @@ function options(reset=true){
   for(let i=0;i<(race==='halfElf'?2:1);i++)racialSkills.push(choice(box,'Perícia racial '+(i+1),pairs(options),keep(options,oldRace[i],i)));
  }
  if(race==='elf')extras.cantrip=choice(box,'Truque de alto elfo',pairs(highCantrips),reset?'Mãos Mágicas':old.cantrip?.value);
- if(cls==='sorcerer')extras.sorceryDragon=choice(box,'Linhagem do feiticeiro',pairs(Object.keys(dragons)),reset?'Vermelho':old.sorceryDragon?.value);
- if(cls==='rogue'){
-  const base=Array.from(new Set([...fixed,...racialSkills.map(s=>s.value),'Ferramentas de ladrão']));
+ const level=characterLevel();
+ const styles=cls==='fighter'||level>=2?fightingStyles[cls]:null;
+ if(styles)extras.fightingStyle=choice(box,'Estilo de luta',pairs(styles),keep(styles,old.fightingStyle?.value,0));
+ if(cls==='warlock'&&level>=3)extras.pactBoon=choice(box,'Dádiva do pacto',pairs(pactBoons),keep(pactBoons,old.pactBoon?.value,0));
+ const specialty=specialtyChoice(cls,selectedSubclass,level);
+ if(specialty)extras.specialty=choice(box,specialty.label,pairs(specialty.values),keep(specialty.values,old.specialty?.value,0));
+ const trained=[...fixed,...racialSkills.map(s=>s.value)];
+ const subclassTraining=subclassSkillOptions(cls,selectedSubclass,level,trained);
+ if(subclassTraining){
+  const preserved=reset?[]:oldSubclass.filter(value=>subclassTraining.pool.includes(value));
+  const picks=[...new Set([...preserved,...subclassTraining.pool])];
+  for(let i=0;i<subclassTraining.count;i++)subclassSkills.push(choice(box,'Perícia da subclasse '+(i+1),pairs(subclassTraining.pool),picks[i]));
+ }
+ const isDraconic=cls==='sorcerer'&&selectedSubclass==='draconic';
+ if(isDraconic)extras.sorceryDragon=choice(box,'Linhagem do feiticeiro',pairs(Object.keys(dragons)),!reset&&old.sorceryDragon?old.sorceryDragon.value:'Vermelho');
+ if(cls==='rogue'||(cls==='bard'&&characterLevel()>=3)){
+  const base=Array.from(new Set([...trained,...subclassSkills.map(s=>s.value),...(cls==='rogue'?['Ferramentas de ladrão']:[])]));
   for(let i=0;i<2;i++)expertise.push(choice(box,'Especialização '+(i+1),pairs(base),keep(base,oldExpertise[i],i+2)));
  }
- const lang=languages.filter(x=>!raceProfile(race).languages.includes(x)&&!(cls==='sorcerer'&&x==='Dracônico'));
+ const classLanguage=isDraconic||selectedSubclass==='drakewarden'&&characterLevel()>=3?'Dracônico':cls==='sorcerer'&&selectedSubclass==='storm'?'Primordial':'';
+ const lang=languages.filter(x=>!raceProfile(race).languages.includes(x)&&x!==classLanguage);
  const n=extraLanguageSlots(race);
- for(let i=0;i<n;i++)extraLanguages.push(choice(box,'Idioma adicional '+(i+1),pairs(lang),keep(lang,oldLang[i],i)));
+ const kept=reset?[]:oldLang.filter(value=>lang.includes(value));
+ const picks=[...new Set([...kept,...lang])];
+ for(let i=0;i<n;i++)extraLanguages.push(choice(box,'Idioma adicional '+(i+1),pairs(lang),picks[i]));
 }
 const signed=n=>n>=0?'+'+n:String(n);
 function put(where,label,value){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,value);where.append(p);}
-const ready=s=>Boolean(s?.racial.complete&&(!s.feat||s.feat.ready));
+const ready=s=>Boolean(s?.racial.complete&&s.advancementComplete&&(!s.feat||s.feat.ready));
 function show(){
  showSuggestion();
+ const level=characterLevel();
+ const useFeat=level>=4&&get('advancement-mode').value==='feat';
+ const advancementFeat=useFeat?get('advancement-feat').value:'';
+ get('advancement-choices').hidden=level<4;
+ get('advancement-attributes').hidden=useFeat;
+ get('advancement-feat-wrap').hidden=!useFeat;
+ const abilityIncreases=level<4||useFeat?[]:advancementControls.filter(x=>x.value!=='').map(x=>Number(x.value));
  get('variant-human').hidden=selectedRace!=='humanVariant';
  get('feat-manual-wrap').hidden=get('feat-choice').value!=='manual';
  const pane=get('sheet');pane.replaceChildren();get('error').textContent='';
  try{
-  sheet=buildSheet({name:get('name').value,raceId:selectedRace,classId:selectedClass,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
-  subclassId:selectedSubclass,racialAssignments,variantFeat:get('feat-choice').value,variantFeatName:get('feat-name').value,dragon:selectedDragon??undefined,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value});
+  sheet=buildSheet({name:get('name').value,raceId:selectedRace,classId:selectedClass,base:attributes.map(x=>Number(x.value)),classSkills:classSkills.map(x=>x.value),extraSkills:racialSkills.map(x=>x.value),bonusSkills:subclassSkills.map(x=>x.value),expertise:expertise.map(x=>x.value),extraLanguages:extraLanguages.map(x=>x.value),
+  subclassId:selectedSubclass,level,abilityIncreases,advancementFeat,racialAssignments,variantFeat:get('feat-choice').value,variantFeatName:get('feat-name').value,dragon:selectedDragon??undefined,highCantrip:extras.cantrip?.value,sorceryDragon:extras.sorceryDragon?.value,
+  fightingStyle:extras.fightingStyle?.value,pactBoon:extras.pactBoon?.value,specialtyValue:extras.specialty?.value});
   const s=sheet;
   if(selectedGender)s.gender=selectedGender;
   get('generate-name').disabled=!selectedRace||!selectedGender;
-  attributeTotals.forEach((o,i)=>o.textContent='Base '+s.base[i]+' + '+s.racial.bonus[i]+' = '+s.attributes[i]);
-  put(pane,s.name||'Personagem',[s.race,s.subrace,s.class,s.subclass,s.background,'Nível 1'].filter(Boolean).join(' · '));
+  attributeTotals.forEach((o,i)=>{
+   const progression=s.abilityIncreases.filter(value=>value===i).length;
+   o.textContent='Base '+s.base[i]+' + '+s.racial.bonus[i]+(progression?' + '+progression+' do nível':'')+' = '+s.attributes[i];
+  });
+  put(pane,s.name||'Personagem',[s.race,s.subrace,s.class,s.subclass,s.background,'Nível '+s.level].filter(Boolean).join(' · '));
   if(s.gender)put(pane,'Gênero',genderLabels[s.gender]);
-  if(s.plannedSubclass)put(pane,'Subclasse planejada',s.plannedSubclass.name+' · nível '+s.plannedSubclass.level+' (sem benefícios no nível 1)');
+  if(s.plannedSubclass)put(pane,'Subclasse planejada',s.plannedSubclass.name+' · ativa a partir do nível '+s.plannedSubclass.level);
+  if(s.specialty)put(pane,s.specialty.label,s.specialty.value);
   if(s.feat?.name)put(pane,'Talento',s.feat.name+(s.feat.mode==='manual'?' (registro manual; efeitos não calculados)':''));
+  if(s.advancementFeat)put(pane,'Talento do nível 4',s.advancementFeat+' (efeitos registrados à mesa)');
   put(pane,'Combate',s.hp+' PV · CA '+s.armorClass+' · Iniciativa '+signed(s.initiative)+' · '+s.speedFeet+' pés');
+  put(pane,'Progressão',s.hitDice+' dados de vida · Proficiência '+signed(s.proficiency)+' · '+s.xp.toLocaleString('pt-BR')+' XP para o nível');
   put(pane,'Atributos',names.map((n,i)=>n+' '+s.attributes[i]+' ('+signed(s.modifiers[i])+')').join(' · '));
-  put(pane,'Ataque',s.weapon+' '+signed(s.attackBonus)+' · '+s.damageDie+' '+signed(s.damageBonus));
+  put(pane,'Ataque',s.weapon+' '+signed(s.attackBonus)+' · '+s.damageDie+' '+signed(s.damageBonus)+(s.attacksPerAction>1?' · '+s.attacksPerAction+' ataques por ação Atacar':'')+(s.criticalRange===19?' · crítico em 19–20':''));
   put(pane,'Salvaguardas',Object.entries(s.saves).map(([n,v])=>n+' '+signed(v)+(s.saveProficiencies.includes(n)?' *':'')).join(' · '));
   put(pane,'Perícias treinadas',s.proficient.map(p=>p+' '+signed(s.skills[p])).join(' · '));
   put(pane,'Percepção passiva',String(s.passivePerception));
@@ -68,6 +104,10 @@ function show(){
   put(pane,'Idiomas',s.languages.join(' · '));
   put(pane,'Kit de combate',s.equipment.join(' · '));
   put(pane,'Traços',s.traits.join(' · '));
+  for(const step of s.progress){
+   const features=[...step.features,...s.subclassFeatures.filter(feature=>feature.level===step.level).map(feature=>feature.text)];
+   if(features.length)put(pane,'Nível '+step.level,features.join(' · '));
+  }
   if(s.ancestry){
    put(pane,'Sopro',s.ancestry.dragon+' · '+s.ancestry.dice+' '+s.ancestry.damage+' · '+s.ancestry.area+' · '+s.ancestry.save+' CD '+s.ancestry.dc);
    put(pane,'Resistência dracônica',s.ancestry.resistance);
@@ -75,20 +115,26 @@ function show(){
   if(s.racialCantrip)put(pane,'Truque racial',s.racialCantrip.name+' ('+s.racialCantrip.ability+')');
   if(s.spellcasting){
    const m=s.spellcasting;
-   put(pane,'Conjuração',m.ability+' · CD '+m.saveDC+' · Ataque '+signed(m.attack)+' · '+firstCircleSlots(m.slots));
-   put(pane,'Truques sugeridos',m.suggestedCantrips.join(' · '));
+   const slots=m.slotsByCircle.flatMap((count,i)=>count?[count+' × '+(i+1)+'º círculo']:[]).join(' · ');
+   put(pane,m.pactCircle?'Magia de Pacto':'Conjuração',m.ability+' · CD '+m.saveDC+' · Ataque '+signed(m.attack)+' · '+slots);
+   if(m.cantrips)put(pane,'Truques ('+m.cantrips+' disponíveis)',m.suggestedCantrips.join(' · '));
+   if(m.bonusCantrips?.length)put(pane,'Truques da subclasse',m.bonusCantrips.join(' · '));
    put(pane,'Magias sugeridas ('+m.mode+')',m.suggestedSpells.join(' · '));
    if(m.suggestedPrepared.length)put(pane,'Preparo inicial sugerido',m.suggestedPrepared.join(' · '));
    if(m.domainSpells.length)put(pane,'Sempre preparadas (domínio)',m.domainSpells.join(' · '));
+   if(m.specialtySpells.length)put(pane,'Sempre preparadas (subclasse)',m.specialtySpells.join(' · '));
+   if(m.bonusSpells.length)put(pane,'Magias adicionais da subclasse',m.bonusSpells.join(' · '));
+   if(m.expandedSpells.length)put(pane,'Opções adicionais ao aprender magias',m.expandedSpells.join(' · '));
   }
  }catch(e){sheet=null;get('error').textContent=e.message;}
  if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de exportar.';
- if(sheet?.racial.complete&&sheet.feat&&!sheet.feat.ready)get('error').textContent=sheet.feat.mode==='srd'?'Agarrador exige Força 13.':'Informe um talento para o Humano variante.';
+ if(sheet?.racial.complete&&sheet.feat&&!sheet.feat.ready)get('error').textContent=sheet.feat.mode==='srd'?'Agarrador exige Força 13.':'Informe um talento para o personagem.';
+ if(sheet?.racial.complete&&(!sheet.feat||sheet.feat.ready)&&!sheet.advancementComplete)get('error').textContent=useFeat?'Informe o talento do nível 4 antes de exportar.':'Distribua os dois pontos de atributo do nível 4 antes de exportar.';
  for(const id of ['export','print'])get(id).disabled=!ready(sheet);
 }
 function showSuggestion(){
  const box=get('racial-suggestion');box.replaceChildren();
- if(!selectedRace||!selectedClass||selectedRace==='human')return;
+ if(!selectedRace||!selectedClass)return;
  const base=attributes.map(x=>Number(x.value));
  const suggestion=suggestRacialAssignments(selectedRace,selectedClass,base);
  const line=document.createElement('span');line.textContent='Sugestão para '+classes[selectedClass].name+': '+suggestion.map((v,i)=>'+'+racialIncreases(selectedRace)[i]+' '+names[v]).join(' · ');
@@ -100,14 +146,6 @@ function showBonuses(){
  const box=get('racial-destinations');box.replaceChildren();bonusControls=[];
  if(!selectedRace)return;
  const amounts=racialIncreases(selectedRace);
- if(selectedRace==='human'){
-  const text=document.createElement('p');text.className='note';
-  text.textContent=racialAssignments.length?'Aplicados: +1 nos seis atributos.':'O humano padrão tem seis aumentos de +1. Como não podem se acumular, cada atributo recebe um.';
-  const b=document.createElement('button');b.type='button';b.className='secondary';
-  b.textContent=racialAssignments.length?'Limpar aumentos':'Aplicar +1 aos seis atributos';
-  b.addEventListener('click',()=>{racialAssignments=racialAssignments.length?[]:[0,1,2,3,4,5];showBonuses();box.querySelector('button').focus();show();});
-  box.append(text,b);return;
- }
  amounts.forEach((n,i)=>bonusControls.push(choice(box,'Aumento '+(i+1)+': +'+n,[['','Escolher atributo'],...names.map((v,i)=>[i,v])],racialAssignments[i]??'')));
  disableUsedDestinations();
 }
@@ -116,14 +154,14 @@ function disableUsedDestinations(){
 }
 function recommend(){suggested(selectedClass).forEach((n,i)=>attributes[i].value=n);previousAttributes=attributes.map(x=>x.value);}
 form.addEventListener('submit',e=>e.preventDefault());
-form.addEventListener('input',e=>{if(e.target===get('name')||e.target===get('feat-name'))show()});
+form.addEventListener('input',e=>{if(['name','feat-name','advancement-feat'].includes(e.target.id))show()});
 form.addEventListener('change',e=>{
  if(bonusControls.includes(e.target)){
   racialAssignments=bonusControls.map(x=>x.value===''?null:Number(x.value));disableUsedDestinations();
  }
  const idx=attributes.indexOf(e.target);
  if(idx>=0){const swapped=previousAttributes.indexOf(e.target.value);if(swapped>=0&&swapped!==idx)attributes[swapped].value=previousAttributes[idx];previousAttributes=attributes.map(x=>x.value);}
- if(classSkills.includes(e.target)||racialSkills.includes(e.target)){
+ if(classSkills.includes(e.target)||racialSkills.includes(e.target)||subclassSkills.includes(e.target)&&selectedClass==='bard'){
   const where=Array.from(get('choices').querySelectorAll('select')).indexOf(e.target);
   options(false);get('choices').querySelectorAll('select')[where]?.focus();
  }
@@ -145,6 +183,7 @@ get('export').addEventListener('click',()=>{
 });
 get('print').addEventListener('click',()=>{if(ready(sheet))window.print()});
 function go(step,moveFocus=true){
+ if(step===4)showSubclassButtons();
  document.body.dataset.screen=step===1?'race':step===2?'subrace':'builder';
  for(let i=1;i<=5;i++)get('step-'+i).hidden=i!==step;
  for(const tab of document.querySelectorAll('[data-step]')){
@@ -155,7 +194,8 @@ function go(step,moveFocus=true){
  }
  const confirmed=selectedRace&&raceFamily(selectedRace)===pendingRace;
  const race=pendingRace?raceProfile(confirmed?selectedRace:pendingRace):null;
- get('selection').textContent=[race?[race.name,confirmed?(selectedRace==='dragonborn'?selectedDragon:race.branch):null].filter(Boolean).join(' · '):null,confirmed&&selectedClass?classes[selectedClass].name:null,confirmed&&selectedSubclass?subclasses[selectedClass].name:null].filter(Boolean).join(' / ');
+ const subclass=selectedSubclass?subclassOptions(selectedClass).find(option=>option.id===selectedSubclass):null;
+ get('selection').textContent=[race?[race.name,confirmed?(selectedRace==='dragonborn'?selectedDragon:race.branch):null].filter(Boolean).join(' · '):null,confirmed&&selectedClass?classes[selectedClass].name:null,confirmed?subclass?.name:null].filter(Boolean).join(' / ');
  for(const b of document.querySelectorAll('[data-race]'))b.setAttribute('aria-pressed',String(b.dataset.race===pendingRace));
  for(const b of document.querySelectorAll('.origin-tile'))b.setAttribute('aria-pressed',String(b.dataset.subrace===selectedRace&&(!b.dataset.dragon||b.dataset.dragon===selectedDragon)));
  for(const b of document.querySelectorAll('[data-class]'))b.setAttribute('aria-pressed',String(b.dataset.class===selectedClass));
@@ -212,8 +252,7 @@ const originCards={
   ["forestGnome","Gnomo da Floresta","gnomo-da-floresta","Conhecemos Ilusão Menor, lançada com Inteligência. Por sons e gestos, conseguimos transmitir ideias simples a bestas Pequenas ou menores. Não estamos lançando Falar com Animais, nem garantindo que elas nos entendam como entenderiam uma conversa entre pessoas."]
  ],
  human:[
-  ["human","Humano padrão","humano-padrao","Recebemos +1 em cada um dos seis atributos. É uma largada equilibrada: não ganhamos a perícia nem o talento racial extras da variante. Seis +1 e nenhum talento? Pois é. Pelo menos não passamos meia hora escolhendo qual."],
-  ["humanVariant","Humano variante","humano-variante","Com a permissão do mestre, escolhemos dois atributos diferentes para receber +1, uma perícia e um talento. Não recebemos o +1 nos seis atributos do humano padrão."]
+  ["humanVariant","Humano","humano-variante","Nas praças e oficinas, aprendemos com gente de muitos lugares e levamos esses ofícios conosco quando partimos em viagem."]
  ],
  halfElf:[
   ["halfElf","Meio-elfo","meio-elfo","Escolhemos duas perícias e enxergamos no escuro até 60 pés. Temos vantagem nas salvaguardas contra ficar enfeitiçados, e a magia não consegue nos adormecer. Nossa versatilidade não determina a classe que escolhemos."]
@@ -222,11 +261,11 @@ const originCards={
   ["halfOrc","Meio-orc","meio-orc","Temos proficiência em Intimidação. Uma vez por descanso longo, podemos ficar com 1 PV quando cairíamos a 0 sem morrer na hora. Num crítico com uma arma corpo a corpo, rolamos mais um dado de dano da arma."]
  ],
  tiefling:[
-  ["tiefling","Tiefling","tiefling","Temos resistência ao fogo e conhecemos Taumaturgia, usando Carisma. Depois do nível 1, ganhamos Repreensão Infernal no nível 3 e Escuridão no 5. A herança infernal não é um pacto, nem nos obriga a ser Bruxos."]
+  ["tiefling","Tiefling","tiefling","Temos resistência ao fogo e conhecemos Taumaturgia, usando Carisma. Depois do nível 1, ganhamos Repreensão Infernal no nível 3 e Escuridão no 5. A herança infernal não é um pacto, nem nos obriga a seguir o caminho de um Warlock."]
  ],
  dragonborn:dragonCards
 };
-function originPortrait(art){
+function originPortrait(art,onError){
  const portrait=document.createElement('span');
  portrait.className='origin-portrait';
  portrait.dataset.gender=selectedGender;
@@ -235,7 +274,7 @@ function originPortrait(art){
  const wide=art==='humano-variante';
  img.width=wide?1536:1024;img.height=wide?1024:768;
  img.alt='';img.decoding='sync';
- img.onerror=()=>{portrait.hidden=true;};
+ img.onerror=()=>{portrait.hidden=true;onError?.();};
  img.src='./assets/portraits/subraces/'+art+'.webp';
  portrait.append(img);
  return portrait;
@@ -250,12 +289,16 @@ function openOriginPreview(id,title,art,aptitudes,dragon=null){
  get('origin-preview-habitat').textContent=habitat;
  get('origin-preview-relations').textContent=relations;
  get('origin-preview-cosmology').textContent=cosmology;
- get('origin-preview-art').replaceChildren(originPortrait(art));
+ const select=get('origin-preview-select'),fallback=get('origin-preview-art-fallback');
+ fallback.hidden=true;
+ const portrait=originPortrait(art,()=>{if(portrait.isConnected)fallback.hidden=false;});
+ select.setAttribute('aria-label','Escolher '+title+' e ir para Classe');
+ select.replaceChildren(portrait,fallback);
  originPreview.showModal();
  get('origin-preview-body').scrollTop=0;
 }
 get('origin-preview-back').addEventListener('click',()=>originPreview.close());
-get('origin-preview-confirm').addEventListener('click',()=>{
+get('origin-preview-select').addEventListener('click',()=>{
  if(!originPreview.open||!previewOrigin)return;
  const {id,dragon}=previewOrigin;
  originPreview.close();
@@ -268,7 +311,7 @@ function originCard(id,title,art,aptitudes,dragon=null){
  button.setAttribute('aria-pressed',String(selectedRace===id&&(!dragon||dragon===selectedDragon)));
  button.setAttribute('aria-haspopup','dialog');
  button.prepend(originPortrait(art));
- const distinction=dragon?'Resistência: '+dragons[dragon][0]:id==='human'?'+1 nos seis atributos':id==='humanVariant'?'Dois +1, uma perícia e um talento':'';
+ const distinction=dragon?'Resistência: '+dragons[dragon][0]:'';
  if(distinction){
   const badge=document.createElement('span');badge.className='origin-distinction';badge.textContent=distinction;
   button.append(badge);
@@ -277,12 +320,12 @@ function originCard(id,title,art,aptitudes,dragon=null){
 function showSubraceScreen(id){
  pendingRace=id;
  const box=get('subrace-buttons'), cards=Object.hasOwn(originCards,id)?originCards[id]:null;
- get('step-2').querySelector('h2').textContent=id==='dragonborn'?'Escolha a ancestralidade dracônica':'Escolha a sub-raça';
+ get('step-2').querySelector('h2').textContent=id==='dragonborn'?'Escolha a ancestralidade dracônica':id==='human'?'Confirme a origem':'Escolha a sub-raça';
  box.replaceChildren();
  box.classList.toggle('origin-gallery',Boolean(cards));
  box.classList.toggle('dragon-gallery',id==='dragonborn');
  if(cards){
-  get('subrace-note').textContent=id==='dragonborn'?'A ancestralidade determina o tipo de dano do sopro e a resistência.':id==='human'?'Padrão e variante mudam as regras, não a cultura.':cards.length===1?'Esta raça não tem sub-raça neste catálogo. Confira o retrato e siga para a classe.':'Escolha uma origem para ver o retrato de perto. Sua classe vem depois.';
+  get('subrace-note').textContent=id==='dragonborn'?'A ancestralidade determina o tipo de dano do sopro e a resistência.':id==='human'?'Confira o retrato e siga para a classe.':cards.length===1?'Esta raça não tem sub-raça neste catálogo. Confira o retrato e siga para a classe.':'Escolha uma origem para ver o retrato de perto. Sua classe vem depois.';
   for(const card of cards)originCard(...card);
  }else{
   get('subrace-note').textContent='Continue para escolher a classe.';
@@ -301,25 +344,21 @@ function addRacePortraits(button,id){
  button.prepend(art);
 }
 const racePreview=get('race-preview');
-const genderOptions=[...racePreview.querySelectorAll('input[name="preview-gender"]')];
-const chosenGender=()=>genderOptions.find(input=>input.checked)?.value;
+const genderOptions=[...racePreview.querySelectorAll('button[data-gender]')];
 let previewRace=null;
 function openRacePreview(id){
  previewRace=id;
  get('race-preview-heading').textContent=races[id].name;
- for(const input of genderOptions){
-  const img=input.closest('label').querySelector('img');
-  input.checked=selectedGender===input.value;
-  img.onerror=()=>{img.onerror=null;img.src=portraitUrl(id,input.value);};
-  img.src=portraitUrl(id,input.value,true);
+ for(const option of genderOptions){
+  const img=option.querySelector('img'),gender=option.dataset.gender;
+  img.onerror=()=>{img.onerror=null;img.src=portraitUrl(id,gender);};
+  img.src=portraitUrl(id,gender,true);
  }
- get('preview-confirm').disabled=!chosenGender();
  racePreview.showModal();
 }
-racePreview.addEventListener('change',()=>{get('preview-confirm').disabled=!chosenGender();});
 get('preview-back').addEventListener('click',()=>racePreview.close());
-get('preview-confirm').addEventListener('click',()=>{
- const gender=chosenGender(), id=previewRace;
+for(const option of genderOptions)option.addEventListener('click',()=>{
+ const gender=option.dataset.gender, id=previewRace;
  if(!racePreview.open||!id||!gender)return;
  const name=get('name');
  if((pendingRace!==id||selectedGender!==gender)&&lastGeneratedName&&name.value===lastGeneratedName){
@@ -336,6 +375,9 @@ for(const [id,r] of Object.entries(races).sort(([,a],[,b])=>a.name.localeCompare
  addRacePortraits(button,id);
 }
 const classPreview=get('class-preview');
+const classArtPreview=get('class-art-preview');
+const classArtTrigger=get('class-preview-art');
+const enlargedClassArt=get('class-art-preview-image');
 let previewClass=null;
 const classOrder=Object.entries(classes).sort(([,a],[,b])=>a.name.localeCompare(b.name,'pt-BR'));
 function firstCircleSlots(count){
@@ -347,7 +389,13 @@ function classArt(id,format,detail=false){
  const img=document.createElement('img');img.className='class-scene';img.dataset.format=format;
  img.alt=detail?'Cena de '+classes[id].name+' para a origem escolhida.':'';
  if(!detail)img.loading='lazy';img.decoding=detail?'sync':'async';
- img.addEventListener('error',()=>{img.hidden=true;if(detail&&img.isConnected)get('class-preview-art-status').hidden=false;},{once:true});
+ img.addEventListener('error',()=>{
+  img.hidden=true;
+  if(detail&&img.isConnected){
+   classArtTrigger.hidden=true;
+   get('class-preview-art-status').hidden=false;
+  }
+ },{once:true});
  img.src='./assets/portraits/classes/'+key+'.webp';return img;
 }
 function classOriginLabel(){
@@ -370,10 +418,13 @@ function openClassPreview(id){
  const story=getClassStory(selectedRace,id,selectedDragon);
  if(!story)return;
  previewClass=id;
- const c=classes[id], sub=subclasses[id];
+ const c=classes[id], choices=subclassOptions(id);
  get('class-preview-heading').textContent=c.name+' · '+classOriginLabel();
- const art=classArt(id,story.format,true), artBox=get('class-preview-art');
- artBox.replaceChildren();if(art)artBox.append(art);
+ get('class-preview-confirm').textContent=id==='warlock'?'Escolher patrono':'Confirmar e ir para Subclasse';
+ const art=classArt(id,story.format,true);
+ classArtTrigger.replaceChildren();
+ classArtTrigger.hidden=!art;
+ if(art)classArtTrigger.append(art);
  get('class-preview-art-status').hidden=Boolean(art);
  get('class-preview-body').dataset.format=story.format;
  get('class-preview-quote').textContent='“'+story.quote.replaceAll(' — ','\n— ')+'”';
@@ -381,12 +432,23 @@ function openClassPreview(id){
  get('class-preview-hp').textContent=c.hp+' + modificador de Constituição';
  get('class-preview-saves').textContent=c.saves.map(i=>names[i]).join(' e ');
  get('class-preview-skills').textContent=c.skillCount+' à escolha na ficha';
- get('class-preview-subclass').textContent=sub.name+' · nível '+sub.level;
+ const subclassLabel=id==='warlock'?' patronos':' especialidades';
+ get('class-preview-subclass').textContent=choices.length===1?choices[0].name+' · nível '+choices[0].level:choices.length+subclassLabel+' · nível '+choices[0].level;
  const features=get('class-preview-features');
  features.replaceChildren();
  for(const trait of c.traits){
   const entry=document.createElement('li');
   entry.textContent=trait;features.append(entry);
+ }
+ const progress=get('class-preview-progression');
+ progress.replaceChildren();
+ for(let level=2;level<=5;level++){
+  const gained=subclassOptions(id)[0].level===level?['Escolha da subclasse.']:[];
+  const summary=[...gained,...(classProgression[id][level]??[]),...(level===4?['Aumento de Atributo.']:[])];
+  if(!summary.length)continue;
+  const entry=document.createElement('li');
+  entry.textContent='Nível '+level+' · '+summary.join(' ');
+  progress.append(entry);
  }
  const magic=get('class-preview-magic'), spell=get('class-preview-spell');
  magic.hidden=!c.spell;
@@ -404,6 +466,21 @@ function browseClasses(direction){
 }
 get('class-preview-previous').addEventListener('click',()=>browseClasses(-1));
 get('class-preview-next').addEventListener('click',()=>browseClasses(1));
+function openEnlargedArt(art){
+ if(!art||art.hidden||classArtPreview.open)return;
+ const ratio=art.naturalHeight?art.naturalWidth/art.naturalHeight:art.dataset.format==='square'?1:1.5;
+ enlargedClassArt.style.setProperty('--art-ratio',ratio);
+ enlargedClassArt.alt=art.alt;
+ enlargedClassArt.src=art.src;
+ classArtPreview.showModal();
+}
+classArtTrigger.addEventListener('click',()=>{
+ if(classPreview.open)openEnlargedArt(classArtTrigger.querySelector('img'));
+});
+classArtPreview.addEventListener('click',event=>{
+ if(event.target===classArtPreview)classArtPreview.close();
+});
+get('class-art-preview-close').addEventListener('click',()=>classArtPreview.close());
 classPreview.addEventListener('keydown',event=>{
  if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
  event.preventDefault();
@@ -414,15 +491,145 @@ get('class-preview-confirm').addEventListener('click',()=>{
  if(!classPreview.open||!previewClass)return;
  const id=previewClass;classPreview.close();
  if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
- showSubclassButtons();go(4);
+ go(4);
+});
+function pickSubclass(id){
+ selectedSubclass=id;subclassDone=true;options(false);showBonuses();show();go(5);
+}
+const patronPreview=get('patron-preview');
+const patronArtTrigger=get('patron-preview-art-trigger');
+const patronArt=get('patron-preview-art');
+let previewSubclass=null;
+const subclassQuestions={
+ artificer:'Que problema de sua comunidade deu origem ao primeiro protótipo dessa especialidade?',
+ barbarian:'Quem testemunhou sua Fúria tomar essa forma pela primeira vez?',
+ bard:'Qual história de sua terra valeu o convite para aprender com esse colégio?',
+ cleric:'Que pedido de sua comunidade levou você a buscar esse domínio?',
+ druid:'Qual mudança na natureza de sua terra aproximou você desse círculo?',
+ fighter:'Que revés obrigou você a aprender essa maneira de lutar?',
+ monk:'Quem ensinou essa técnica, e que prova marcou o fim do aprendizado?',
+ paladin:'Qual promessa feita a alguém de sua terra levou você a trilhar esse caminho?',
+ ranger:'Que perigo da sua terra ensinou você a desenvolver essa técnica?',
+ rogue:'Qual oportunidade de sua terra revelou que você tinha talento para esse ofício?',
+ sorcerer:'Quem reconheceu primeiro o que havia de incomum na sua magia?',
+ wizard:'Qual fenômeno de sua terra convenceu você a seguir essa tradição?'
+};
+function subclassArtUrl(sub){
+ // As novas prévias podem receber cenas por origem e gênero assim que o catálogo marcar a arte disponível.
+ if(selectedClass!=='warlock'&&!sub.art)return null;
+ const origin=classStoryOriginId(selectedRace,selectedDragon);
+ return './assets/portraits/subclasses/'+selectedClass+'/'+origin+'/'+sub.id+'-'+selectedGender+'.webp';
+}
+function openSubclassPreview(sub){
+ const isWarlock=selectedClass==='warlock';
+ const story=isWarlock?getWarlockPatronStory(selectedRace,selectedDragon,sub.id):null;
+ const classStory=story?null:getClassStory(selectedRace,selectedClass,selectedDragon);
+ previewSubclass=sub.id;
+ const origin=classOriginLabel();
+ get('patron-preview-heading').textContent=sub.name+' · '+origin;
+ const body=get('patron-preview-body');
+ const visual=get('subclass-preview-visual');
+ const url=subclassArtUrl(sub);
+ visual.hidden=!url;
+ body.dataset.format=url?'landscape':'text';
+ const status=get('patron-preview-art-status');
+ patronArtTrigger.hidden=false;status.hidden=true;
+ if(url){
+  patronArt.onerror=()=>{patronArtTrigger.hidden=true;status.hidden=false;};
+  patronArt.alt=sub.name+' · '+origin;
+  patronArt.src=url;
+ }else{
+  patronArt.onerror=null;
+  patronArt.removeAttribute('src');
+ }
+ get('patron-preview-quote').hidden=!(story||classStory);
+ get('patron-preview-quote').textContent=story?.quote??classStory?.quote??'';
+ get('subclass-preview-intro').textContent=story?'Quem é o patrono':'Sobre a subclasse';
+ get('patron-preview-description').textContent=story?.patron??sub.description;
+ const context=get('subclass-preview-context');
+ context.hidden=!classStory;
+ context.textContent=classStory?'Cenário sugerido: '+classStory.place+'. '+subclassQuestions[selectedClass]:'';
+ get('patron-preview-story').hidden=!story;
+ get('patron-preview-bond').textContent=story?.bond??'';
+ get('patron-preview-pact').textContent=story?.example??'';
+ get('subclass-preview-entry').textContent='Recursos no nível '+sub.level;
+ get('patron-preview-feature').textContent=(sub.traitForLevel?.(characterLevel())??sub.trait)+(sub.bonusCantrips?' Truques adicionais: '+sub.bonusCantrips.join(' e ')+'.':'');
+ const level=Math.max(sub.level,characterLevel());
+ const specialty=specialtyChoice(selectedClass,sub.id,level);
+ const {granted,expanded,cantrips}=specialtyMagic(selectedClass,sub.id,level,specialty?.values[0]);
+ const magic=get('subclass-preview-magic');
+ magic.replaceChildren();
+ if(specialty)put(magic,specialty.label,specialty.values.join(' · '));
+ if(granted.length&&!specialty)put(magic,'Magias da subclasse',granted.join(' · '));
+ if(expanded.length&&!specialty)put(magic,'Opções adicionais ao aprender magias',expanded.join(' · '));
+ if(cantrips.length)put(magic,'Truques concedidos',cantrips.join(' · '));
+ const later=get('patron-preview-later');
+ later.replaceChildren();
+ const upcoming=story?story.later.map((text,index)=>({level:[6,10,14][index],text})):(sub.features??[]).slice(1);
+ get('subclass-preview-later-block').hidden=!upcoming.length;
+ get('subclass-preview-later-title').textContent=isWarlock?'Recursos em níveis futuros':'Progressão da subclasse';
+ for(const feature of upcoming){
+  const entry=document.createElement('li');
+  entry.textContent='Nível '+feature.level+' · '+feature.text;later.append(entry);
+ }
+ get('patron-preview-previous').setAttribute('aria-label',isWarlock?'Patrono anterior':'Subclasse anterior');
+ get('patron-preview-next').setAttribute('aria-label',isWarlock?'Próximo patrono':'Próxima subclasse');
+ get('patron-preview-back').textContent=isWarlock?'Voltar aos patronos':'Voltar às subclasses';
+ get('patron-preview-confirm').textContent=isWarlock?'Firmar pacto e ir para Atributos':characterLevel()<sub.level?'Planejar subclasse e ir para Atributos':'Escolher subclasse e ir para Atributos';
+ if(!patronPreview.open)patronPreview.showModal();
+ body.scrollTop=0;
+}
+function browseSubclasses(direction){
+ const choices=subclassOptions(selectedClass);
+ const current=choices.findIndex(sub=>sub.id===previewSubclass);
+ const next=(current+direction+choices.length)%choices.length;
+ openSubclassPreview(choices[next]);
+}
+get('patron-preview-previous').addEventListener('click',()=>browseSubclasses(-1));
+get('patron-preview-next').addEventListener('click',()=>browseSubclasses(1));
+patronPreview.addEventListener('keydown',event=>{
+ if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;
+ event.preventDefault();
+ browseSubclasses(event.key==='ArrowLeft'?-1:1);
+});
+get('patron-preview-back').addEventListener('click',()=>patronPreview.close());
+patronArtTrigger.addEventListener('click',()=>{
+ if(patronPreview.open)openEnlargedArt(patronArt);
+});
+get('patron-preview-confirm').addEventListener('click',()=>{
+ if(!patronPreview.open||!previewSubclass)return;
+ const id=previewSubclass;
+ patronPreview.close();
+ pickSubclass(id);
 });
 function showSubclassButtons(){
  if(!selectedClass)return;
  const box=get('subclass-buttons');box.replaceChildren();
- const sub=subclasses[selectedClass];
- const pick=id=>{selectedSubclass=id;subclassDone=true;showBonuses();show();go(5);};
- tile('subclass-buttons','subclass',sub.id,sub.name,sub.level===1?'Ativa no nível 1':'Planejada · entra no nível '+sub.level,()=>pick(sub.id));
- if(sub.level>1)tile('subclass-buttons','subclass','later','Decidir depois','Continuar sem subclasse planejada',()=>pick(null));
+ const choices=subclassOptions(selectedClass);
+ const isWarlock=selectedClass==='warlock';
+ const level=characterLevel(), entry=choices[0].level;
+ get('subclass-note').textContent=isWarlock?'Escolha o patrono do seu Warlock. O pacto começa no nível 1.':level<entry?'A subclasse entra no nível '+entry+'. Você pode planejá-la ou decidir mais tarde.':'Abra uma subclasse para conhecer seus recursos e confirmar a escolha.';
+ for(const sub of choices){
+  const subtitle=isWarlock?sub.trait:sub.description;
+  const button=tile('subclass-buttons','subclass',sub.id,sub.name,subtitle,()=>openSubclassPreview(sub));
+  button.setAttribute('aria-pressed',String(sub.id===selectedSubclass));
+  button.setAttribute('aria-haspopup','dialog');
+  const url=subclassArtUrl(sub);
+  if(url){
+   button.classList.add('class-tile','patron-tile');
+   const img=document.createElement('img');
+   img.className='class-scene';img.alt='';img.loading='lazy';img.decoding='async';
+   img.addEventListener('error',()=>img.remove(),{once:true});
+   img.src=url;
+   button.prepend(img);
+  }
+ }
+ if(entry>level)tile('subclass-buttons','subclass','later','Decidir depois','Continuar sem subclasse planejada',()=>pickSubclass(null));
 }
+levelControl.addEventListener('change',()=>{
+ if(!selectedSubclass&&characterLevel()>=subclassOptions(selectedClass)[0].level)subclassDone=false;
+ if(subclassDone){options(false);show();}
+ go(4,false);
+});
 for(const tab of document.querySelectorAll('[data-step]'))tab.addEventListener('click',()=>go(Number(tab.dataset.step)));
 go(1,false);

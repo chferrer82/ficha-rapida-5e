@@ -66,7 +66,7 @@ export const originLore={
  tiefling:[
   'Em muitas cidades humanas, famílias tieflings vivem dispersas ou formam comunidades pequenas junto a outros vizinhos. Crescer sem conhecer alguém da mesma origem produz uma experiência bem diferente de crescer cercado por parentes e aliados.',
   'Alguns vizinhos confundem aparência com intenção ou esperam que todo tiefling saiba de pactos. Um companheiro meio-orc pode entender esse tipo de julgamento. Um templo, uma companhia de teatro ou uma família de comerciantes também pode ser o primeiro lugar onde o aventureiro se sente em casa.',
-  'Os Nove Infernos dão contexto a muitas histórias de herança tiefling. Um pacto de bruxo pertence à história pessoal de quem o firma. Na Grande Roda, os domínios infernais e o Abismo são lugares distintos.',
+  'Os Nove Infernos dão contexto a muitas histórias de herança tiefling. Um pacto de Warlock pertence à história pessoal de quem o firma. Na Grande Roda, os domínios infernais e o Abismo são lugares distintos.',
  ],
  dragonborn:[
   'Casas de clã, bairros de comerciantes, rotas de viagem e fortalezas são origens possíveis. Em muitas famílias, o nome do clã é dito primeiro e o nome pessoal vem depois. A cor das escamas pode marcar a linhagem sem determinar onde alguém cresceu.',

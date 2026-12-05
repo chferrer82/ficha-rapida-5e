@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import {rows} from './tools/class-art-queue.mjs';
 import {pendingPrompts,promptLines} from './tools/class-art-prompts.mjs';
 
-test('catálogo de arte é uma fila de 576 prompts distintos, um por arquivo e linha',()=>{
+test('catálogo de arte é uma fila de 598 prompts distintos, um por arquivo e linha',()=>{
  const catalog=rows.map(r=>({...r,status:'pendente'}));
  const jobs=promptLines(catalog).trimEnd().split('\n').map(line=>JSON.parse(line));
- assert.equal(jobs.length,576);
- assert.equal(new Set(jobs.map(j=>j.file)).size,576);
- assert.equal(new Set(jobs.map(j=>j.prompt)).size,576);
+ assert.equal(jobs.length,598);
+ assert.equal(new Set(jobs.map(j=>j.file)).size,598);
+ assert.equal(new Set(jobs.map(j=>j.prompt)).size,598);
  assert.equal(jobs[0].origin,'halfOrc');
  for(const job of jobs){
   assert.equal(job.figures===1,job.format==='square');

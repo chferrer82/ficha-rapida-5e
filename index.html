@@ -51,7 +51,12 @@ body:has(#race-preview[open],#origin-preview[open]){overflow:hidden}
 #origin-preview .race-preview-shell{max-width:68rem}
 #origin-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,2.2rem);align-items:start;padding:.65rem clamp(.75rem,4vw,2.5rem)}
 #origin-preview-art{position:sticky;top:0;display:grid;min-height:0;place-items:center;overflow:hidden;padding:.3rem}
-#origin-preview-art .origin-portrait{width:min(100%,49dvh);border-radius:.75rem}
+#origin-preview-select{display:block;width:min(100%,49dvh);padding:0;border-radius:.75rem;background:transparent;color:inherit}
+#origin-preview-select .origin-portrait{border-radius:inherit}
+#origin-preview-select:hover{border-color:#ffd994}
+#origin-preview-select:focus-visible{outline:2px solid #ffd994;outline-offset:2px}
+#origin-preview-art-fallback{display:block;padding:.75rem}
+#origin-preview-art p{margin:.35rem 0 0;text-align:center;font-size:.9rem}
 .origin-preview-copy{background:#352d26;border:1px solid #766858;border-radius:.8rem;padding:clamp(.75rem,3vw,1.25rem)}
 .origin-preview-copy h3{color:#ffcf86;font:1.25rem Georgia,serif;margin:0 0 .3rem}
 .origin-preview-copy p{margin:0 0 1rem;line-height:1.55;white-space:pre-line}
@@ -59,22 +64,21 @@ body:has(#race-preview[open],#origin-preview[open]){overflow:hidden}
 @media(max-width:40rem){
  #origin-preview-body{grid-template-columns:1fr;align-content:start;gap:.65rem}
  #origin-preview-art{position:static}
- #origin-preview-art .origin-portrait{width:min(85vw,35dvh)}
+ #origin-preview-select{width:min(85vw,35dvh)}
 }
 @media(max-height:28rem){
- #origin-preview-art .origin-portrait{width:min(100%,38dvh)}
+ #origin-preview-select{width:min(100%,38dvh)}
 }
 .race-preview-shell{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:100rem;margin:auto}
 .race-preview-title{padding:.7rem 1rem .35rem;text-align:center}
 .race-preview-title h2{margin:0;font-size:clamp(1.5rem,4vw,2.3rem)}
 .race-preview-title p{margin:.15rem 0 0;color:#e0d3c8}
 .race-preview-pair{margin:0;min-width:0;min-height:0;padding:.3rem clamp(.5rem,2vw,1.25rem);border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.35rem,1.5vw,.9rem)}
-.race-preview-option{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;min-width:0;min-height:0;overflow:hidden;border:2px solid #9b8c7f;border-radius:.75rem;background:#b6aca6;cursor:pointer}
-.race-preview-option:has(:checked){border-color:#ffce83;box-shadow:inset 0 0 0 2px #ffce83}
+.race-preview-option{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;min-width:0;min-height:0;overflow:hidden;padding:0;border:2px solid #9b8c7f;border-radius:.75rem;background:#b6aca6}
+.race-preview-option:hover,.race-preview-option:focus-visible{border-color:#ffce83}
 .race-preview-option img{display:block;width:100%;height:100%;min-height:0;object-fit:contain}
 .race-preview-option span{display:flex;justify-content:center;align-items:center;gap:.45rem;background:#322a24;color:#fff7eb;padding:.6rem .2rem;font-weight:700;font-size:clamp(.85rem,2.8vw,1rem)}
-.race-preview-option input{margin:0;accent-color:#e3aa60}
-.race-preview-option:has(:focus-visible){outline:3px solid #fff2c6;outline-offset:2px}
+.race-preview-option:focus-visible{outline:3px solid #fff2c6;outline-offset:2px}
 .race-preview-actions{display:flex;justify-content:center;gap:.6rem;padding:.65rem 1rem max(.65rem,env(safe-area-inset-bottom))}
 .race-preview-actions button{min-height:44px;min-width:7rem}
 .race-preview-actions button.secondary{border-color:#a69687}
@@ -94,14 +98,14 @@ h1{font-size:clamp(2rem,6vw,4.35rem);line-height:1.12;letter-spacing:.015em}
 .origin-world{border-top:1px solid #ad8750;padding-top:.85rem}
 .origin-world summary{cursor:pointer;color:#694424;font:700 clamp(.87rem,2vw,1.04rem)/1.35 "Cinzel Decorative",Georgia,serif}
 .origin-world[open] summary{margin-bottom:.85rem}
-#class-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
-#class-preview::backdrop{background:#292421}
-body:has(#class-preview[open]){overflow:hidden}
-#class-preview .race-preview-shell{max-width:75rem}
+#class-preview,#patron-preview{color-scheme:light;position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#292421;color:#fff7eb}
+#class-preview::backdrop,#patron-preview::backdrop{background:#292421}
+body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
+#class-preview .race-preview-shell,#patron-preview .race-preview-shell{max-width:75rem}
 .class-preview-stage{min-height:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:stretch;padding-inline:clamp(.25rem,1vw,.6rem)}
 .class-preview-arrow{align-self:center;display:grid;place-items:center;width:clamp(2.75rem,5vw,3.5rem);aspect-ratio:1;padding:0;border:.27rem solid currentColor;border-radius:50%;color:#ffd994;background:#292421;animation:class-arrow-glow 1.8s ease-in-out infinite alternate}
 .class-preview-arrow::before{content:"";width:30%;aspect-ratio:1;border:solid currentColor;border-width:0 .28rem .28rem 0;transform:translateX(-12%) rotate(-45deg)}
-#class-preview-previous::before{transform:translateX(12%) rotate(135deg)}
+.class-preview-arrow.previous::before{transform:translateX(12%) rotate(135deg)}
 .class-preview-arrow:hover,.class-preview-arrow:focus-visible{color:#fff2d4}
 @keyframes class-arrow-glow{from{box-shadow:0 0 .2rem #ffba6166}to{box-shadow:0 0 .85rem #ffba61dd,inset 0 0 .45rem #ffba6166}}
 @media(prefers-reduced-motion:reduce){.class-preview-arrow{animation:none;box-shadow:0 0 .5rem #ffba6199}}
@@ -111,10 +115,21 @@ body:has(#class-preview[open]){overflow:hidden}
 .class-tile>span{font:700 1.05rem/1.4 Georgia,serif;color:#ffe4b6}
 .class-scene{display:block;width:100%;height:auto;object-fit:contain;border-radius:.65rem;background:#1d201d}
 .class-tile .class-scene{height:clamp(6rem,15vw,10rem);object-fit:cover}
-#class-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.8rem);align-items:start;padding:.7rem clamp(.45rem,2vw,1.25rem)}
-#class-preview-body[data-format=landscape]{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.patron-tile .class-scene{height:auto;aspect-ratio:3/2}
+#subclass-buttons:has(.patron-tile){grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+#class-preview-body,#patron-preview-body{min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(.7rem,3vw,1.8rem);align-items:start;padding:.7rem clamp(.45rem,2vw,1.25rem)}
+#class-preview-body[data-format=landscape],#patron-preview-body{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+#patron-preview-body[data-format=text]{grid-template-columns:minmax(0,42rem);justify-content:center}
 .class-visual{position:sticky;top:0}
 .class-visual img{max-height:63dvh}
+.art-preview-trigger{display:block;width:100%;padding:0;background:transparent;border:0;border-radius:.65rem;cursor:zoom-in}
+.art-preview-trigger:focus-visible{outline:2px solid #ffd994;outline-offset:2px}
+#class-art-preview{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#100e0df2}
+#class-art-preview[open]{display:grid;place-items:center}
+#class-art-preview::backdrop{background:#100e0d}
+#class-art-preview-image{display:block;width:min(calc(100vw - 1.5rem),calc((100dvh - 1.5rem) * var(--art-ratio,1.5)));height:auto;max-height:calc(100dvh - 1.5rem);object-fit:contain}
+#class-art-preview-close{position:absolute;top:max(.65rem,env(safe-area-inset-top));right:max(.65rem,env(safe-area-inset-right));width:2.75rem;min-height:2.75rem;padding:0;border:1px solid #aa9581;border-radius:50%;background:#292421;color:#fff7eb;font-size:1.5rem;line-height:1}
+#class-art-preview-close:focus-visible{outline:2px solid #ffd994;outline-offset:2px}
 .class-stage-note{display:block;border:1px solid #766858;padding:.9rem 1rem;border-radius:.65rem;background:#352d26;color:#ffcf86}
 .class-parchment{
  --rule:#ae8852;
@@ -139,10 +154,10 @@ body:has(#class-preview[open]){overflow:hidden}
 .class-rules dd{margin:0}
 .class-features{margin:0;padding-inline-start:1.15em}
 .class-features li+li{margin-top:.35rem}
-@media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape]{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
-@media print{#race-preview,#origin-preview,#class-preview{display:none!important}}
+@media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape],#patron-preview-body{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
+@media print{#race-preview,#origin-preview,#class-preview,#patron-preview,#class-art-preview{display:none!important}}
 </style></head><body><main>
-<header><div class="tag">D&D 5e (2014) · Nível 1</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
+<header><div class="tag">D&D 5e (2014) · Níveis 1 a 5</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">
 <button type="button" data-step="1">1. Raça</button>
 <button type="button" data-step="2" disabled>2. Sub-raça</button>
@@ -154,7 +169,7 @@ body:has(#class-preview[open]){overflow:hidden}
 <section class="card step" id="step-1"><h2 tabindex="-1">Escolha a raça</h2><div id="race-buttons" class="tiles"></div></section>
 <section class="card step" id="step-2" hidden><h2 tabindex="-1">Escolha a sub-raça</h2><p id="subrace-note" class="note"></p><div id="subrace-buttons" class="tiles"></div></section>
 <section class="card step" id="step-3" hidden><h2 tabindex="-1">Escolha a classe</h2><p class="note" id="class-origin-label"></p><div id="class-buttons" class="tiles"></div></section>
-<section class="card step" id="step-4" hidden><h2 tabindex="-1">Escolha a subclasse</h2><p class="note">Se a subclasse começa depois do nível 1, você pode planejá-la ou decidir mais tarde.</p><div id="subclass-buttons" class="tiles"></div></section>
+<section class="card step" id="step-4" hidden><h2 tabindex="-1">Escolha a subclasse</h2><div class="grid"><label>Nível do personagem<select id="character-level"><option value="1">Nível 1</option><option value="2">Nível 2</option><option value="3">Nível 3</option><option value="4">Nível 4</option><option value="5">Nível 5</option></select></label></div><p class="note" id="subclass-note"></p><div id="subclass-buttons" class="tiles"></div></section>
 <div class="cols" id="step-5" hidden>
 <form id="builder" class="card editor"><h2 tabindex="-1">Ajuste os atributos</h2><div class="grid">
 
@@ -162,27 +177,31 @@ body:has(#class-preview[open]){overflow:hidden}
 <p class="note">O padrão usa 15, 14, 13, 12, 10 e 8, na ordem de prioridade da classe. A sugestão é só a base. Os aumentos raciais começam sem destino.</p>
 <h3>Atributos</h3><div id="attributes" class="grid"></div><div class="actions"><button id="suggest" type="button" class="secondary">Restaurar sugestão</button></div>
 <h3>Aumentos raciais</h3><p class="note">Sua origem define o valor dos bônus. Use a sugestão da classe ou escolha quais atributos recebem cada bônus.</p><div id="racial-suggestion" class="actions"></div><div id="racial-destinations" class="grid"></div>
-<div id="variant-human" hidden><h3>Talento do Humano variante</h3><div class="grid"><label>Talento<select id="feat-choice"><option value="">Escolher talento</option><option value="grappler">Agarrador (requer Força 13)</option><option value="manual">Registrar um talento aprovado pela mesa</option></select></label><label id="feat-manual-wrap" hidden>Nome do talento<input id="feat-name" maxlength="80"></label></div><p class="note">Talentos registrados manualmente não alteram os cálculos. A perícia adicional fica nas opções abaixo.</p></div>
-<details><summary>Personalizar perícias, idiomas e opções raciais</summary><div id="choices" class="grid"></div></details>
+<div id="advancement-choices" hidden><h3>Escolha do nível 4</h3><label>Benefício<select id="advancement-mode"><option value="attributes">Aumentar atributos</option><option value="feat">Registrar um talento aprovado pela mesa</option></select></label><p class="note">Para atributos, distribua dois pontos respeitando o máximo de 20. Os efeitos de talentos registrados são aplicados à mesa.</p><div id="advancement-attributes" class="grid"></div><label id="advancement-feat-wrap" hidden>Nome do talento<input id="advancement-feat" maxlength="80"></label></div>
+<div id="variant-human" hidden><h3>Talento do Humano</h3><div class="grid"><label>Talento<select id="feat-choice"><option value="">Escolher talento</option><option value="grappler">Agarrador (requer Força 13)</option><option value="manual">Registrar um talento aprovado pela mesa</option></select></label><label id="feat-manual-wrap" hidden>Nome do talento<input id="feat-name" maxlength="80"></label></div><p class="note">Talentos registrados manualmente não alteram os cálculos. A perícia adicional fica nas opções abaixo.</p></div>
+<details><summary>Personalizar perícias, idiomas e escolhas de classe</summary><div id="choices" class="grid"></div></details>
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
 <div class="actions"><button id="export" type="button" disabled>Baixar JSON</button><button id="print" type="button" class="secondary" disabled>Imprimir / salvar PDF</button></div>
-<p class="note">Antecedente: Acólito. Kit de combate e magias sugeridos. Ainda sem inventário completo, edição de magia ou progressão.</p></section>
+<p class="note">Antecedente: Acólito. Kit de combate e magias sugeridos. A ficha usa PV fixos nos níveis adicionais.</p></section>
 </div><footer>Sem conta, anúncios ou envio da ficha.</footer></main>
 <dialog id="race-preview" aria-labelledby="race-preview-heading" aria-describedby="race-preview-hint">
  <div class="race-preview-shell">
-  <div class="race-preview-title"><h2 id="race-preview-heading"></h2><p id="race-preview-hint">Escolha o gênero do personagem.</p></div>
+  <div class="race-preview-title"><h2 id="race-preview-heading"></h2><p id="race-preview-hint">Clique no retrato para escolher o gênero.</p></div>
   <fieldset class="race-preview-pair" aria-label="Gênero do personagem">
-   <label class="race-preview-option"><img alt="" width="1536" height="1536"><span><input type="radio" name="preview-gender" value="masculino">Masculino</span></label>
-   <label class="race-preview-option"><img alt="" width="1536" height="1536"><span><input type="radio" name="preview-gender" value="feminino">Feminino</span></label>
+   <button type="button" class="race-preview-option" data-gender="masculino"><img alt="" width="1536" height="1536"><span>Masculino</span></button>
+   <button type="button" class="race-preview-option" data-gender="feminino"><img alt="" width="1536" height="1536"><span>Feminino</span></button>
   </fieldset>
-  <div class="race-preview-actions"><button type="button" id="preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="preview-confirm">Confirmar</button></div>
+  <div class="race-preview-actions"><button type="button" id="preview-back" class="secondary" autofocus>Voltar</button></div>
  </div>
 </dialog>
 <dialog id="origin-preview" aria-labelledby="origin-preview-heading" aria-describedby="origin-preview-aptitudes">
  <div class="race-preview-shell">
   <div class="race-preview-title"><h2 id="origin-preview-heading"></h2></div>
   <div id="origin-preview-body" tabindex="0">
-   <div id="origin-preview-art"></div>
+   <div id="origin-preview-art">
+    <button type="button" id="origin-preview-select" aria-describedby="origin-preview-instruction"><span id="origin-preview-art-fallback" hidden>Escolher origem</span></button>
+    <p id="origin-preview-instruction">Clique na imagem para escolher esta origem.</p>
+   </div>
    <div class="origin-preview-copy">
     <h3>O que trazemos para o jogo</h3><p id="origin-preview-aptitudes"></p>
     <details class="origin-world">
@@ -193,17 +212,17 @@ body:has(#class-preview[open]){overflow:hidden}
     </details>
    </div>
   </div>
-  <div class="race-preview-actions"><button type="button" id="origin-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="origin-preview-confirm">Confirmar e ir para Classe</button></div>
+  <div class="race-preview-actions"><button type="button" id="origin-preview-back" class="secondary" autofocus>Voltar</button></div>
  </div>
 </dialog>
 <dialog id="class-preview" aria-labelledby="class-preview-heading">
  <div class="race-preview-shell">
   <div class="race-preview-title"><h2 id="class-preview-heading" aria-live="polite"></h2></div>
   <div class="class-preview-stage">
-   <button type="button" id="class-preview-previous" class="class-preview-arrow" aria-label="Classe anterior"></button>
+   <button type="button" id="class-preview-previous" class="class-preview-arrow previous" aria-label="Classe anterior"></button>
   <div id="class-preview-body" tabindex="0">
    <div class="class-visual">
-    <div id="class-preview-art"></div>
+    <button type="button" id="class-preview-art" class="art-preview-trigger" aria-label="Ampliar ilustração da classe" aria-haspopup="dialog" hidden></button>
     <strong id="class-preview-art-status" class="class-stage-note" hidden>Ilustração ainda não disponível</strong>
    </div>
    <article class="class-parchment" aria-label="Descrição da classe">
@@ -220,11 +239,45 @@ body:has(#class-preview[open]){overflow:hidden}
     </dl>
     <h3>Recursos iniciais</h3>
     <ul id="class-preview-features" class="class-features"></ul>
+    <h3>Progressão até o nível 5</h3>
+    <ul id="class-preview-progression" class="class-features"></ul>
    </article>
   </div>
    <button type="button" id="class-preview-next" class="class-preview-arrow" aria-label="Próxima classe"></button>
   </div>
   <div class="race-preview-actions"><button type="button" id="class-preview-back" class="secondary" autofocus>Voltar</button><button type="button" id="class-preview-confirm">Confirmar e ir para Subclasse</button></div>
+ </div>
+</dialog>
+<dialog id="class-art-preview" aria-label="Ilustração em tela cheia">
+ <img id="class-art-preview-image" alt="">
+ <button type="button" id="class-art-preview-close" aria-label="Fechar ilustração ampliada">×</button>
+</dialog>
+<dialog id="patron-preview" aria-labelledby="patron-preview-heading">
+ <div class="race-preview-shell">
+  <div class="race-preview-title"><h2 id="patron-preview-heading" aria-live="polite"></h2></div>
+  <div class="class-preview-stage">
+   <button type="button" id="patron-preview-previous" class="class-preview-arrow previous" aria-label="Patrono anterior"></button>
+   <div id="patron-preview-body" tabindex="0">
+    <div class="class-visual" id="subclass-preview-visual">
+     <button type="button" id="patron-preview-art-trigger" class="art-preview-trigger" aria-label="Ampliar ilustração do patrono" aria-haspopup="dialog"><img id="patron-preview-art" class="class-scene" alt=""></button>
+     <strong id="patron-preview-art-status" class="class-stage-note" hidden>Ilustração ainda não disponível</strong>
+    </div>
+    <article class="class-parchment" aria-label="Descrição da subclasse">
+     <blockquote id="patron-preview-quote" hidden></blockquote>
+     <h3 id="subclass-preview-intro">Sobre a subclasse</h3><p id="patron-preview-description"></p>
+     <p id="subclass-preview-context" hidden></p>
+     <div id="patron-preview-story" hidden>
+      <h3>Relação com quem firma o pacto</h3><p id="patron-preview-bond"></p>
+      <h3>Exemplo de pacto para esta origem</h3><p id="patron-preview-pact"></p>
+     </div>
+     <h3 id="subclass-preview-entry"></h3><p id="patron-preview-feature"></p>
+     <div id="subclass-preview-magic"></div>
+     <div id="subclass-preview-later-block" hidden><h3 id="subclass-preview-later-title">Progressão da subclasse</h3><ul id="patron-preview-later" class="class-features"></ul></div>
+    </article>
+   </div>
+   <button type="button" id="patron-preview-next" class="class-preview-arrow" aria-label="Próximo patrono"></button>
+  </div>
+  <div class="race-preview-actions"><button type="button" id="patron-preview-back" class="secondary" autofocus>Voltar aos patronos</button><button type="button" id="patron-preview-confirm">Firmar pacto e ir para Atributos</button></div>
  </div>
 </dialog>
 <script type="module" src="./app.mjs"></script></body></html>
