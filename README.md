@@ -1,5 +1,5 @@
 # Ficha Rápida 5e
-Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. A ficha cobre os níveis 1 a 5, nove raças-base, 13 classes e 118 subclasses. Atributos, perícias e idiomas são ajustáveis. A ficha pode ser baixada em PDF. O antecedente é Acólito, e os kits e magias são sugestões.
+Protótipo de aprendizado para fichas D&D 5e de 2014, sem conta. A ficha cobre os níveis 1 a 5, nove raças-base, 13 classes e 118 subclasses. Atributos, perícias e idiomas são ajustáveis. A ficha pode ser visualizada e salva em PDF. O antecedente é Acólito, e os kits e magias são sugestões.
 
 [Blueprint e mapa do projeto](Blueprint%20Ficha%20R%C3%A1pida%205e.md)
 
@@ -43,6 +43,8 @@ Na etapa de subclasse, defina o nível do personagem e navegue pela prévia com 
 O catálogo segue as publicações oficiais da linha de 2014, com versões republicadas consolidadas. Plane Shift, Unearthed Arcana, a revisão de 2024 e material de terceiros ficam fora da seleção. Referências de conferência [catálogo de 2014 do 5etools](https://2014.5e.tools/) e [regras de progressão de 2014](https://www.dndbeyond.com/sources/dnd/basic-rules-2014/step-by-step-characters).
 
 As imagens ficam em `assets/portraits/classes/<origem>/<classe>-<gênero>.webp`. Para atualizar o índice após incluir imagens, rode `python tools/index_class_art.py`. Para consultar o catálogo de 598 ilustrações (duas por combinação), rode `node tools/class-art-queue.mjs`. Para gerar o HTML que o atalho abre, rode `python build_offline.py caminho-da-ficha.html`. O HTML referencia as artes na pasta do projeto.
+
+O PDF inclui um identificador no nome do arquivo e um registro cifrado nos metadados. A chave privada fica fora do repositório. No computador que guarda a chave, `node tools/read-sheet-code.mjs caminho-da-ficha.pdf` lê o registro. Se a chave estiver em outro local, passe o caminho dela como segundo argumento.
 
 ### Rotina de ilustração no Codex
 

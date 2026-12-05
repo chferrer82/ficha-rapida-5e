@@ -4,7 +4,9 @@ import {getWarlockPatronStory} from './warlock-patron-stories.mjs';
 import {classArtKeys} from './class-art.mjs';
 import {originLore} from './origin-lore.mjs';
 import {classProgression,fightingStyles,pactBoons,specialtyChoice,specialtyMagic} from './class-progression.mjs';
-import {fullFigurePortrait,preparePdfPortrait,writeCharacterPdf} from './character-pdf.mjs';
+import {faceCrop,loadPdfPortrait,framePdfPortrait,writeCharacterPdf} from './character-pdf.mjs';
+import {previewPdfDocument} from './pdf-preview.mjs';
+import {identifySheet} from './sheet-code.mjs';
 const get=id=>document.getElementById(id);
 const optimizedGallery=Boolean(document.querySelector('meta[name="gallery-variants"]'));
 const warmedPreviews=new Map();
@@ -106,76 +108,92 @@ const signed=n=>n>=0?'+'+n:String(n);
 function put(where,label,value){const p=document.createElement('p');const b=document.createElement('strong');b.textContent=label+': ';p.append(b,value);where.append(p);}
 const ready=s=>Boolean(s?.racial.complete&&s.advancementComplete&&(!s.feat||s.feat.ready));
 const portraitInput=get('pdf-portrait');
+const portraitPicker=get('pdf-portrait-options');
 const portraitStatus=get('pdf-portrait-status');
 const portraitPreview=get('pdf-portrait-preview');
-const portraitReset=get('pdf-portrait-reset');
-let pdfDefaultKey='',pdfDefaultPortrait=null,pdfDefaultPending=false,pdfUploadedPortrait=null;
-let portraitPending=false;
+const portraitControls=['pdf-crop-x','pdf-crop-y','pdf-crop-size'].map(get);
+const cropSettings=()=>portraitControls.map(control=>Number(control.value)/100);
+const pdfPreview=get('pdf-preview');
+const pdfDownload=get('download-pdf');
+let pdfPortraitKey='',portraitChoices=[],portraitImage=null,portraitRevision=0;
+let portraitPending=false,creatingPdf=false,previewUrl=null,portraitFrameRequest;
 
 function updatePdfButton(){
- const pending=portraitPending||(!pdfUploadedPortrait&&pdfDefaultPending);
- const available=ready(sheet);
- get('download-pdf').disabled=!available||pending;
- get('pdf-download-status').textContent=available&&pending?'Preparando o retrato do PDF…':
-  available&&pdfDefaultKey&&!pdfUploadedPortrait&&!pdfDefaultPortrait?'A ilustração não carregou. Você pode escolher outra imagem ou baixar a ficha assim.':'';
+ get('generate-sheet').disabled=!ready(sheet)||portraitPending||!portraitImage||creatingPdf;
+ get('pdf-download-status').textContent=creatingPdf?'Gerando a ficha…':'';
 }
-async function refreshDefaultPortrait(){
- if(!selectedRace||!selectedGender)return;
- const family=raceFamily(selectedRace);
- const figure=fullFigurePortrait(classStoryOriginId(selectedRace,selectedDragon),family,selectedGender);
- const neutral=fullFigurePortrait(family,family,selectedGender);
- const fullBody=portraitUrl(family,selectedGender,true);
- const fallback=portraitUrl(family,selectedGender);
- const preferred=figure.source??fullBody;
- const key=preferred+'|'+selectedGender;
- if(key===pdfDefaultKey)return;
- pdfDefaultKey=key;
- pdfDefaultPending=true;
- pdfDefaultPortrait=null;
- updatePdfButton();
- const sources=figure.source?[[preferred,figure.bounds],[fullBody,neutral.bounds],[fallback]]:[[fullBody,figure.bounds],[fallback]];
- for(const [source,bounds] of sources){
-  try{
-   const portrait=await preparePdfPortrait(source,bounds);
-   if(key!==pdfDefaultKey)return;
-   pdfDefaultPortrait=portrait;
-   break;
-  }catch{
-   if(key!==pdfDefaultKey)return;
-  }
- }
- pdfDefaultPending=false;
- updatePdfButton();
+function renderPortraitChoice(){
+ if(!portraitImage)return;
+ portraitPreview.src=framePdfPortrait(portraitImage,cropSettings(),270).data;
+ portraitPreview.hidden=false;
 }
-
-portraitInput.addEventListener('change',async()=>{
- const file=portraitInput.files[0];
- if(!file)return;
- portraitPending=true;pdfUploadedPortrait=null;
- portraitPreview.hidden=true;portraitPreview.removeAttribute('src');portraitReset.hidden=true;
+async function showPortraitChoice(){
+ const choice=portraitChoices.find(entry=>entry.id===portraitPicker.value);
+ if(!choice)return;
+ const revision=++portraitRevision;
+ const origin=classStoryOriginId(selectedRace,selectedDragon),family=raceFamily(selectedRace);
+ const settings=faceCrop(choice.kind,origin,family,selectedGender);
+ portraitControls.forEach((control,i)=>{control.value=Math.round(settings[i]*100);});
+ portraitImage=null;portraitPending=true;
+ portraitPreview.hidden=true;portraitPreview.removeAttribute('src');
+ get('pdf-crop-controls').hidden=true;
  portraitStatus.textContent='Preparando o retrato…';
  updatePdfButton();
  try{
-  const portrait=await preparePdfPortrait(file);
-  if(portraitInput.files[0]!==file)return;
-  pdfUploadedPortrait=portrait;
-  portraitPreview.src=portrait.data;
-  portraitPreview.hidden=false;
-  portraitReset.hidden=false;
-  portraitStatus.textContent='O PDF usará a sua imagem.';
+  const img=await loadPdfPortrait(choice.source);
+  if(revision!==portraitRevision)return;
+  portraitImage=img;
+  renderPortraitChoice();
+  get('pdf-crop-controls').hidden=false;
+  portraitStatus.textContent='';
  }catch{
-  if(portraitInput.files[0]!==file)return;
-  portraitInput.value='';
-  portraitStatus.textContent='Não foi possível abrir a imagem. O PDF usará a ilustração da ficha.';
+  if(revision!==portraitRevision)return;
+  if(choice.id==='upload'){
+   portraitInput.value='';
+   portraitChoices=portraitChoices.filter(entry=>entry.id!=='upload');
+   setOptions(portraitPicker,portraitChoices.map(({id,label})=>[id,label]),portraitChoices[0]?.id);
+   showPortraitChoice();
+   return;
+  }
+  portraitStatus.textContent='Não foi possível abrir esse retrato. Escolha outra imagem.';
  }
  portraitPending=false;
  updatePdfButton();
+}
+function refreshPdfPortraits(){
+ if(!selectedRace||!selectedClass||!selectedGender||!subclassDone)return;
+ const key=[selectedRace,selectedDragon,selectedGender,selectedClass,selectedSubclass].join('/');
+ if(key===pdfPortraitKey)return;
+ pdfPortraitKey=key;
+ const family=raceFamily(selectedRace);
+ const card=originCards[family]?.find(([id,,,,dragon])=>id===selectedRace&&(!dragon||dragon===selectedDragon));
+ const classStory=getClassStory(selectedRace,selectedClass,selectedDragon);
+ const classSource=classPortraitUrl(selectedClass);
+ const subclass=subclassOptions(selectedClass).find(option=>option.id===selectedSubclass);
+ const subclassSource=subclass&&subclassArtUrl(subclass);
+ const choices=[
+  card&&{id:'origin',kind:'origin',label:'Retrato da origem',source:'./assets/portraits/subraces/'+card[2]+'.webp'},
+  {id:'race',kind:'race',label:'Retrato da raça',source:portraitUrl(family,selectedGender,true)},
+  classSource&&{id:'class',kind:classStory?.format==='square'?'class-square':'class',label:'Ilustração da classe',source:classSource},
+  subclassSource&&{id:'subclass',kind:'patron',label:selectedClass==='warlock'?'Ilustração do patrono':'Ilustração da subclasse',source:subclassSource},
+  portraitInput.files[0]&&{id:'upload',kind:'upload',label:'Imagem do meu aparelho',source:portraitInput.files[0]}
+ ];
+ portraitChoices=choices.filter(Boolean);
+ setOptions(portraitPicker,portraitChoices.map(({id,label})=>[id,label]),portraitInput.files[0]?'upload':portraitChoices[0].id);
+ showPortraitChoice();
+}
+portraitPicker.addEventListener('change',showPortraitChoice);
+portraitInput.addEventListener('change',()=>{
+ const file=portraitInput.files[0];
+ if(!file)return;
+ portraitChoices=portraitChoices.filter(entry=>entry.id!=='upload');
+ portraitChoices.push({id:'upload',kind:'upload',label:'Imagem do meu aparelho',source:file});
+ setOptions(portraitPicker,portraitChoices.map(({id,label})=>[id,label]),'upload');
+ showPortraitChoice();
 });
-portraitReset.addEventListener('click',()=>{
- portraitInput.value='';pdfUploadedPortrait=null;
- portraitPreview.hidden=true;portraitPreview.removeAttribute('src');portraitReset.hidden=true;
- portraitStatus.textContent='O PDF usará a ilustração da ficha.';
- updatePdfButton();
+for(const control of portraitControls)control.addEventListener('input',()=>{
+ if(portraitFrameRequest)cancelAnimationFrame(portraitFrameRequest);
+ portraitFrameRequest=requestAnimationFrame(renderPortraitChoice);
 });
 
 function show(){
@@ -241,10 +259,10 @@ function show(){
    if(m.expandedSpells.length)put(pane,'Opções adicionais ao aprender magias',m.expandedSpells.join(' · '));
   }
  }catch(e){sheet=null;get('error').textContent=e.message;}
- if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de baixar a ficha.';
+ if(sheet&&!sheet.racial.complete)get('error').textContent='Distribua todos os aumentos raciais antes de gerar a ficha.';
  if(sheet?.racial.complete&&sheet.feat&&!sheet.feat.ready)get('error').textContent=sheet.feat.mode==='srd'?'Agarrador exige Força 13.':'Informe um talento para o personagem.';
- if(sheet?.racial.complete&&(!sheet.feat||sheet.feat.ready)&&!sheet.advancementComplete)get('error').textContent=useFeat?'Informe o talento do nível 4 antes de baixar a ficha.':'Distribua os dois pontos de atributo do nível 4 antes de baixar a ficha.';
- refreshDefaultPortrait();
+ if(sheet?.racial.complete&&(!sheet.feat||sheet.feat.ready)&&!sheet.advancementComplete)get('error').textContent=useFeat?'Informe o talento do nível 4 antes de gerar a ficha.':'Distribua os dois pontos de atributo do nível 4 antes de gerar a ficha.';
+ refreshPdfPortraits();
  updatePdfButton();
 }
 function showSuggestion(){
@@ -290,21 +308,45 @@ get('generate-name').addEventListener('click',()=>{
  lastGeneratedName=input.value;
  show();
 });
-get('download-pdf').addEventListener('click',()=>{
- if(get('download-pdf').disabled)return;
+get('generate-sheet').addEventListener('click',async()=>{
+ if(get('generate-sheet').disabled)return;
+ const current=sheet,classId=selectedClass,subclassId=selectedSubclass,origin=classOriginLabel();
+ const story=getClassStory(selectedRace,classId,selectedDragon);
+ const portrait=framePdfPortrait(portraitImage,cropSettings());
+ const [, ...rows]=get('sheet').children;
+ const sections=rows.map(row=>[row.firstElementChild.textContent.replace(/: $/,''),row.lastChild.textContent]);
+ creatingPdf=true;
+ updatePdfButton();
  try{
+  const {metadata,code,filename}=await identifySheet({name:current.name,race:current.race,origin,className:current.class,level:current.level});
   const pdf=new globalThis.jspdf.jsPDF({format:'a4',compress:true});
-  const [, ...rows]=get('sheet').children;
-  const sections=rows.map(row=>[row.firstElementChild.textContent.replace(/: $/,''),row.lastChild.textContent]);
-  writeCharacterPdf(pdf,{
-   sheet,classId:selectedClass,subclassId:selectedSubclass,origin:classOriginLabel(),
-   story:getClassStory(selectedRace,selectedClass,selectedDragon),portrait:pdfUploadedPortrait??pdfDefaultPortrait,sections
-  }).save('ficha-rapida-5e.pdf');
+  const preview=previewPdfDocument(pdf,portrait);
+  writeCharacterPdf(preview.document,{sheet:current,classId,subclassId,origin,story,portrait,sections,metadata,code});
+  previewUrl=URL.createObjectURL(pdf.output('blob'));
+  pdfDownload.href=previewUrl;
+  pdfDownload.download=filename;
+  get('pdf-preview-pages').replaceChildren(...preview.pages);
+  pdfPreview.showModal();
+  get('pdf-preview-pages').scrollTop=0;
   get('error').textContent='';
  }catch{
-  get('error').textContent='Não foi possível baixar a ficha. Tente novamente.';
+  if(previewUrl)URL.revokeObjectURL(previewUrl);
+  previewUrl=null;
+  pdfDownload.removeAttribute('href');
+  get('error').textContent='Não foi possível gerar a ficha. Tente novamente.';
+ }finally{
+  creatingPdf=false;
+  updatePdfButton();
  }
 });
+get('pdf-preview-back').addEventListener('click',()=>pdfPreview.close());
+pdfPreview.addEventListener('close',()=>{
+ if(previewUrl)URL.revokeObjectURL(previewUrl);
+ previewUrl=null;
+ pdfDownload.removeAttribute('href');
+ get('pdf-preview-pages').replaceChildren();
+});
+
 function go(step,moveFocus=true){
  if(step===4)showSubclassButtons();
  document.body.dataset.screen=step===1?'race':step===2?'subrace':'builder';
@@ -336,7 +378,6 @@ function finalizeRace(id,dragon=null){
  selectedDragon=dragon;
  if(selectedRace!==id){selectedRace=id;racialAssignments=[];get('feat-choice').value='';get('feat-name').value='';if(subclassDone){options(true);showBonuses();show();}}
  else if(ancestryChanged&&subclassDone)show();
- refreshDefaultPortrait();
  showClassCards();go(3);
 }
 const dragonOrigins=[
@@ -627,7 +668,6 @@ get('class-preview-confirm').addEventListener('click',()=>{
  if(!classPreview.open||!previewClass)return;
  const id=previewClass;classPreview.close();
  if(selectedClass!==id){selectedClass=id;selectedSubclass=null;subclassDone=false;recommend();options(true);}
- refreshDefaultPortrait();
  go(4);
 });
 function pickSubclass(id){

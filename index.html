@@ -157,8 +157,19 @@ body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
 @media(max-width:46rem){#class-preview-body,#class-preview-body[data-format=landscape],#patron-preview-body{grid-template-columns:1fr}.class-visual{position:static}.class-visual img{max-height:48dvh}}
 .pdf-portrait{margin-block:1rem}
 .pdf-portrait input{max-width:100%;min-width:0}
-.pdf-portrait img{display:block;max-height:7.5rem;object-fit:contain;object-position:left center;margin-block:.45rem;border-radius:.35rem}
-@media print{#race-preview,#origin-preview,#class-preview,#patron-preview,#class-art-preview,.pdf-portrait{display:none!important}}
+.pdf-portrait img{display:block;width:min(100%,17rem);height:auto;aspect-ratio:1.14;margin-block:.6rem;border:1px solid #b58c47;border-radius:.35rem}
+.pdf-portrait-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:.65rem}
+#pdf-preview{inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#132d2b;color:#fcf0d8}
+#pdf-preview[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#pdf-preview::backdrop{background:#132d2b}
+body:has(#pdf-preview[open]){overflow:hidden}
+.pdf-preview-toolbar{padding:.65rem max(.6rem,env(safe-area-inset-right)) .65rem max(.6rem,env(safe-area-inset-left));display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5rem;border-bottom:1px solid #b58c47}
+.pdf-preview-toolbar h2{margin:0;text-align:center;font-size:clamp(.9rem,3vw,1.3rem)}
+#download-pdf{display:grid;place-items:center;min-width:46px;min-height:46px;border:1px solid #d2ae69;border-radius:.45rem;background:#f7e7c8;color:#173933}
+#download-pdf svg{width:1.35rem;height:1.35rem}
+#pdf-preview-pages{overflow:auto;overscroll-behavior:contain;padding:.75rem max(.5rem,env(safe-area-inset-right)) max(.75rem,env(safe-area-inset-bottom));display:grid;gap:.75rem}
+#pdf-preview-pages canvas{display:block;width:min(100%,48rem);height:auto;margin:auto;box-shadow:0 .3rem 1rem #071b18}
+@media print{#race-preview,#origin-preview,#class-preview,#patron-preview,#class-art-preview,#pdf-preview,.pdf-portrait{display:none!important}}
 </style></head><body><main>
 <header><div class="tag">D&D 5e (2014) · Níveis 1 a 5</div><h1>Ficha Rápida</h1><p>Escolha raça e classe. Ajuste só o que quiser e leve a ficha para a mesa.</p></header>
 <nav aria-label="Etapas do personagem" class="steps">
@@ -185,12 +196,22 @@ body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
 <details><summary>Personalizar perícias, idiomas e escolhas de classe</summary><div id="choices" class="grid"></div></details>
 </form><section class="card"><h2>Resumo da ficha</h2><div id="sheet"></div><p id="error" role="status"></p>
 <div class="pdf-portrait">
- <label>Seu retrato para o PDF (opcional)<input id="pdf-portrait" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pdf-portrait-status"></label>
- <p class="note" id="pdf-portrait-status" aria-live="polite">Se não escolher uma imagem, o PDF usa um retrato de corpo inteiro da origem.</p>
- <img id="pdf-portrait-preview" width="96" alt="Retrato escolhido para o PDF" hidden>
- <button id="pdf-portrait-reset" type="button" class="secondary" hidden>Usar ilustração da ficha</button>
+ <div class="pdf-portrait-grid">
+  <label>Retrato da ficha<select id="pdf-portrait-options"></select></label>
+  <label>Imagem do seu aparelho (opcional)<input id="pdf-portrait" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="pdf-portrait-status"></label>
+ </div>
+ <p class="note" id="pdf-portrait-status" aria-live="polite"></p>
+ <img id="pdf-portrait-preview" width="270" alt="Enquadramento do rosto para a ficha" hidden>
+ <details id="pdf-crop-controls" hidden>
+  <summary>Ajustar o rosto</summary>
+  <div class="pdf-portrait-grid">
+   <label>Posição horizontal<input type="range" id="pdf-crop-x" min="0" max="100" value="50"></label>
+   <label>Posição vertical<input type="range" id="pdf-crop-y" min="0" max="100" value="48"></label>
+   <label>Área do retrato<input type="range" id="pdf-crop-size" min="25" max="100" value="82"></label>
+  </div>
+ </details>
 </div>
-<div class="actions"><button id="download-pdf" type="button" disabled>Baixar PDF</button></div>
+<div class="actions"><button id="generate-sheet" type="button" disabled>Gerar</button></div>
 <p class="note" id="pdf-download-status" aria-live="polite"></p>
 <p class="note">Antecedente: Acólito. Kit de combate e magias sugeridos. A ficha usa PV fixos nos níveis adicionais.</p></section>
 </div><footer>Sem conta, anúncios ou envio da ficha.</footer></main>
@@ -289,6 +310,16 @@ body:has(#class-preview[open],#patron-preview[open]){overflow:hidden}
   </div>
   <div class="race-preview-actions"><button type="button" id="patron-preview-back" class="secondary" autofocus>Voltar aos patronos</button><button type="button" id="patron-preview-confirm">Firmar pacto e ir para Atributos</button></div>
  </div>
+</dialog>
+<dialog id="pdf-preview" aria-labelledby="pdf-preview-heading">
+ <div class="pdf-preview-toolbar">
+  <button id="pdf-preview-back" type="button" class="secondary" autofocus>Voltar</button>
+  <h2 id="pdf-preview-heading">Prévia da ficha</h2>
+  <a id="download-pdf" aria-label="Salvar ficha no aparelho" title="Salvar ficha no aparelho">
+   <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M5 17v3h14v-3"/></svg>
+  </a>
+ </div>
+ <div id="pdf-preview-pages" tabindex="0" aria-label="Páginas da ficha"></div>
 </dialog>
 <script src="./assets/vendor/jspdf-4.2.1.min.js"></script>
 <script type="module" src="./app.mjs"></script></body></html>

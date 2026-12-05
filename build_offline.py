@@ -9,7 +9,7 @@ from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parent
 MARKER = '<script type="module" src="./app.mjs"></script>'
-MODULES = ("subclass-catalog.mjs", "class-progression.mjs", "rules.mjs", "class-stories.mjs", "warlock-patron-stories.mjs", "class-art.mjs", "origin-lore.mjs", "character-pdf.mjs", "app.mjs")
+MODULES = ("subclass-catalog.mjs", "class-progression.mjs", "rules.mjs", "class-stories.mjs", "warlock-patron-stories.mjs", "class-art.mjs", "origin-lore.mjs", "character-pdf.mjs", "pdf-preview.mjs", "sheet-public-key.mjs", "sheet-code.mjs", "app.mjs")
 IMPORT = re.compile(r"""^import\s*\{[^}]+\}\s*from\s*['"]\./([^'"]+)['"]\s*;[ \t]*$""", re.M)
 EXPORT = re.compile(r"^export\s+(?=const |(?:async )?function )", re.M)
 
@@ -55,9 +55,10 @@ def write_html(out, html):
 def cache_pdf_portraits(project, directory):
     portraits = project / "assets" / "portraits"
     sources = (
-        ("image/webp", (portraits / "classes").glob("*/monk-*.webp")),
+        ("image/webp", (portraits / "classes").glob("*/*.webp")),
         ("image/webp", (portraits / "races-hd").glob("*.webp")),
-        ("image/webp", (portraits / "subraces").glob("elfo-da-floresta.webp")),
+        ("image/webp", (portraits / "subraces").glob("*.webp")),
+        ("image/webp", (portraits / "subclasses").glob("*/*/*.webp")),
         ("image/png", (portraits / "races").glob("*.png")),
     )
     for mime, images in sources:
